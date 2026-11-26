@@ -86,8 +86,14 @@ def normalize(m):
 
 def main():
     now = dt.datetime.now(TZ)
-    start = dt.datetime.combine(now.date(), dt.time.min, TZ)
-    end = dt.datetime.combine(now.date() + dt.timedelta(days=8), dt.time.min, TZ)
+    request_path = ROOT / "request.json"
+    request = json.loads(request_path.read_text(encoding="utf-8")) if request_path.exists() else {}
+    first_day = dt.date.fromisoformat(request.get("date", now.date().isoformat()))
+    days = int(request.get("days", 1))
+    if not 1 <= days <= 8:
+        raise ValueError("days must be in range 1..8")
+    start = dt.datetime.combine(first_day, dt.time.min, TZ)
+    end = dt.datetime.combine(first_day + dt.timedelta(days=days), dt.time.min, TZ)
     by_id = {}
     page_count = 0
     received = 0
@@ -104,6 +110,8 @@ def main():
                     row["local_end_date"] = when.astimezone(TZ).date().isoformat()
                     by_id[str(m["id"])] = row
     groups = collections.defaultdict(list)
+    for i in range(days):
+        groups[(first_day + dt.timedelta(days=i)).isoformat()] = []
     for row in by_id.values():
         groups[row["local_end_date"]].append(row)
     data = ROOT / "data"
@@ -111,7 +119,7 @@ def main():
         stage = pathlib.Path(temp)
         manifest = {"fetched_at": utcstamp(dt.datetime.now(TZ)), "timezone": str(TZ),
                     "window_start": start.isoformat(), "window_end_exclusive": end.isoformat(),
-                    "source": API, "date_basis": "market.endDate", "pagination_complete": True,
+                    "source": API, "request_id": request.get("request_id"), "date_basis": "market.endDate", "pagination_complete": True,
                     "pages": page_count, "received_rows": received, "unique_markets": len(by_id),
                     "days": {}}
         for day in sorted(groups):
@@ -122,9 +130,30 @@ def main():
                 (stage / name).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n"
                                                   for r in rows[i:i+100]), encoding="utf-8")
                 files.append(name)
-            counts = collections.Counter(r.get("category") or "Unclassified" for r in rows)
+            taxonomy = {
+                "Crypto": {"crypto", "cryptocurrency", "cryptocurrencies"},
+                "Esports": {"esports", "e-sports"},
+                "Sports": {"sports", "sport"},
+                "Weather": {"weather", "temperature"},
+                "Politics": {"politics", "elections", "us politics"},
+                "Geopolitics": {"geopolitics", "global politics"},
+                "Economics": {"economy", "economics"},
+                "Finance": {"finance", "financial markets"},
+                "Technology": {"tech", "technology", "ai"},
+                "Entertainment": {"entertainment", "pop culture", "culture"},
+                "Science": {"science"},
+            }
+            def broad_category(r):
+                values = {str(r.get("category") or "").strip().lower()}
+                values.update(str(t).strip().lower() for t in r.get("tags", []))
+                return next((name for name, labels in taxonomy.items() if values & labels),
+                            r.get("category") or "Unclassified")
+            counts = collections.Counter(broad_category(r) for r in rows)
+            open_counts = collections.Counter(broad_category(r) for r in rows
+                                               if r.get("closed") is False)
             manifest["days"][day] = {"markets": len(rows), "categories": dict(counts),
                                       "open": sum(r.get("closed") is False for r in rows),
+                                      "open_categories": dict(open_counts),
                                       "files": files}
         (stage / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2)
                                              + "\n", encoding="utf-8")
