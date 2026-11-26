@@ -3,6 +3,7 @@
 import collections
 import datetime as dt
 import json
+import math
 import pathlib
 import tempfile
 import time
@@ -15,6 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent
 API = "https://gamma-api.polymarket.com/markets/keyset"
 TZ = ZoneInfo("Europe/Berlin")
 UTC = dt.timezone.utc
+MIN_LIQUIDITY_USD = 1000.0
+MIN_VOLUME_USD = 1000.0
 FIELDS = ("id", "conditionId", "slug", "question", "description", "resolutionSource",
           "endDate", "eventStartTime", "gameStartTime", "startDate", "active", "closed",
           "archived", "acceptingOrders", "outcomes", "outcomePrices", "volumeNum",
@@ -84,6 +87,13 @@ def normalize(m):
         row["url"] = "https://polymarket.com/event/" + events[0]["slug"]
     return row
 
+def meets_minimum(value, minimum):
+    try:
+        number = float(value)
+        return math.isfinite(number) and number >= minimum
+    except (TypeError, ValueError):
+        return False
+
 def main():
     now = dt.datetime.now(TZ)
     request_path = ROOT / "request.json"
@@ -111,6 +121,17 @@ def main():
                     row = normalize(m)
                     row["local_end_date"] = when.astimezone(TZ).date().isoformat()
                     by_id[str(m["id"])] = row
+    # Deduplicate first, then apply sequential filters so counts reconcile.
+    filter_counts = {"open_in_window": len(by_id)}
+    by_id = {key: row for key, row in by_id.items()
+             if row.get("acceptingOrders") is True}
+    filter_counts["accepting_orders"] = len(by_id)
+    by_id = {key: row for key, row in by_id.items()
+             if meets_minimum(row.get("liquidityNum"), MIN_LIQUIDITY_USD)}
+    filter_counts["liquidity_min"] = len(by_id)
+    by_id = {key: row for key, row in by_id.items()
+             if meets_minimum(row.get("volumeNum"), MIN_VOLUME_USD)}
+    filter_counts["volume_min"] = len(by_id)
     groups = collections.defaultdict(list)
     for i in range(days):
         groups[(first_day + dt.timedelta(days=i)).isoformat()] = []
@@ -121,7 +142,12 @@ def main():
         stage = pathlib.Path(temp)
         manifest = {"fetched_at": utcstamp(dt.datetime.now(TZ)), "timezone": str(TZ),
                     "window_start": start.isoformat(), "window_end_exclusive": end.isoformat(),
-                    "source": API, "market_filter": "closed=false", "request_id": request.get("request_id"), "date_basis": "market.endDate", "pagination_complete": True,
+                    "source": API, "market_filter": "closed=false, acceptingOrders=true, liquidityNum>=1000, volumeNum>=1000",
+                    "filters": {"closed": False, "acceptingOrders": True,
+                                "liquidity_min_usd": MIN_LIQUIDITY_USD,
+                                "volume_total_min_usd": MIN_VOLUME_USD,
+                                "missing_numeric_values": "excluded"},
+                    "filter_counts": filter_counts, "request_id": request.get("request_id"), "date_basis": "market.endDate", "pagination_complete": True,
                     "pages": page_count, "received_rows": received, "unique_markets": len(by_id),
                     "days": {}}
         for day in sorted(groups):
