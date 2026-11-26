@@ -1,6 +1,9 @@
 name: Polymarket snapshot
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['Polymarket/request.json']
 permissions:
   contents: write
 concurrency:
