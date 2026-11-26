@@ -97,11 +97,13 @@ def main():
     by_id = {}
     page_count = 0
     received = 0
-    for closed in (False, True):
+    for closed in (False,):
         for page in pages(start, end, closed):
             page_count += 1
             received += len(page)
             for m in page:
+                if m.get("closed") is not False:
+                    continue
                 if not m.get("id") or not m.get("endDate"):
                     raise RuntimeError("Market missing id/endDate")
                 when = dt.datetime.fromisoformat(m["endDate"].replace("Z", "+00:00"))
@@ -119,7 +121,7 @@ def main():
         stage = pathlib.Path(temp)
         manifest = {"fetched_at": utcstamp(dt.datetime.now(TZ)), "timezone": str(TZ),
                     "window_start": start.isoformat(), "window_end_exclusive": end.isoformat(),
-                    "source": API, "request_id": request.get("request_id"), "date_basis": "market.endDate", "pagination_complete": True,
+                    "source": API, "market_filter": "closed=false", "request_id": request.get("request_id"), "date_basis": "market.endDate", "pagination_complete": True,
                     "pages": page_count, "received_rows": received, "unique_markets": len(by_id),
                     "days": {}}
         for day in sorted(groups):
@@ -151,7 +153,11 @@ def main():
             counts = collections.Counter(broad_category(r) for r in rows)
             open_counts = collections.Counter(broad_category(r) for r in rows
                                                if r.get("closed") is False)
+            accepting = collections.Counter(broad_category(r) for r in rows
+                                            if r.get("acceptingOrders") is True)
             manifest["days"][day] = {"markets": len(rows), "categories": dict(counts),
+                                      "accepting_orders": sum(accepting.values()),
+                                      "accepting_orders_categories": dict(accepting),
                                       "open": sum(r.get("closed") is False for r in rows),
                                       "open_categories": dict(open_counts),
                                       "files": files}
