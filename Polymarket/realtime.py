@@ -478,6 +478,7 @@ def loop(output,interval=0,ttl=METADATA_TTL):
     pending={};last={"fast":0,"head":0,"full":0};last_save=0
     timer=CycleTimer();cache=output/"market-cache.json.gz"
     initial=time.monotonic()
+    catalog_day=now_utc().astimezone(ZONE).date()
     def load(kind,today):
         started=utc_now()
         raw=recent_markets(today) if kind=="head" else collect_markets(today,fast=kind=="fast")
@@ -494,12 +495,6 @@ def loop(output,interval=0,ttl=METADATA_TTL):
                 new=future.result()
                 if new["date"]!=today.isoformat():
                     continue
-                if kind=="full" and r.data and r.data["date"]==new["date"]:
-                    # Full scans can overlap many fast scans. Keep already
-                    # observed active data when the full scan started earlier.
-                    newer={mid:m for mid,m in r.data["markets"].items() if mid not in new["markets"] or
-                           (new["markets"][mid].get("closed") is not True and r.data.get("finished_at","")>new["started_at"])}
-                    new["markets"].update(newer)
                 r.configure(merge(r.data,new))
                 print(f"[{local_time():%H:%M:%S}] Gamma {kind}: {len(new['markets']):,} рынков | {duration(time.monotonic()-started)}",flush=True)
                 if kind in ("fast","full"):
@@ -513,6 +508,10 @@ def loop(output,interval=0,ttl=METADATA_TTL):
             r.configure(cached)
         while True:
             today=now_utc().astimezone(ZONE).date()
+            if today!=catalog_day:
+                catalog_day=today
+                last={k:0 for k in last}
+                initial=time.monotonic()
             now=time.monotonic()
             for kind,period in (("fast",FAST_SECONDS),("head",HEAD_SECONDS),("full",FULL_SECONDS)):
                 if kind=="full" and not last[kind] and now-initial<30 and not last["fast"]:
@@ -521,10 +520,10 @@ def loop(output,interval=0,ttl=METADATA_TTL):
                     pending[kind]=(metadata.submit(load,kind,today),now)
             apply()
             if r.data is None:
-                time.sleep(1);continue
+                time.sleep(.25);continue
             if r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat():
                 r.status="Смена календарного дня; ждём новые рынки";r.books.clear();r.publish(force=True);time.sleep(1);continue
-            tokens,_=tradable_tokens(r.data["markets"])
+            tokens,_=tradable_tokens({mid:m for mid,m in r.data["markets"].items() if active(m,now_utc())})
             # Group both outcomes of each market in adjacent positions; batches
             # are then delivered as they complete, not after the entire scan.
             wanted=set(tokens);ordered=list(dict.fromkeys(t for m in r.data["markets"].values() for t in token_ids(m) if t in wanted))

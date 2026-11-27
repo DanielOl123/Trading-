@@ -28,3 +28,16 @@ class GammaLiveTests(unittest.TestCase):
             collect_markets(date(2026,11,27),fast=True)
         self.assertEqual(p.call_count,12)
         self.assertTrue(all(x.args[1]["closed"]=="false" for x in p.call_args_list))
+
+    def test_slow_full_does_not_replace_fresh_record(self):
+        day=date(2026,11,27)
+        old=pack(day,({"1":{"acceptingOrders":True,"_gamma_seen_at":"2026-11-27T15:00:10+00:00"}},{},{},{}),"head")
+        new=pack(day,({"1":{"acceptingOrders":False}},{},{},{}),"full")
+        new["started_at"]="2026-11-27T15:00:00+00:00"
+        self.assertTrue(merge(old,new)["markets"]["1"]["acceptingOrders"])
+    def test_full_removes_absent_old_record(self):
+        day=date(2026,11,27)
+        old=pack(day,({"1":{"acceptingOrders":True,"_gamma_seen_at":"2026-11-27T15:00:00+00:00"}},{},{},{}),"head")
+        new=pack(day,({},{},{},{}),"full")
+        new["started_at"]="2026-11-27T15:00:10+00:00"
+        self.assertNotIn("1",merge(old,new)["markets"])

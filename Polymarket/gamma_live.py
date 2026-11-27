@@ -2,7 +2,7 @@
 import gzip
 import json
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta, time as wall_time
 from itertools import islice
 from collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now
 
@@ -14,7 +14,10 @@ FULL_SECONDS=600
 def recent_markets(today,limit=300):
     """Bounded newest-ID probe. Not an exhaustive catalog."""
     # The complete fast/full passes cover older IDs and changes to old records.
-    rows=islice(pages("markets",{"closed":"false","order":"id","ascending":"false","include_tag":"false"}),limit)
+    start=datetime.combine(today,wall_time.min,ZONE).astimezone(timezone.utc)
+    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE).astimezone(timezone.utc)
+    rows=islice(pages("markets",{"closed":"false","order":"id","ascending":"false","include_tag":"false",
+        "end_date_min":start.isoformat(),"end_date_max":stop.isoformat()}),limit)
     markets={};events={}
     for m in rows:
         related=m.get("events") or []
@@ -58,38 +61,46 @@ def save_cache(data,path):
 
 
 def merge(old,new):
-    if old is None or old["date"]!=new["date"]:
-        return new
     kind=new["catalog_kind"]
-    markets=dict(old["markets"]);events=dict(old["events"]);members=dict(old["event_market_ids"])
-    if kind=="full":
-        # Complete wide scan is authoritative for removals. A recent market
-        # may be created while it is running; keep newer IDs absent from full
-        # until the next narrow sweep, but never retain explicitly closed ones.
-        markets={**markets,**new["markets"]}
-        # Prefer newer fast/head metadata over a slow overlapping full scan,
-        # except explicit closed status (conservative).
-        # Do not keep absent old records forever: fast sweep handles exact-day
-        # missing records; full marks records outside its coverage unavailable.
+    scan=new.get("started_at",new["finished_at"])
+    same=old is not None and old["date"]==new["date"]
+    markets=dict(old["markets"]) if same else {}
+    events=dict(old["events"]) if same else {}
+    members=dict(old["event_market_ids"]) if same else {}
+    # Use the beginning of each scan as a conservative observation version.
+    # A slow older scan cannot replace a record updated by a newer scan.
+    if kind in ("full","fast"):
         for mid,m in list(markets.items()):
-            if mid not in new["markets"] and m.get("_fast_absent"):
+            if mid in new["markets"] or m.get("_gamma_seen_at","")>scan:
+                continue
+            raw=m.get("endDate");day=local_day(raw)
+            if kind=="full":
+                # Complete wide pass did not contain this record.
                 markets.pop(mid,None)
-    elif kind=="fast":
-        # A complete narrow active pass can invalidate previously seen explicit
-        # local-day markets. Event-fallback records remain for broad verification.
-        for mid,m in list(markets.items()):
-            raw=m.get("endDate")
-            day=local_day(raw)
-            if mid not in new["markets"] and isinstance(raw,str) and len(raw)>10 and day and day.isoformat()==new["date"]:
-                markets[mid]={**m,"acceptingOrders":False,"_fast_absent":True}
-        for mid,m in new["markets"].items():
-            markets[mid]={**markets.get(mid,{}),**m}
-            markets[mid].pop("_fast_absent",None)
-    else:
-        for mid,m in new["markets"].items():
-            # A bounded head probe cannot establish group completeness.
-            markets[mid]={**markets.get(mid,{}),**m}
-            markets[mid].pop("_fast_absent",None)
-    events.update(new["events"]);members.update(new["event_market_ids"])
+            elif isinstance(raw,str) and len(raw)>10 and day and day.isoformat()==new["date"]:
+                markets[mid]={**m,"acceptingOrders":False,"_fast_absent":True,"_gamma_seen_at":scan}
+    for mid,m in new["markets"].items():
+        previous=markets.get(mid,{})
+        if previous.get("_gamma_seen_at","")>scan:
+            continue
+        merged={**previous,**m,"_gamma_seen_at":scan}
+        # A partial Gamma response may omit event relation data: keep the
+        # already known relation unless a response explicitly supplies it.
+        if not m.get("events") and previous.get("events"):
+            merged["events"]=previous["events"]
+        merged.pop("_fast_absent",None)
+        markets[mid]=merged
+    # Group membership from a head probe is never authoritative. Keep the
+    # most recently scanned complete event group separately.
+    versions=dict(old.get("_event_versions",{})) if same else {}
+    for eid,e in new["events"].items():
+        if kind=="head" and eid in members:
+            continue
+        if versions.get(eid,"")<=scan:
+            events[eid]={**events.get(eid,{}),**e}
+            if eid in new["event_market_ids"]:
+                members[eid]=new["event_market_ids"][eid]
+                versions[eid]=scan
     return {**new,"markets":markets,"events":events,"event_market_ids":members,
-            "sources":{**old.get("sources",{}),**new.get("sources",{})}}
+            "_event_versions":versions,
+            "sources":{**(old.get("sources",{}) if same else {}),**new.get("sources",{})}}
