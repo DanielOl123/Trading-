@@ -1,5 +1,15 @@
 PAPER REPLAY — одна условная акция, один цикл за раз, последующее пересечение лимитной цены в снимках; очередь и реальные исполнения неизвестны.
 Незавершённые позиции оценены по наблюдаемому Bid; комиссии экстренного выхода не учтены. Не результат реальной торговли.
+Games Total: O/U 2.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0700 USD.
+Game Handicap: PR (-1.5) vs Team Synapse (+1.5) — Power Rangers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0600 USD.
+Will Apple (AAPL) close above $355 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L +0.0200 USD.
+Map 3 Total Rounds: Over/Under 21.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0200 USD.
+Lusail SC vs. Al Arabi Doha SC: O/U 3.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0100 USD.
+Gold Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0100 USD.
+Bitcoin Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0100 USD.
+Ethereum Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0100 USD.
+Dota 2: Team Synapse vs Power Rangers - Game 2 Winner — Power Rangers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0100 USD.
+Dota 2: Team Synapse vs Power Rangers (BO3) - European Pro League Playoffs — Power Rangers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 1; незакрытых циклов 0; условный P/L +0.0100 USD.
 Will Fernando Alonso achieve the fastest lap in Practice 1 at the 2026 F1 Las Vegas Grand Prix? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Fernando Alonso achieve the fastest lap in Practice 1 at the 2026 F1 Las Vegas Grand Prix? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Sergio Perez achieve the fastest lap in Practice 1 at the 2026 F1 Las Vegas Grand Prix? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -278,6 +288,8 @@ Spread: Steelers (-17.5) — Broncos | попыток 1; наблюдаемое 
 1Q Spread: Steelers (-2.5) — Broncos | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 1Q Spread: Steelers (-3.5) — Steelers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 1Q Spread: Steelers (-3.5) — Broncos | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+1Q Spread: Steelers (-4.5) — Steelers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+1Q Spread: Steelers (-4.5) — Broncos | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 1Q Spread: Steelers (-6.5) — Steelers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 1Q Spread: Steelers (-6.5) — Broncos | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 1Q Spread: Steelers (-7.5) — Steelers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -683,6 +695,7 @@ Exact Score: Inter Kashi FC 1 - 1 Churchill Brothers SC? — No | попыток
 Exact Score: Inter Kashi FC 1 - 2 Churchill Brothers SC? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Exact Score: Inter Kashi FC 1 - 3 Churchill Brothers SC? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Exact Score: Inter Kashi FC 1 - 3 Churchill Brothers SC? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: Inter Kashi FC (-1.5) — Inter Kashi FC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Inter Kashi FC (-1.5) — Churchill Brothers SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Churchill Brothers SC (-1.5) — Churchill Brothers SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Churchill Brothers SC (-1.5) — Inter Kashi FC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -700,6 +713,8 @@ Inter Kashi FC vs. Churchill Brothers SC: 1st Half O/U 0.5 — Over | попыт
 Inter Kashi FC vs. Churchill Brothers SC: 1st Half O/U 0.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Inter Kashi FC vs. Churchill Brothers SC: Inter Kashi FC O/U 0.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Inter Kashi FC vs. Churchill Brothers SC: Inter Kashi FC O/U 0.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Inter Kashi FC vs. Churchill Brothers SC: Inter Kashi FC O/U 1.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Inter Kashi FC vs. Churchill Brothers SC: Inter Kashi FC O/U 1.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Inter Kashi FC vs. Churchill Brothers SC: Churchill Brothers SC O/U 0.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Inter Kashi FC vs. Churchill Brothers SC: Churchill Brothers SC O/U 0.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Inter Kashi FC vs. Churchill Brothers SC: Churchill Brothers SC O/U 1.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -2936,6 +2951,7 @@ Will the price of Bitcoin be between $66,000 and $68,000 on November 27? — No 
 Will the price of Bitcoin be above $56,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Bitcoin be above $58,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Ethereum be between $1,500 and $1,600 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the price of Ethereum be between $1,500 and $1,600 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Bitcoin be above $60,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Bitcoin be above $62,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Ethereum be between $1,600 and $1,700 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -2946,7 +2962,10 @@ Will the price of Ethereum be between $1,800 and $1,900 on November 27? — Yes 
 Will the price of Ethereum be between $1,800 and $1,900 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Ethereum be between $1,900 and $2,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Ethereum be between $1,900 and $2,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the price of Solana be above $60 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the price of Solana be above $60 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Solana be above $65 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the price of Solana be above $65 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Solana be above $70 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Solana be above $70 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the price of Solana be above $75 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3397,6 +3416,10 @@ Will Apple (AAPL) close at $335-$340 on the final day of trading of the week of 
 Will Apple (AAPL) close at $335-$340 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) finish week of November 23 above $340? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) finish week of November 23 above $340? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Apple (AAPL) close at $340-$345 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Apple (AAPL) close at $340-$345 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Apple (AAPL) finish week of November 23 above $345? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Apple (AAPL) finish week of November 23 above $345? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) close at $345-$350 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) close at $345-$350 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) finish week of November 23 above $350? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3456,8 +3479,16 @@ Will Microsoft (MSFT) close at $460-$470 on the final day of trading of the week
 Will Microsoft (MSFT) close at $460-$470 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft Corporation (MSFT) hit (HIGH) $510 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft Corporation (MSFT) hit (HIGH) $510 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) finish week of November 23 above $470? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) finish week of November 23 above $470? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) close at $470-$480 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) close at $470-$480 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) finish week of November 23 above $480? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) finish week of November 23 above $480? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) close at $480-$490 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) close at $480-$490 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) finish week of November 23 above $490? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) finish week of November 23 above $490? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) close at $490-$500 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) close at $490-$500 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) finish week of November 23 above $500? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3505,8 +3536,12 @@ Will Amazon.com, Inc. (AMZN) hit (HIGH) $276 Week of November 23 2026? — Yes |
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $276 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) finish week of November 23 above $230? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) finish week of November 23 above $230? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Amazon (AMZN) close at $235-$240 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Amazon (AMZN) close at $235-$240 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $272 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $272 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Amazon (AMZN) finish week of November 23 above $235? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Amazon (AMZN) finish week of November 23 above $235? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) close at $240-$245 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) close at $240-$245 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $268 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3558,6 +3593,8 @@ Will Google (GOOGL) close at $255-$260 on the final day of trading of the week o
 Will Google (GOOGL) close at $255-$260 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) finish week of November 23 above $245? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) finish week of November 23 above $245? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) close at $260-$265 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) close at $260-$265 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) finish week of November 23 above $250? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) finish week of November 23 above $250? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close at $265-$270 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3569,10 +3606,14 @@ Will Google (GOOGL) finish week of November 23 above $255? — No | попыто
 Will Google (GOOGL) close at $270-$275 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Alphabet Inc. (GOOGL) hit (HIGH) $295 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Alphabet Inc. (GOOGL) hit (HIGH) $295 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) finish week of November 23 above $260? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) finish week of November 23 above $260? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close at $275-$280 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close at $275-$280 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Alphabet Inc. (GOOGL) hit (HIGH) $290 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Alphabet Inc. (GOOGL) hit (HIGH) $290 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) finish week of November 23 above $265? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) finish week of November 23 above $265? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close at $280-$285 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close at $280-$285 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) finish week of November 23 above $270? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3613,14 +3654,36 @@ Will Meta (META) close at $540-$550 on the final day of trading of the week of N
 Will Meta (META) close at $540-$550 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $510? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $510? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $550-$560 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $550-$560 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $520? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $520? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $560-$570 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $560-$570 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $530? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $530? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $570-$580 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $570-$580 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $540? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $540? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $580-$590 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $580-$590 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta Platforms, Inc. (META) hit (HIGH) $630 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta Platforms, Inc. (META) hit (HIGH) $630 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $550? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $550? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $560? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $560? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $600-$610 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at $600-$610 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $570? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $570? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at >$610 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close at >$610 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $580? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $580? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $590? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) finish week of November 23 above $590? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $610? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $610? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) finish week of November 23 above $620? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3661,12 +3724,26 @@ Will Tesla (TSLA) close at $355-$360 on the final day of trading of the week of 
 Will Tesla (TSLA) close at $355-$360 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $335? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $335? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close at $360-$365 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close at $360-$365 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $340? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $340? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close at $365-$370 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close at $365-$370 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $345? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $345? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla, Inc. (TSLA) hit (HIGH) $397.50 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla, Inc. (TSLA) hit (HIGH) $397.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $350? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $350? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $355? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $355? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $360? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $360? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $365? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $365? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $370? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) finish week of November 23 above $370? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $380? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) finish week of November 23 above $380? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla, Inc. (TSLA) hit (LOW) $345 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3838,16 +3915,28 @@ Will Palantir (PLTR) finish week of November 23 above $143? — Yes | попыт
 Will Palantir (PLTR) finish week of November 23 above $143? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) close at $150-$152 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) close at $150-$152 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) close at $152-$154 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) close at $152-$154 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $144? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $144? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $145? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $145? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) close at >$154 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) close at >$154 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $146? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $146? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $147? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $147? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $148? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir (PLTR) finish week of November 23 above $148? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $149? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $149? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $150? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $150? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $151? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $151? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $152? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir (PLTR) finish week of November 23 above $152? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir Technologies Inc. (PLTR) hit (LOW) $144 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir Technologies Inc. (PLTR) hit (LOW) $144 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir Technologies Inc. (PLTR) hit (LOW) $141 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3888,13 +3977,19 @@ Will Opendoor Technologies Inc. (OPEN) hit (LOW) $0.50 Week of November 23 2026?
 Will Opendoor Technologies Inc. (OPEN) hit (LOW) $0.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $560-$580 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $560-$580 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Micron (MU) finish week of November 23 above $570? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Micron (MU) finish week of November 23 above $570? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $580-$600 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $580-$600 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Micron (MU) finish week of November 23 above $580? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Micron (MU) finish week of November 23 above $580? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $600-$620 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $600-$620 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Micron (MU) finish week of November 23 above $590? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) finish week of November 23 above $590? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $620-$640 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $620-$640 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Micron (MU) finish week of November 23 above $600? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $640-$660 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) close at $640-$660 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron (MU) finish week of November 23 above $610? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -3943,14 +4038,20 @@ Will SpaceX (SPCX) finish week of November 23 above $110? — Yes | попыто
 Will SpaceX (SPCX) finish week of November 23 above $110? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (LOW) $36 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (LOW) $36 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) close at $120-$125 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) close at $120-$125 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) finish week of November 23 above $115? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) finish week of November 23 above $115? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) close at $125-$130 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) close at $125-$130 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (LOW) $34 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (LOW) $34 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) finish week of November 23 above $120? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) finish week of November 23 above $120? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) close at $130-$135 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) close at $130-$135 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) finish week of November 23 above $125? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) finish week of November 23 above $125? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) close at $135-$140 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) close at $135-$140 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will SpaceX (SPCX) finish week of November 23 above $130? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -5570,6 +5671,8 @@ Will Alanyaspor vs. Konyaspor end in a draw? — Yes | попыток 1; наб�
 Will Alanyaspor vs. Konyaspor end in a draw? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Konyaspor win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Konyaspor win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft Corporation (MSFT) hit (HIGH) $502.50 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft Corporation (MSFT) hit (HIGH) $502.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $260 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $260 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) hit (HIGH) $168 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -5596,6 +5699,8 @@ Will Tesla, Inc. (TSLA) hit (HIGH) $412.50 Week of November 23 2026? — Yes | �
 Will Tesla, Inc. (TSLA) hit (HIGH) $412.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (HIGH) $52 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (HIGH) $52 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Coinbase Global, Inc. (COIN) hit (HIGH) $110 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Coinbase Global, Inc. (COIN) hit (HIGH) $110 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (HIGH) $62 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Rocket Lab USA, Inc. (RKLB) hit (HIGH) $62 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron Technology, Inc. (MU) hit (HIGH) $720 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -5624,6 +5729,8 @@ Will SpaceX (SPCX) hit (HIGH) $147.50 Week of November 23 2026? — Yes | поп
 Will SpaceX (SPCX) hit (HIGH) $147.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will S&P 500 (SPY) hit (HIGH) $740 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will S&P 500 (SPY) hit (HIGH) $740 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (HIGH) $139 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (HIGH) $139 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Gold (XAUUSD) hit (HIGH) $3,900 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Gold (XAUUSD) hit (HIGH) $3,900 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will US Dollar Index (DXY) hit (HIGH) 105.40 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -6359,6 +6466,8 @@ DK Metcalf: Receiving Yards O/U 19.5 — Over | попыток 1; наблюда
 DK Metcalf: Receiving Yards O/U 19.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 DK Metcalf: Receiving Yards O/U 29.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 DK Metcalf: Receiving Yards O/U 29.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+DK Metcalf: Receiving Yards O/U 39.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+DK Metcalf: Receiving Yards O/U 39.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Evan Engram: Receiving Yards O/U 14.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Evan Engram: Receiving Yards O/U 14.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Evan Engram: Receiving Yards O/U 19.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -6401,8 +6510,34 @@ Pat Freiermuth: Receptions O/U 1.5 — Over | попыток 1; наблюдае
 Pat Freiermuth: Receptions O/U 1.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Pat Freiermuth: Receptions O/U 2.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Pat Freiermuth: Receptions O/U 2.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bo Nix: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bo Nix: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Courtland Sutton: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Courtland Sutton: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Darnell Washington: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Darnell Washington: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+DK Metcalf: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+DK Metcalf: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Evan Engram: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Evan Engram: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Germie Bernard: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Germie Bernard: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Jaylen Waddle: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Jaylen Waddle: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Jaylen Warren: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Jaylen Warren: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Jonah Coleman: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Jonah Coleman: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Marvin Mims Jr.: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Marvin Mims Jr.: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Pat Bryant: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Pat Bryant: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Pat Freiermuth: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Pat Freiermuth: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Rico Dowdle: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Rico Dowdle: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Roman Wilson: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Roman Wilson: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Roman Wilson: 2+ Touchdowns — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Roman Wilson: 2+ Touchdowns — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Jong FC Utrecht win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -6930,6 +7065,7 @@ Spread: Lusail SC (-1.5) — Lusail SC | попыток 1; наблюдаемо�
 Spread: Al Arabi Doha SC (-1.5) — Lusail SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Lusail SC (-2.5) — Lusail SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Al Arabi Doha SC (-2.5) — Lusail SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: Lusail SC (-3.5) — Lusail SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Al Arabi Doha SC (-3.5) — Al Arabi Doha SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Al Arabi Doha SC (-3.5) — Lusail SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Lusail SC vs. Al Arabi Doha SC: O/U 0.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -7399,12 +7535,16 @@ Will Apple (AAPL) hit (HIGH) $376 Week of November 23 2026? — No | попыт�
 Will Alphabet Inc. (GOOGL) hit (HIGH) $280 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $256 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $256 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla, Inc. (TSLA) hit (LOW) $352.50 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla, Inc. (TSLA) hit (LOW) $352.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla, Inc. (TSLA) hit (HIGH) $420 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla, Inc. (TSLA) hit (HIGH) $420 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla, Inc. (TSLA) hit (HIGH) $427.50 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla, Inc. (TSLA) hit (HIGH) $427.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) hit (HIGH) $164 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) hit (HIGH) $164 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir Technologies Inc. (PLTR) hit (HIGH) $171 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Palantir Technologies Inc. (PLTR) hit (HIGH) $171 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir Technologies Inc. (PLTR) hit (HIGH) $174 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir Technologies Inc. (PLTR) hit (HIGH) $174 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Palantir Technologies Inc. (PLTR) hit (HIGH) $177 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -7585,6 +7725,12 @@ Will CD Cuenca vs. Manta FC end in a draw? — Yes | попыток 1; набл�
 Will CD Cuenca vs. Manta FC end in a draw? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Manta FC win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Manta FC win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Adam Trautman: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Adam Trautman: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Nate Adkins: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Nate Adkins: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Troy Franklin: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Troy Franklin: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: CD Cuenca (-1.5) — CD Cuenca | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: CD Cuenca (-1.5) — Manta FC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Manta FC (-1.5) — Manta FC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8006,10 +8152,19 @@ Will the lowest temperature in Madrid be 0°C on November 27? — No | попы�
 Will the lowest temperature in Warsaw be -4°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Warsaw be -4°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Warsaw be -3°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Warsaw be -3°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Beijing be -2°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Beijing be -2°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Beijing be -1°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Beijing be -1°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 0°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 0°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 1°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 1°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 2°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 2°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 3°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Beijing be 3°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Chengdu be 6°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Chengdu be 6°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Shenzhen be 13°C or below on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8022,6 +8177,9 @@ Will the lowest temperature in Moscow be -11°C or below on November 27? — Yes
 Will the lowest temperature in Moscow be -11°C or below on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Moscow be -10°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Moscow be -10°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Moscow be -5°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Moscow be -5°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Moscow be -4°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Amsterdam be -7°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Amsterdam be -7°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Amsterdam be -5°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8038,6 +8196,7 @@ Will the lowest temperature in Helsinki be -7°C on November 27? — No | поп
 Will the lowest temperature in Helsinki be -6°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Helsinki be -6°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Helsinki be -5°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Helsinki be -5°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Jeddah be 25°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Jeddah be 25°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Karachi be 18°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8079,6 +8238,8 @@ Will the highest temperature in Miami be between 74-75°F on November 27? — Ye
 Will the highest temperature in Miami be between 74-75°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the highest temperature in Miami be between 76-77°F on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the highest temperature in Miami be between 76-77°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the highest temperature in Miami be between 78-79°F on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the highest temperature in Miami be between 78-79°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the highest temperature in Miami be between 80-81°F on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the highest temperature in Miami be between 80-81°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the highest temperature in Chicago be between 42-43°F on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8147,6 +8308,8 @@ Will the lowest temperature in Houston be 33°F or below on November 27? — Yes
 Will the lowest temperature in Houston be 33°F or below on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Houston be between 34-35°F on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Houston be between 34-35°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Houston be between 36-37°F on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Houston be between 36-37°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Houston be between 42-43°F on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Houston be between 42-43°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Counter-Strike: Walczaki vs maybe - Map 1 Winner — Walczaki | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8289,8 +8452,10 @@ Will the lowest temperature in Sao Paulo be 15°C on November 27? — Yes | по
 Will the lowest temperature in Sao Paulo be 15°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Sao Paulo be 16°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Sao Paulo be 16°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Mexico City be 7°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Mexico City be 7°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Mexico City be 8°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will the lowest temperature in Mexico City be 8°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Mexico City be 9°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will the lowest temperature in Mexico City be 9°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Croatia (-1.5) — Croatia | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8321,6 +8486,7 @@ Spread: Al Gharafa SC (-1.5) — Al Gharafa SC | попыток 1; наблюд�
 Spread: Al Gharafa SC (-2.5) — Al Gharafa SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Al Gharafa SC (-2.5) — Al-Sailiya SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Al Gharafa SC (-3.5) — Al Gharafa SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: Al Gharafa SC (-3.5) — Al-Sailiya SC | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Al-Sailiya SC vs. Al Gharafa SC: O/U 2.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Al-Sailiya SC vs. Al Gharafa SC: O/U 3.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Al-Sailiya SC vs. Al Gharafa SC: O/U 4.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8375,12 +8541,15 @@ Spread: France (-15.5) — France | попыток 1; наблюдаемое п�
 Spread: France (-15.5) — Estonia | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Estonia vs. France: O/U 163.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Estonia vs. France: O/U 163.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Apple (AAPL) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L +0.0000 USD.
 Apple (AAPL) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Microsoft (MSFT) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Amazon (AMZN) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Google (GOOGL) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Meta (META) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Meta (META) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Apple (AAPL) close above $345 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Apple (AAPL) close above $345 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) close above $350 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) close above $350 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Apple (AAPL) close above $355 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8392,6 +8561,7 @@ Will Microsoft (MSFT) close above $460 on November 27? — No | попыток 1
 Will Microsoft (MSFT) close above $470 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) close above $470 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) close above $480 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft (MSFT) close above $480 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) close above $490 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft (MSFT) close above $500 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 NVIDIA (NVDA) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8400,6 +8570,7 @@ Will Amazon (AMZN) close above $235 on November 27? — No | попыток 1; �
 Netflix (NFLX) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Netflix (NFLX) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) close above $240 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Amazon (AMZN) close above $240 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) close above $245 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) close above $245 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon (AMZN) close above $250 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8407,6 +8578,8 @@ Will Amazon (AMZN) close above $255 on November 27? — Yes | попыток 1; 
 Will Amazon (AMZN) close above $255 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Palantir (PLTR) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Palantir (PLTR) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) close above $260 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Google (GOOGL) close above $260 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close above $265 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close above $265 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Google (GOOGL) close above $270 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8419,7 +8592,14 @@ Rocket Lab (RKLB) Up or Down on November 27? — Up | попыток 1; набл
 Rocket Lab (RKLB) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) close above $560 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) close above $560 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close above $570 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close above $570 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close above $580 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close above $580 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close above $590 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Meta (META) close above $590 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close above $600 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta (META) close above $600 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 S&P 500 (SPX) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Airbnb (ABNB) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Airbnb (ABNB) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8427,13 +8607,19 @@ Will Tesla (TSLA) close above $350 on November 27? — Yes | попыток 1; �
 Will Tesla (TSLA) close above $350 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) close above $360 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) close above $360 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close above $370 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close above $370 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Coinbase (COIN) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Coinbase (COIN) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close above $380 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla (TSLA) close above $380 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) close above $390 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Tesla (TSLA) close above $390 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Dow Jones (DJIA) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Dow Jones (DJIA) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Robinhood (HOOD) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will NVIDIA (NVDA) close above $135 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will NVIDIA (NVDA) close above $135 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) close above $140 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) close above $140 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) close above $145 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8466,6 +8652,8 @@ S&P 500 (SPY) closes above $705 on November 27? — Yes | попыток 1; на
 S&P 500 (SPY) closes above $705 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 S&P 500 (SPY) closes above $700 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 S&P 500 (SPY) closes above $700 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+S&P 500 (SPY) closes above $695 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+S&P 500 (SPY) closes above $695 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 S&P 500 (SPY) closes above $690 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 S&P 500 (SPY) closes above $690 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 S&P 500 (SPY) closes above $685 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -8665,6 +8853,8 @@ Will Amazon.com, Inc. (AMZN) hit (HIGH) $252 Week of November 23 2026? — Yes |
 Will Amazon.com, Inc. (AMZN) hit (HIGH) $252 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) hit (LOW) $140 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) hit (LOW) $140 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will NVIDIA (NVDA) hit (HIGH) $152 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will NVIDIA (NVDA) hit (HIGH) $152 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) hit (LOW) $136 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will NVIDIA (NVDA) hit (LOW) $136 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will S&P 500 (SPY) hit (LOW) $705 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -9032,6 +9222,7 @@ Senators vs. Lightning: O/U 9.5 — Over | попыток 1; наблюдаем�
 Senators vs. Lightning: O/U 9.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Counter-Strike: Rune Eaters vs LPH Gaming - Map 2 Winner — Rune Eaters | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Counter-Strike: Rune Eaters vs LPH Gaming - Map 2 Winner — LPH Gaming | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Counter-Strike: Rune Eaters vs LPH Gaming (BO3) - Exort Fiesta Playoffs — Rune Eaters | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L +0.0000 USD.
 Counter-Strike: Rune Eaters vs LPH Gaming (BO3) - Exort Fiesta Playoffs — LPH Gaming | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Games Total: O/U 2.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Games Total: O/U 2.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -9150,6 +9341,7 @@ WTI Crude Oil Up or Down - November 27, 9:00AM-10:00AM ET — Down | попыт�
 Natural Gas Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Natural Gas Up or Down - November 27, 9:00AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Hyperliquid Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Hyperliquid Up or Down - November 27, 9:00AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Bitcoin Up or Down - November 27, 9:00AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 BNB Up or Down - November 27, 9:00AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Solana Up or Down - November 27, 9:00AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -9179,28 +9371,11 @@ Vasalunds IF vs. FC Arlanda: FC Arlanda O/U 0.5 — Over | попыток 1; н�
 Vasalunds IF vs. FC Arlanda: FC Arlanda O/U 0.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Vasalunds IF vs. FC Arlanda: FC Arlanda O/U 1.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Vasalunds IF vs. FC Arlanda: FC Arlanda O/U 1.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Gold Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Silver Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-WTI Crude Oil Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Solana Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Natural Gas Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-XRP Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-BNB Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Dogecoin Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Hyperliquid Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Ethereum Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-ZCash Up or Down - November 27, 9:30AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-BNB Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Dogecoin Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Hyperliquid Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Solana Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-XRP Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Silver Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Solana Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Solana Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 XRP Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 XRP Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-XRP Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Natural Gas Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Natural Gas Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 BNB Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -9208,22 +9383,10 @@ BNB Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; н�
 WTI Crude Oil Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 WTI Crude Oil Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Gold Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Solana Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Solana Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-BNB Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-BNB Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Dogecoin Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Dogecoin Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Dogecoin Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Dogecoin Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Hyperliquid Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Hyperliquid Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Hyperliquid Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Hyperliquid Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-ZCash Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-ZCash Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Ethereum Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Bitcoin Up or Down - November 27, 9:40AM-9:45AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Solana Up or Down - November 27, 9:50AM-9:55AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Solana Up or Down - November 27, 9:50AM-9:55AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 BNB Up or Down - November 27, 9:50AM-9:55AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -9235,13 +9398,10 @@ Dogecoin Up or Down - November 27, 9:50AM-9:55AM ET — Down | попыток 1;
 Hyperliquid Up or Down - November 27, 9:50AM-9:55AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Hyperliquid Up or Down - November 27, 9:50AM-9:55AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Bitcoin Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-ZCash Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 ZCash Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Bitcoin Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 ZCash Up or Down - November 27, 9:45AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 ZCash Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
-Ethereum Up or Down - November 27, 9:45AM-9:50AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 XRP Up or Down - November 27, 9:55AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 XRP Up or Down - November 27, 9:55AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 BNB Up or Down - November 27, 9:55AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -10250,17 +10410,35 @@ Ethereum Up or Down - November 27, 12:30PM-12:35PM ET — Up | попыток 1;
 Ethereum Up or Down - November 27, 12:30PM-12:35PM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 ZCash Up or Down - November 27, 12:30PM-12:45PM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 ZCash Up or Down - November 27, 12:30PM-12:45PM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Microsoft Corporation (MSFT) hit (LOW) $487.50 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Microsoft Corporation (MSFT) hit (LOW) $487.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (LOW) $244 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Amazon.com, Inc. (AMZN) hit (LOW) $244 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Alphabet Inc. (GOOGL) hit (LOW) $270 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Alphabet Inc. (GOOGL) hit (LOW) $270 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta Platforms, Inc. (META) hit (LOW) $610 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Meta Platforms, Inc. (META) hit (LOW) $610 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla, Inc. (TSLA) hit (LOW) $382.50 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Tesla, Inc. (TSLA) hit (LOW) $382.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will NVIDIA (NVDA) hit (LOW) $144 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will NVIDIA (NVDA) hit (LOW) $144 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Robinhood Markets, Inc. (HOOD) hit (LOW) $65 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will Micron Technology, Inc. (MU) hit (LOW) $600 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Micron Technology, Inc. (MU) hit (LOW) $600 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) hit (LOW) $127.50 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) hit (LOW) $127.50 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will S&P 500 (SPY) hit (LOW) $715 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will S&P 500 (SPY) hit (LOW) $715 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will SpaceX (SPCX) hit (LOW) $125 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (LOW) $130 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (LOW) $130 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will S&P 500 (SPY) hit (LOW) $710 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will US Dollar Index (DXY) hit (LOW) 103.60 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will US Dollar Index (DXY) hit (LOW) 103.60 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (LOW) $129 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (LOW) $129 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (LOW) $128 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Will South Korea ETF (EWY) hit (LOW) $128 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Gold (XAUUSD) hit (LOW) $3,550 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Gold (XAUUSD) hit (LOW) $3,550 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Silver (XAGUSD) hit (LOW) $41 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -10746,6 +10924,7 @@ BNB Up or Down - November 27, 2:00PM-3:00PM ET — Down | попыток 1; на
 Dogecoin Up or Down - November 27, 2:00PM-3:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Dogecoin Up or Down - November 27, 2:00PM-3:00PM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: FC Groningen (-1.5) — FC Groningen | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: FC Groningen (-1.5) — Willem II Tilburg | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L +0.0000 USD.
 Spread: Willem II Tilburg (-1.5) — Willem II Tilburg | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Willem II Tilburg (-1.5) — FC Groningen | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: FC Groningen (-2.5) — FC Groningen | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -11049,6 +11228,8 @@ ZCash Up or Down - November 27, 2:50PM-2:55PM ET — Up | попыток 1; на
 ZCash Up or Down - November 27, 2:50PM-2:55PM ET — Down | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Michael Pittman Jr.: Receiving Yards O/U 9.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Michael Pittman Jr.: Receiving Yards O/U 9.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Michael Pittman Jr.: Anytime Touchdown — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Michael Pittman Jr.: Anytime Touchdown — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Michael Pittman Jr.: 2+ Touchdowns — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Michael Pittman Jr.: 2+ Touchdowns — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Gold Up or Down - November 27, 3:00PM-4:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -11331,6 +11512,8 @@ Southampton FC vs. Middlesbrough FC: Southampton FC 1st Half O/U 0.5 — Over | 
 Southampton FC vs. Middlesbrough FC: Southampton FC 1st Half O/U 0.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Southampton FC vs. Middlesbrough FC: Southampton FC 1st Half O/U 1.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Southampton FC vs. Middlesbrough FC: Southampton FC 1st Half O/U 1.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Southampton FC vs. Middlesbrough FC: Southampton FC 1st Half O/U 2.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Southampton FC vs. Middlesbrough FC: Southampton FC 1st Half O/U 2.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Southampton FC vs. Middlesbrough FC: Middlesbrough FC 1st Half O/U 0.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Southampton FC vs. Middlesbrough FC: Middlesbrough FC 1st Half O/U 0.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Southampton FC vs. Middlesbrough FC: Middlesbrough FC 1st Half O/U 1.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -11370,6 +11553,7 @@ Spread: Kansas Jayhawks (-26.5) — Villanova Wildcats | попыток 1; на�
 Spread: Villanova Wildcats (-1.5) — Villanova Wildcats | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Villanova Wildcats (-1.5) — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Kansas Jayhawks (-28.5) — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: Kansas Jayhawks (-28.5) — Villanova Wildcats | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Villanova Wildcats (-3.5) — Villanova Wildcats | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Villanova Wildcats (-3.5) — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Villanova Wildcats (-9.5) — Villanova Wildcats | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -13036,6 +13220,8 @@ Spread: American Eagles (-21.5) — American Eagles | попыток 1; набл
 Spread: American Eagles (-21.5) — Radford Highlanders | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Radford Highlanders (-6.5) — Radford Highlanders | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Radford Highlanders (-6.5) — American Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: Radford Highlanders (-11.5) — Radford Highlanders | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: Radford Highlanders (-11.5) — American Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: George Washington Revolutionaries (-20.5) — UMBC Retrievers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: George Washington Revolutionaries (-22.5) — George Washington Revolutionaries | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: George Washington Revolutionaries (-22.5) — UMBC Retrievers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -13065,6 +13251,8 @@ Spread: George Washington Revolutionaries (-34.5) — George Washington Revoluti
 Spread: George Washington Revolutionaries (-34.5) — UMBC Retrievers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: George Washington Revolutionaries (-6.5) — George Washington Revolutionaries | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: George Washington Revolutionaries (-6.5) — UMBC Retrievers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: George Washington Revolutionaries (-4.5) — George Washington Revolutionaries | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: George Washington Revolutionaries (-4.5) — UMBC Retrievers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: George Washington Revolutionaries (-1.5) — George Washington Revolutionaries | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: George Washington Revolutionaries (-1.5) — UMBC Retrievers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 UMBC Retrievers vs. George Washington Revolutionaries: O/U 152.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -13468,8 +13656,12 @@ Spread: La Salle Explorers (-2.5) — La Salle Explorers | попыток 1; н�
 Spread: La Salle Explorers (-2.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Lafayette Leopards (-13.5) — Lafayette Leopards | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Lafayette Leopards (-13.5) — Niagara Purple Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-14.5) — La Salle Explorers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-14.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Niagara Purple Eagles (-2.5) — Niagara Purple Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Niagara Purple Eagles (-2.5) — Lafayette Leopards | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-16.5) — La Salle Explorers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-16.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Lafayette Leopards (-15.5) — Lafayette Leopards | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Lafayette Leopards (-15.5) — Niagara Purple Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Bucknell Bison (-1.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -13484,6 +13676,8 @@ Spread: Niagara Purple Eagles (-6.5) — Niagara Purple Eagles | попыток 
 Spread: Niagara Purple Eagles (-6.5) — Lafayette Leopards | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Lafayette Leopards (-19.5) — Lafayette Leopards | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Lafayette Leopards (-19.5) — Niagara Purple Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-20.5) — La Salle Explorers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-20.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Niagara Purple Eagles (-8.5) — Niagara Purple Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Niagara Purple Eagles (-8.5) — Lafayette Leopards | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: La Salle Explorers (-22.5) — La Salle Explorers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -13491,6 +13685,8 @@ Spread: La Salle Explorers (-22.5) — Bucknell Bison | попыток 1; наб
 Spread: Lafayette Leopards (-21.5) — Niagara Purple Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Niagara Purple Eagles (-10.5) — Niagara Purple Eagles | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Niagara Purple Eagles (-10.5) — Lafayette Leopards | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-27.5) — La Salle Explorers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: La Salle Explorers (-27.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Niagara Purple Eagles vs. Lafayette Leopards: O/U 142.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Niagara Purple Eagles vs. Lafayette Leopards: O/U 142.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 La Salle Explorers vs. Bucknell Bison: O/U 149.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -14399,7 +14595,23 @@ Spread: Kansas Jayhawks (-11.5) — Villanova Wildcats | попыток 1; на�
 Bitcoin above 60,800 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Bitcoin above 60,600 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Bitcoin above 60,600 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 60,200 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 60,200 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 60,000 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 60,000 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,800 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,800 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,600 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,600 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,700 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,700 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,690 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,690 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,680 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,680 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,670 on November 27, 10AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,670 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,660 on November 27, 10AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Memphis Tigers (-1.5) — Memphis Tigers | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Memphis Tigers (-1.5) — Wake Forest Demon Deacons | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Maryland Terrapins (-2.5) — Maryland Terrapins | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -14525,16 +14737,23 @@ Oregon Ducks vs. Maryland Terrapins: O/U 165.5 — Under | попыток 1; н�
 TCU Horned Frogs vs. Baylor Bears: O/U 137.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 137.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 133.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Oregon Ducks vs. Maryland Terrapins: O/U 133.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 172.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 172.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 168.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 168.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+TCU Horned Frogs vs. Baylor Bears: O/U 134.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 134.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Oregon Ducks vs. Maryland Terrapins: O/U 130.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 130.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 175.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 175.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 171.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 171.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+TCU Horned Frogs vs. Baylor Bears: O/U 131.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+TCU Horned Frogs vs. Baylor Bears: O/U 131.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Oregon Ducks vs. Maryland Terrapins: O/U 127.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Oregon Ducks vs. Maryland Terrapins: O/U 127.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 178.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 178.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 174.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -14558,6 +14777,7 @@ Oregon Ducks vs. Maryland Terrapins: O/U 180.5 — Under | попыток 1; н�
 TCU Horned Frogs vs. Baylor Bears: O/U 122.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 122.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Oregon Ducks vs. Maryland Terrapins: O/U 118.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Oregon Ducks vs. Maryland Terrapins: O/U 118.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Colgate Raiders vs. Hofstra Pride: O/U 139.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Colgate Raiders vs. Hofstra Pride: O/U 139.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Bitcoin above 61,200 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -14572,19 +14792,37 @@ Bitcoin above 60,400 on November 27, 11AM ET? — Yes | попыток 1; наб
 Bitcoin above 60,400 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Bitcoin above 60,200 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Bitcoin above 60,200 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 60,000 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 60,000 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,800 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,800 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,600 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,600 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,400 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Bitcoin above 59,400 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,710 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,710 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,700 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,700 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,690 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,690 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,680 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Ethereum above 1,680 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,670 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,670 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,660 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,660 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,650 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,650 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,640 on November 27, 11AM ET? — Yes | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Ethereum above 1,640 on November 27, 11AM ET? — No | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Michigan Wolverines vs. Kansas State Wildcats: O/U 164.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Michigan Wolverines vs. Kansas State Wildcats: O/U 164.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: St. John's Red Storm (-2.5) — St. John's Red Storm | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: St. John's Red Storm (-2.5) — Iowa State Cyclones | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Map 3 Total Rounds: Over/Under 24.5 — Over | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Map 3 Total Rounds: Over/Under 24.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
+Spread: Baylor Bears (-4.5) — Baylor Bears | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: Baylor Bears (-4.5) — TCU Horned Frogs | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: UCLA Bruins (-7.5) — UCLA Bruins | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Spread: UCLA Bruins (-7.5) — Georgetown Hoyas | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
@@ -14596,21 +14834,20 @@ Old Dominion Monarchs vs. Virginia Tech Hokies: O/U 142.5 — Over | попыт�
 Old Dominion Monarchs vs. Virginia Tech Hokies: O/U 142.5 — Under | попыток 1; наблюдаемое пересечение покупки 0; обе стороны 0; незакрытых циклов 0; условный P/L +0.0000 USD.
 Will Elon Musk post 280-299 tweets from November 20 to November 27, 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0020 USD.
 Will the price of Bitcoin be above $66,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0020 USD.
-Will the highest temperature in Atlanta be between 44-45°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0020 USD.
-Will the price of Bitcoin be above $56,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0040 USD.
+Will the highest temperature in Atlanta be between 44-45°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0030 USD.
+Will the price of Bitcoin be above $64,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0070 USD.
+Will the price of Bitcoin be above $56,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0070 USD.
 Will the price of Bitcoin be between $64,000 and $66,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0080 USD.
-Will the price of Bitcoin be above $64,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0080 USD.
 Will the highest temperature in Buenos Aires be 36°C on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0090 USD.
 Spread: Marquette Golden Eagles (-2.5) — Texas A&M Aggies | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
+Navy Midshipmen vs. Fairfield Stags — Navy Midshipmen | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Will Nafta 1903 Lendava win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Spread: Kansas Jayhawks (-14.5) — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Spread: Virginia Cavaliers (-8.5) — Virginia Cavaliers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Georgetown Hoyas vs. UCLA Bruins: O/U 153.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Spread: Missouri Tigers (-48.5) — Arkansas-Pine Bluff Golden Lions | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Utah vs. Predators: O/U 8.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Exact Score: Lusail SC 1 - 3 Al Arabi Doha SC? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Villanova Wildcats vs. Kansas Jayhawks — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Maine Black Bears vs. Le Moyne Dolphins — Maine Black Bears | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Marquette Golden Eagles vs. Texas A&M Aggies — Texas A&M Aggies | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Texas State Bobcats vs. Louisiana Tech Bulldogs — Texas State Bobcats | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 South Alabama Jaguars vs. Fresno State Bulldogs — Fresno State Bulldogs | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
@@ -14620,46 +14857,37 @@ Spread: Bologna FC 1909 (-1.5) — Venezia FC | попыток 1; наблюда
 NAC Breda vs. FC Den Bosch: O/U 3.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Will NK Radomlje win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Will Southampton FC win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Lusail SC vs. Al Arabi Doha SC: O/U 3.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
+KHL: SKA St. Petersburg vs. Barys Astana — SKA St. Petersburg | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
+US Dollar Index (DXY) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Spread: Blackhawks (-1.5) — Rangers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Spread: Avalanche (-1.5) — Wild | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Wake Forest Demon Deacons vs. Memphis Tigers — Memphis Tigers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-WTI Crude Oil Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Bitcoin Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Bitcoin Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Ethereum Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Bitcoin Up or Down - November 27, 10:00AM-10:15AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
+Will S&P 500 (SPY) hit (LOW) $710 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Dota 2: GamerLegion vs 1win (BO3) - BLAST Slam Playoffs — 1win | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Spread: FC Groningen (-1.5) — Willem II Tilburg | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Spread: Kansas Jayhawks (-10.5) — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
+Spread: FC Groningen (-3.5) — Willem II Tilburg | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Spread: Memphis Tigers (-2.5) — Memphis Tigers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Marquette Golden Eagles vs. Texas A&M Aggies: O/U 157.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Spread: Virginia Cavaliers (-7.5) — Virginia Cavaliers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Georgetown Hoyas vs. UCLA Bruins: O/U 152.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Oregon Ducks vs. Maryland Terrapins — Oregon Ducks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
-Will Al-Sailiya SC vs. Al Gharafa SC end in a draw? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0110 USD.
+TCU Horned Frogs vs. Baylor Bears: O/U 149.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0100 USD.
 Will the price of Ethereum be above $1,800 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0120 USD.
 Spread: Lusail SC (-2.5) — Al Arabi Doha SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0150 USD.
-Al-Sailiya SC vs. Al Gharafa SC: O/U 5.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0160 USD.
+Al-Sailiya SC vs. Al Gharafa SC: O/U 5.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0170 USD.
 Old Dominion Monarchs vs. Virginia Tech Hokies — Virginia Tech Hokies | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Spread: FC Groningen (-3.5) — Willem II Tilburg | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
+Dota 2: GamerLegion vs 1win - Game 2 Winner — 1win | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Vermont Catamounts vs. Merrimack College Warriors: O/U 125.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Spread: Maryland Terrapins (-4.5) — Oregon Ducks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Navy Midshipmen vs. Fairfield Stags — Navy Midshipmen | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 ELH: Litvínov vs. Mladá Boleslav — Mladá Boleslav | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Silver Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Gold Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Georgetown Hoyas vs. UCLA Bruins: O/U 151.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Spread: La Salle Explorers (-8.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 La Salle Explorers vs. Bucknell Bison: O/U 147.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Spread: Fairfield Stags (-4.5) — Navy Midshipmen | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Spread: Maryland Terrapins (-2.5) — Oregon Ducks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Spread: Churchill Brothers SC (-2.5) — Churchill Brothers SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
+Maine Black Bears vs. Le Moyne Dolphins — Maine Black Bears | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Will Lusail SC vs. Al Arabi Doha SC end in a draw? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Lusail SC vs. Al Arabi Doha SC: Both Teams to Score — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-KHL: SKA St. Petersburg vs. Barys Astana — SKA St. Petersburg | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-XRP Up or Down - November 27, 9:45AM-9:50AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Ethereum Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Xavier Musketeers vs. Virginia Cavaliers: O/U 156.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Spread: Vanderbilt Commodores (-36.5) — Vanderbilt Commodores | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Spread: George Washington Revolutionaries (-20.5) — George Washington Revolutionaries | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
@@ -14667,133 +14895,110 @@ Southern Jaguars vs. Vanderbilt Commodores: O/U 152.5 — Over | попыток 
 Georgetown Hoyas vs. UCLA Bruins: O/U 149.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Southern Jaguars vs. Vanderbilt Commodores: O/U 151.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
 Spread: Vermont Catamounts (-2.5) — Vermont Catamounts | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-TCU Horned Frogs vs. Baylor Bears: O/U 149.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0200 USD.
-Will the price of Bitcoin be above $58,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0240 USD.
-Will Al Gharafa SC win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0270 USD.
-Will the price of Ethereum be above $1,600 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0270 USD.
-Will Inter Kashi FC vs. Churchill Brothers SC end in a draw? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Dota 2: GamerLegion vs 1win - Game 2 Winner — 1win | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
+Will Al-Sailiya SC vs. Al Gharafa SC end in a draw? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0240 USD.
 Spread: La Salle Explorers (-10.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Will Elon Musk post 260-279 tweets from November 20 to November 27, 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
 Al Arabi Doha SC leading at halftime? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
+Spread: La Salle Explorers (-8.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
 Spread: George Washington Revolutionaries (-21.5) — George Washington Revolutionaries | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Spread: Al Arabi Doha SC (-2.5) — Al Arabi Doha SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Exact Score: Inter Kashi FC 1 - 2 Churchill Brothers SC? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Inter Kashi FC vs. Churchill Brothers SC: O/U 3.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Will Churchill Brothers SC win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Will Lusail SC win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Spread: Lusail SC (-1.5) — Al Arabi Doha SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
+Lusail SC vs. Al Arabi Doha SC: Lusail SC O/U 1.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
 Lusail SC leading at halftime? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Counter-Strike: Rune Eaters vs LPH Gaming (BO3) - Exort Fiesta Playoffs — Rune Eaters | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
 La Salle Explorers vs. Bucknell Bison: O/U 149.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
 La Salle Explorers vs. Bucknell Bison: O/U 148.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
 Spread: La Salle Explorers (-9.5) — Bucknell Bison | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
 Spread: Michigan Wolverines (-7.5) — Kansas State Wildcats | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0300 USD.
-Will the price of Bitcoin be between $56,000 and $58,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0350 USD.
 XRP Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0370 USD.
-ZCash Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0390 USD.
-Will Apple (AAPL) close above $355 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
-Will S&P 500 (SPY) hit (LOW) $710 Week of November 23 2026? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
-Inter Kashi FC vs. Churchill Brothers SC: Both Teams to Score — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
-Spread: Al Gharafa SC (-1.5) — Al-Sailiya SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
-Will the highest temperature in Mexico City be 13°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
-Stetson Hatters vs. Boise State Broncos (W) — Boise State Broncos | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
-Inter Kashi FC vs. Churchill Brothers SC: O/U 0.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
-Inter Kashi FC vs. Churchill Brothers SC: O/U 2.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
+Will Al Gharafa SC win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0380 USD.
+S&P 500 (SPX) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0380 USD.
+Will Elon Musk post 260-279 tweets from November 20 to November 27, 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
+Exact Score: Inter Kashi FC 1 - 2 Churchill Brothers SC? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
+Spread: Churchill Brothers SC (-2.5) — Churchill Brothers SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
+Spread: Al Arabi Doha SC (-2.5) — Al Arabi Doha SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
+Spread: Lusail SC (-1.5) — Al Arabi Doha SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
+Spread: Kansas Jayhawks (-10.5) — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0400 USD.
+S&P 500 (SPY) closes above $715 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
 TCU Horned Frogs vs. Baylor Bears: O/U 153.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
 Amazon (AMZN) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
 Will the highest temperature in Los Angeles be between 80-81°F on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
-US Dollar Index (DXY) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
+Will the highest temperature in Mexico City be 13°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0500 USD.
 Solana Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0590 USD.
-Robinhood (HOOD) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
-Inter Kashi FC vs. Churchill Brothers SC: O/U 1.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
+Stetson Hatters vs. Boise State Broncos (W) — Boise State Broncos | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
 Spread: Al Arabi Doha SC (-1.5) — Al Arabi Doha SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
-Map 3 Total Rounds: Over/Under 21.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
-Will Al Arabi Doha SC win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
-Lusail SC vs. Al Arabi Doha SC: Lusail SC O/U 1.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
-Will the price of Bitcoin be between $62,000 and $64,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0630 USD.
-Apple (AAPL) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0700 USD.
-S&P 500 (SPY) closes above $730 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0700 USD.
-Will the price of Bitcoin be above $62,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0790 USD.
-Ethereum Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0790 USD.
-Al-Sailiya SC vs. Al Gharafa SC: Both Teams to Score — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0800 USD.
-S&P 500 (SPY) closes above $715 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0800 USD.
-XRP Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0800 USD.
+Will Amazon (AMZN) close above $250 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
+Inter Kashi FC vs. Churchill Brothers SC: O/U 3.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
+Will Lusail SC win on 2026-11-27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0600 USD.
+Will the price of Ethereum be above $1,600 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0660 USD.
+WTI Crude Oil Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0690 USD.
+Spread: Kansas Jayhawks (-14.5) — Kansas Jayhawks | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0700 USD.
+Will Churchill Brothers SC win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0700 USD.
+Will Amazon (AMZN) finish week of November 23 above $250? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0700 USD.
+Will Al Arabi Doha SC win on 2026-11-27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0700 USD.
+Will the price of Bitcoin be between $62,000 and $64,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0740 USD.
+Will Inter Kashi FC vs. Churchill Brothers SC end in a draw? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0800 USD.
 Will Donald Trump post 80-99 Truth Social posts from November 20 to November 27, 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0800 USD.
-Will Amazon (AMZN) close above $250 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0800 USD.
-Exact Score: Al-Sailiya SC 0 - 2 Al Gharafa SC? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0900 USD.
-Dota 2: Team Synapse vs Power Rangers (BO3) - European Pro League Playoffs — Power Rangers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0900 USD.
-Will NVIDIA (NVDA) close above $155 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0900 USD.
-Will Donald Trump post 100-119 Truth Social posts from November 20 to November 27, 2026? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0900 USD.
-Will the highest temperature in Buenos Aires be 32°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0900 USD.
-Dogecoin Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0990 USD.
-Microsoft (MSFT) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1000 USD.
-Will Google (GOOGL) close above $280 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1000 USD.
+XRP Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0900 USD.
+S&P 500 (SPY) closes above $730 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0910 USD.
+Will the price of Bitcoin be above $62,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0930 USD.
+SPY (SPY) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0970 USD.
+Will NVIDIA (NVDA) close above $155 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.0990 USD.
+Inter Kashi FC vs. Churchill Brothers SC: Both Teams to Score — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1000 USD.
+Spread: Al Gharafa SC (-1.5) — Al-Sailiya SC | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1000 USD.
+Will the price of Bitcoin be between $56,000 and $58,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1040 USD.
+Will the price of Bitcoin be above $58,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1060 USD.
+Inter Kashi FC vs. Churchill Brothers SC: O/U 0.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1100 USD.
+Inter Kashi FC vs. Churchill Brothers SC: O/U 2.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1100 USD.
+Micron (MU) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1100 USD.
 Ethereum Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1100 USD.
-Will Apple (AAPL) close above $360 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1100 USD.
-Al-Sailiya SC vs. Al Gharafa SC: O/U 3.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
+Will Micron (MU) finish week of November 23 above $600? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1100 USD.
 Will Apple (AAPL) finish week of November 23 above $360? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
-Will Amazon (AMZN) finish week of November 23 above $250? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
-Al-Sailiya SC vs. Al Gharafa SC: O/U 2.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
-WTI Crude Oil Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
-XRP Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1290 USD.
-BNB Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1290 USD.
+NVIDIA (NVDA) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
+S&P 500 (SPY) closes above $720 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
+Will Google (GOOGL) close above $280 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
+Will Apple (AAPL) close above $360 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1200 USD.
 Will Google (GOOGL) finish week of November 23 above $280? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1300 USD.
-Will Microsoft (MSFT) close above $490 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1300 USD.
 Bitcoin Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1390 USD.
-S&P 500 (SPY) closes above $720 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1400 USD.
-NVIDIA (NVDA) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1400 USD.
-S&P 500 (SPX) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1440 USD.
-SPY (SPY) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1450 USD.
-Dota 2: Team Synapse vs Power Rangers - Game 2 Winner — Power Rangers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1500 USD.
-Dogecoin Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1500 USD.
+Microsoft (MSFT) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1400 USD.
+Inter Kashi FC vs. Churchill Brothers SC: O/U 1.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1500 USD.
+Will the highest temperature in Buenos Aires be 32°C on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1500 USD.
 BNB Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1590 USD.
-Will Google (GOOGL) close at $270-$275 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1600 USD.
-Game Handicap: PR (-1.5) vs Team Synapse (+1.5) — Power Rangers | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1600 USD.
-S&P 500 (SPY) closes above $725 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1600 USD.
+Bitcoin Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1600 USD.
+Will Apple (AAPL) hit (HIGH) $360 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1600 USD.
+Al-Sailiya SC vs. Al Gharafa SC: Both Teams to Score — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1700 USD.
 Will NVIDIA (NVDA) close above $150 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1700 USD.
-Bitcoin Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1700 USD.
-Will Micron (MU) finish week of November 23 above $600? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1700 USD.
-Google (GOOGL) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1700 USD.
-BNB Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1800 USD.
-Micron (MU) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1800 USD.
-Will Alphabet Inc. (GOOGL) hit (HIGH) $280 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1900 USD.
-Solana Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1990 USD.
-Hyperliquid Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1990 USD.
-Solana Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2100 USD.
-Gold Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2100 USD.
-Ethereum Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2100 USD.
-Ethereum Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2200 USD.
-Will Microsoft (MSFT) close at $500-$510 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2200 USD.
-Will Google (GOOGL) close above $275 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2400 USD.
-Will the price of Bitcoin be between $60,000 and $62,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2500 USD.
-Will Apple (AAPL) hit (HIGH) $360 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2500 USD.
-Will Microsoft (MSFT) close above $500 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2500 USD.
-Games Total: O/U 2.5 — Under | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2500 USD.
-Solana Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2520 USD.
-Will Google (GOOGL) finish week of November 23 above $275? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2600 USD.
-Will Micron (MU) finish week of November 23 above $630? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2600 USD.
-XRP Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2800 USD.
-Natural Gas Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2900 USD.
-Will Micron (MU) finish week of November 23 above $620? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3000 USD.
-Will Netflix (NFLX) close at $60-$70 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3000 USD.
-Will the price of Bitcoin be above $60,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3000 USD.
-BNB Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3200 USD.
+BNB Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.1830 USD.
+Will Google (GOOGL) close at $270-$275 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2000 USD.
+Google (GOOGL) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2000 USD.
+Will Micron (MU) finish week of November 23 above $630? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2000 USD.
+Will Microsoft (MSFT) close above $490 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2000 USD.
+Robinhood (HOOD) Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2100 USD.
+Will Netflix (NFLX) close at $60-$70 on the final day of trading of the week of Nov 23 – Nov 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2100 USD.
+Dogecoin Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2100 USD.
+S&P 500 (SPY) closes above $725 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2100 USD.
+Al-Sailiya SC vs. Al Gharafa SC: O/U 3.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2200 USD.
+Will Alphabet Inc. (GOOGL) hit (HIGH) $280 Week of November 23 2026? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2200 USD.
+Exact Score: Al-Sailiya SC 0 - 2 Al Gharafa SC? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2300 USD.
+Will Micron (MU) finish week of November 23 above $620? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2400 USD.
+Solana Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2500 USD.
+Ethereum Up or Down - November 27, 8:00AM-12:00PM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2500 USD.
+Gold Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2500 USD.
+Will Microsoft (MSFT) close at $500-$510 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2600 USD.
+Al-Sailiya SC vs. Al Gharafa SC: O/U 2.5 — Over | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2700 USD.
+Will Google (GOOGL) close above $275 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2900 USD.
+Silver Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.2900 USD.
+Will Google (GOOGL) finish week of November 23 above $275? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3000 USD.
+Will Microsoft (MSFT) close above $500 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3100 USD.
+Silver Up or Down - November 27, 9:45AM-10:00AM ET — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3300 USD.
 Russell 2000 (RUT) Up or Down on November 27? — Down | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3300 USD.
-Will the price of Bitcoin be between $58,000 and $60,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3300 USD.
-Will the price of Ethereum be between $1,700 and $1,800 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3500 USD.
-Ethereum Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3500 USD.
-Will the price of Ethereum be above $1,700 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3600 USD.
-Bitcoin Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3700 USD.
-Will the price of Ethereum be between $1,600 and $1,700 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3700 USD.
-XRP Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4000 USD.
-Dogecoin Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4200 USD.
-Bitcoin Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4300 USD.
-BNB Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4400 USD.
-Hyperliquid Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4500 USD.
-Solana Up or Down - November 27, 9:40AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4700 USD.
-Silver Up or Down - November 27, 9:00AM-10:00AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5700 USD.
-Gold Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.6200 USD.
-Silver Up or Down - November 27, 9:30AM-9:45AM ET — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.6390 USD.
+XRP Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.3900 USD.
+Will the price of Ethereum be between $1,700 and $1,800 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4900 USD.
+Will Donald Trump post 100-119 Truth Social posts from November 20 to November 27, 2026? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.4900 USD.
+Solana Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5030 USD.
+Will the price of Ethereum be above $1,700 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5100 USD.
+Will the price of Ethereum be between $1,600 and $1,700 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5100 USD.
+Ethereum Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5400 USD.
+BNB Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5400 USD.
+Will the price of Bitcoin be between $60,000 and $62,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5500 USD.
+Will the price of Bitcoin be between $58,000 and $60,000 on November 27? — No | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.5830 USD.
+Will the price of Bitcoin be above $60,000 on November 27? — Yes | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.6200 USD.
+Bitcoin Up or Down on November 27? — Up | попыток 1; наблюдаемое пересечение покупки 1; обе стороны 0; незакрытых циклов 1; условный P/L -0.6200 USD.
 
-Исторические покупки при Ask >=95¢ с явно разрешённым UMA исходом: 2; побед 2; проигрышей 0; валовой условный P/L +0.0210 USD. Здесь нет проверки срока и комиссий, это диагностический тест.
+Исторические покупки при Ask >=95¢ с явно разрешённым UMA исходом: 6; побед 6; проигрышей 0; валовой условный P/L +0.0930 USD. Здесь нет проверки срока и комиссий, это диагностический тест.
