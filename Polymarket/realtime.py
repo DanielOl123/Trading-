@@ -22,6 +22,7 @@ BUDGET=D(100)
 STEP=D("0.01")
 MAX_AGE=30
 PUBLISH_SECONDS=1
+REPORT_LIMIT=10
 METADATA_TTL=180
 HISTORY_SECONDS=3600
 
@@ -359,12 +360,26 @@ class Research:
             return False
         return all(active(self.data["markets"][mid],now) for mid in r["ids"])
 
+    def top_rows(self,rows):
+        # One entry per market (or complete multi-market basket), choosing
+        # the most profitable current variant within that same market set.
+        # Rank the resulting list by total trading volume, not by profit.
+        markets=self.data["markets"]
+        unique={}
+        for r in rows:
+            key=tuple(sorted(set(r["ids"])))
+            if not key:
+                continue
+            old=unique.get(key)
+            if old is None or (r["profit"],r["roi"],r["title"])>(old["profit"],old["roi"],old["title"]):
+                unique[key]=r
+        return sorted(unique.values(),key=lambda r:(
+            -min((volume(markets[m]) for m in r["ids"]),default=ZERO),
+            tuple(sorted(set(r["ids"]))),r["title"]))[:REPORT_LIMIT]
+
     def render(self,title,rows,now,extra=""):
-        rows=sorted(rows,key=lambda r:(-r["profit"],-r["roi"],
-             -min((volume(self.data["markets"][m]) for m in r["ids"]),default=ZERO),
-             min((end(self.data["markets"][m]).timestamp() for m in r["ids"] if end(self.data["markets"][m])),default=float("inf"))))
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
-               "Taker. До 100 USD капитала на один независимый сценарий; сортировка по чистой расчётной прибыли в USD, затем ROI.",
+               f"Taker. TOP-{REPORT_LIMIT} по общему историческому торговому объёму (для связки — минимальный объём её рынков). Показано: {len(rows)}/{REPORT_LIMIT}. До 100 USD капитала на сценарий.",
                "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.",
                f"Котировки старше {MAX_AGE} секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.",extra]
         for i,r in enumerate(rows,1):
@@ -379,19 +394,21 @@ class Research:
                 lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
         if not rows:
             lines.append("\nАктуальных положительных сценариев по заданным критериям нет.")
+        elif len(rows)<REPORT_LIMIT:
+            lines.append(f"\nПодходящих позиций сейчас {len(rows)}; отсутствующие места не заполняются неактуальными сигналами.")
         return "\n".join(lines)+"\n"
 
-    def volatility_text(self,now):
-        lines=["\n=== TOP-50 ВОЛАТИЛЬНЫХ КОНТРАКТОВ (не прогноз прибыли) ==="]
-        for w in (5,15,60):
-            found=[(m[w]["range"],t,m[w]) for t,m in self.volatility.items()
-                   if m[w] is not None and t in self.books and fresh(self.books[t],now)
-                   and t in self.by_token and active(self.data["markets"][self.by_token[t][0]],now)]
-            found.sort(reverse=True)
-            lines.append(f"\n{w} минут: {len(found)} контрактов с достаточной историей.")
-            for v,t,h in found[:50]:
-                mid,n=self.by_token[t];m=self.data["markets"][mid]
-                lines.append(f"  {v:.2f} п.п. | {m.get('question')} — {n} | {link(m)}")
+    def volatility_text(self,rows):
+        # No additional markets below the top ten. Volatility is provided
+        # only for the already displayed entries.
+        if not rows:
+            return ""
+        lines=["\n=== Волатильность показанных позиций (п.п.; не прогноз прибыли) ==="]
+        for i,r in enumerate(rows,1):
+            t=r["tokens"][0]
+            m=self.volatility.get(t,{})
+            values=" | ".join(f"{w} мин: {m[w]['range']:.2f}" if m.get(w) else f"{w} мин: мало данных" for w in (5,15,60))
+            lines.append(f"  #{i}: {values}")
         return "\n".join(lines)+"\n"
 
     def publish(self,force=False):
@@ -410,13 +427,13 @@ class Research:
                 old=unique.get(k)
                 if old is None or (bool(old["review"]) and not r["review"]):
                     unique[k]=r
-            arb=list(unique.values())
-            mm=[r for r in self.mm.values() if self.valid(r,now)]
-            late=[r for r in self.late.values() if self.valid(r,now)]
+            arb=self.top_rows(list(unique.values()))
+            mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
+            late=self.top_rows([r for r in self.late.values() if self.valid(r,now)])
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
                                "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки."),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
-                               "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(now),
+                               "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
                                "Отбор: рыночная оценка 95–99,9%, 0–120 мин до endDate. Прибыль только при выплате 1 USD; это не вероятность выигрыша."))
             self.last_count=len(arb)+len(mm)+len(late)

@@ -29,3 +29,30 @@ class RealtimeTests(unittest.TestCase):
                 self.assertEqual(len(list(Path(d).glob("*.txt"))),3)
             finally:
                 r.close()
+
+    def test_top_ten_by_volume_and_unique_market(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d))
+            try:
+                r.data={"markets":{str(i):{"volumeNum":i*100} for i in range(15)}}
+                rows=[{"ids":(str(i),),"profit":D(100-i),"roi":D(1),"title":str(i)} for i in range(15)]
+                rows.append({"ids":("14",),"profit":D(1000),"roi":D(5),"title":"best variant"})
+                result=r.top_rows(rows)
+                self.assertEqual(len(result),10)
+                self.assertEqual([x["ids"][0] for x in result],[str(i) for i in range(14,4,-1)])
+                self.assertEqual(result[0]["title"],"best variant")
+            finally:
+                r.close()
+    def test_no_padding_and_no_extra_volatility_markets(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d))
+            try:
+                r.data={"markets":{"1":{"volumeNum":100}}}
+                row={"ids":("1",),"tokens":("a",),"profit":D(1),"roi":D(1),"title":"one"}
+                self.assertEqual(len(r.top_rows([row])),1)
+                r.volatility={"a":{5:{"range":2}},"b":{5:{"range":99}}}
+                text=r.volatility_text([row])
+                self.assertIn("2.00",text)
+                self.assertNotIn("99.00",text)
+            finally:
+                r.close()
