@@ -21,7 +21,7 @@ def pack_batches(markets,priority=(),limit=100,related=()):
         batch.extend(ids);seen.update(ids);assigned.update(mids)
     for mids in related:
         mids=list(dict.fromkeys(mids))
-        if len(mids)<2 or any(m not in markets or m in assigned for m in mids):
+        if not mids or any(m not in markets or m in assigned for m in mids):
             continue
         if len({t for m in mids for t in token_ids(markets[m])})<=limit:
             add(mids)

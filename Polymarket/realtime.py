@@ -230,6 +230,7 @@ class Research:
         self.verifying={};self.confirmed={};self.near={};self.arb_stats=Counter()
         self.multi_results=Queue();self.multi_stats=Counter()
         self.checked=set();self.candidates=set();self.verified=set();self.gone=set()
+        self.verification_log=deque(maxlen=200)
         self.status="Первичная загрузка"
         self.last_count=0
         self._load_history()
@@ -378,6 +379,9 @@ class Research:
                 self.confirmed.pop(i,None)
                 continue
             r=basket(s,books,self.data["markets"])
+            self.verification_log.append({"kind":s[0],"legs":[{"market":mid,"token":t,"outcome":name} for mid,t,name in s[1]],
+                                          "direction":s[3],"received_at":utc_now(),"positive_after_recheck":bool(r),
+                                          "books":books})
             if not r:
                 self.gone.add(i);self.arb_stats["исчезла при перепроверке"]+=1
                 self.confirmed.pop(i,None)
@@ -406,11 +410,14 @@ class Research:
 
     def reset_stats(self):
         self.arb_stats.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear()
+        self.verification_log.clear()
 
     def diagnostics(self):
         return dict(structures=len(self.specs),checked=len(self.checked),
                     candidates=len(self.candidates),confirmed=len(self.verified),
-                    disappeared=len(self.gone),reasons=dict(self.arb_stats),multi=dict(self.multi_stats))
+                    disappeared=len(self.gone),currently_valid_basic=sum(self.confirmed_valid(r,b,now_utc()) for r,b in self.confirmed.values()),
+                    currently_valid_multi=sum(self.confirmed_valid(r,b,now_utc()) for r,b in self.multi.values()),
+                    reasons=dict(self.arb_stats),multi=dict(self.multi_stats))
 
     def batches(self):
         now=now_utc()
@@ -628,7 +635,7 @@ def scan_cycle(r,timer,wait_optimizer=False):
         r.publish(force=True)
         diag=r.diagnostics()
         timer.finish(len(books),len(missing),r.last_count,success=not errors)
-        print(f"  Арбитраж: проверено {diag['checked']}/{diag['structures']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']}",flush=True)
+        print(f"  Арбитраж: проверено {diag['checked']}/{diag['structures']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']} | актуально сейчас {diag['currently_valid_basic']+diag['currently_valid_multi']}",flush=True)
         print("  Причины (события проверок): "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
         print("  Мульти-исходы: "+json.dumps(diag["multi"],ensure_ascii=False),flush=True)
         return books,missing,errors,started
@@ -653,7 +660,8 @@ def snapshot_reports(data,out,compact=False):
                   "skipped_books":sorted(all_tokens-requested),"requested_token_count":len(requested),
                   "timings":{},"arbitrage":r.diagnostics(),
                   "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()],
-                  "verified_multi_books":[{"group":i,"books":b} for i,(_,b) in r.multi.items()]}
+                  "verified_multi_books":[{"group":i,"books":b} for i,(_,b) in r.multi.items()],
+                  "verification_log":list(r.verification_log)}
         save_snapshot(Path(out).parent,snapshot,compact)
     finally:
         r.close()
