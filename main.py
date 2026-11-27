@@ -492,6 +492,14 @@ def pack_batches(markets,priority=(),limit=100,related=()):
     return batches
 
 
+def net_terms(direction,payout,total,commission):
+    """Capital and guaranteed minimum net margin per equal-sized basket."""
+    if direction=="Buy":
+        capital=total+commission
+        return capital,payout-capital
+    return payout,total-commission-payout
+
+
 def edge(spec,books,markets,cache=None):
     _,legs,payout,direction,_=spec
     total=commission=ZERO
@@ -512,13 +520,25 @@ def edge(spec,books,markets,cache=None):
         if f is None:
             return None,"неизвестная комиссия"
         total+=p;commission+=f
-    value=payout-total-commission if direction=="Buy" else total-commission-payout
+    _,value=net_terms(direction,payout,total,commission)
     return value,"после комиссии нет прибыли" if value<=0 else "положительная цена"
 
 
 def same_request(books,tokens):
     values=[books.get(t,{}).get("requested_at") for t in tokens]
     return bool(values) and all(values) and len(set(values))==1
+
+
+def joint_fresh(books,tokens,now,max_age=30):
+    """One HTTP request, every leg present, no expired/future receipt times."""
+    tokens=tuple(tokens)
+    if not same_request(books,tokens):
+        return False
+    for t in tokens:
+        received=stamp(books[t].get("received_at"))
+        if received is None or not 0<=(now-received).total_seconds()<=max_age:
+            return False
+    return True
 
 
 def receipt_gap(books,tokens):
@@ -2838,7 +2858,7 @@ from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
 from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
 from collector import collect_markets, save_snapshot, GAMMA, CLOB, session, throttle, event_meta
-from arb_sync import pack_batches, edge, same_request, receipt_gap
+from arb_sync import pack_batches, edge, net_terms, joint_fresh, same_request, receipt_gap
 from collections import Counter
 from live import RealtimeFeed
 
@@ -2900,9 +2920,9 @@ def basket(spec,books,markets,budget=BUDGET):
         fs=[fee(markets[m],p) for (m,_,_),p in zip(legs,ps)]
         if any(f is None for f in fs):
             return None
-        c=sum(ps)+sum(fs) if direction=="Buy" else payout
-        edge=payout-c if direction=="Buy" else sum(ps)-sum(fs)-payout
-        if c<=0 or edge<=0:
+        commission=sum(fs)
+        c,margin=net_terms(direction,payout,sum(ps),commission)
+        if c<=0 or margin<=0:
             break
         # An untradeable sub-cent fragment must not hide deeper liquidity.
         tiny=[j for j,v in enumerate(left) if v<STEP]
@@ -2915,7 +2935,7 @@ def basket(spec,books,markets,budget=BUDGET):
         q=quantity(min(min(left),(budget-cap)/c))
         if q<=0:
             break
-        qtotal+=q;cap+=q*c;profit+=q*edge;fees+=q*sum(fs)
+        qtotal+=q;cap+=q*c;profit+=q*margin;fees+=q*commission
         for j,p in enumerate(ps):
             orders[j][p]+=q;left[j]-=q
             if left[j]<STEP:
@@ -3178,19 +3198,17 @@ class Research:
             if not stream:
                 self.outcomes[i]=reason
             return
+        # Both HTTP and WS use the same positive top-of-book screen.
+        # Full depth, order minimum and net profit are calculated only
+        # on the jointly refreshed books, not twice on different inputs.
         if stream:
-            # Never delay a positive stream candidate for missing metadata or
-            # a depth estimate; the joint HTTP request validates the full plan.
             self.ws_candidates.add(i)
-            if time.monotonic()-self.ws_verified_at.get(i,0)>=.3:
-                self.ws_verified_at[i]=time.monotonic();self.schedule_verify(i,s)
-            return
-        plan=basket(s,self.books,markets)
-        if not plan:
-            self.outcomes[i]="недостаточная глубина/минимальный ордер"
-            return
-        self.outcomes[i]="положительный кандидат"
-        self.candidates.add(i)
+            if time.monotonic()-self.ws_verified_at.get(i,0)<.3:
+                return
+            self.ws_verified_at[i]=time.monotonic()
+        else:
+            self.outcomes[i]="положительный кандидат"
+            self.candidates.add(i)
         self.schedule_verify(i,s)
 
     def update(self,received,missing=(),stream=False):
@@ -3320,7 +3338,7 @@ class Research:
                 continue
             s=self.specs[i];tokens=[t for _,t,_ in s[1]]
             now=now_utc()
-            if missing or errors or not all(t in books and fresh(books[t],now) for t in tokens) or not same_request(books,tokens):
+            if missing or errors or not joint_fresh(books,tokens,now,MAX_AGE):
                 self.arb_stats["неполная совместная перепроверка"]+=1
                 self.confirmed.pop(i,None)
                 continue
@@ -3390,11 +3408,7 @@ class Research:
         for i,_ in sorted(self.near.items(),key=lambda x:-x[1])[:250]:
             mids=list(dict.fromkeys(mid for mid,_,_ in self.specs[i][1]))
             priority.extend(mids)
-            if len(mids)>1:
-                related.append(mids)
-            else:
-                # Place near-arbitrage single markets ahead of cold groups.
-                related.append(mids)
+            related.append(mids)
         related.extend(g["ids"] for g in self.groups if g["ids"])
         return pack_batches(markets,priority,related=related)
 
@@ -3467,7 +3481,7 @@ class Research:
                         result(reason="больше 100 токенов")
                         continue
                     fresh_books,missing,errors=get_books(tokens,workers=1)
-                    if missing or errors or not same_request(fresh_books,tokens):
+                    if missing or errors or not joint_fresh(fresh_books,tokens,now_utc(),MAX_AGE):
                         result(reason="неполная совместная перепроверка",details={"missing":missing,"errors":errors[:3]})
                         continue
                     detail={}
@@ -3663,7 +3677,7 @@ class Research:
             diag=diag if diag is not None else self.diagnostics(now)
             self.last_rows=(arb,mm,late);self.last_diag=diag;self.last_report_at=now.isoformat()
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
-                               "Одновременное исполнение не гарантировано. Сначала рассчитанные подтверждённые связки, затем условные и ручные группы; внутри категорий — объём 24 ч. Ручные группы без модели выплат не являются сигналами прибыли.\n"+
+                               "Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Сначала рассчитанные подтверждённые связки, затем условные и ручные группы; внутри категорий — объём 24 ч. Ручные группы без модели выплат не являются сигналами прибыли.\n"+
                                "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
@@ -4011,7 +4025,7 @@ class WatchList:
                         row=None
             elif kind in ("basic","multi"):
                 b=joint.get(id(e),{})
-                if all(t in b and fresh(b[t],now) for t in e["tokens"]) and same_request(b,e["tokens"]):
+                if joint_fresh(b,e["tokens"],now,MAX_AGE):
                     if kind=="basic":
                         row=basket(r.specs[i],b,markets)
                     else:
