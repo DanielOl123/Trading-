@@ -1,0 +1,455 @@
+"""Continuously refreshed, read-only Taker research. No trading actions."""
+import json
+import time
+from collections import defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from decimal import Decimal as D, ROUND_DOWN
+from pathlib import Path
+from collector import ZONE, token_ids, get_books, cache_markets, tradable_tokens, utc_now
+from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
+from optimizer import groups, market_pairs, instruments, solve
+from dynamics import database, ingest, series_metrics
+from late_entry import eligible, stability, warnings
+from report_layout import FILES, technical_dir
+
+ZERO=D(0)
+BUDGET=D(100)
+STEP=D("0.01")
+MAX_AGE=30
+PUBLISH_SECONDS=1
+METADATA_TTL=180
+HISTORY_SECONDS=3600
+
+
+def quantity(x):
+    return max(ZERO,x).quantize(STEP,rounding=ROUND_DOWN)
+
+
+def money(x):
+    return f"{x:.4f} USD"
+
+
+def price(x):
+    return f"{x*100:.3f}".rstrip("0").rstrip(".")+"¢"
+
+
+def now_utc():
+    return datetime.now(timezone.utc)
+
+
+def fresh(wrapper, now):
+    t=stamp(wrapper.get("received_at"))
+    return t is not None and 0<=(now-t).total_seconds()<=MAX_AGE
+
+
+def active(m,now):
+    e=end(m)
+    return m.get("closed") is False and m.get("acceptingOrders") is True and m.get("archived") is not True and (e is None or e>now)
+
+
+def fingerprint(wrapper):
+    b=wrapper.get("book",{})
+    return (b.get("hash"),json.dumps([b.get("asks"),b.get("bids"),b.get("min_order_size"),b.get("tick_size")],sort_keys=True,separators=(",",":")))
+
+
+def basket(spec,books,markets,budget=BUDGET):
+    kind,legs,payout,direction,review=spec
+    side="asks" if direction=="Buy" else "bids"
+    ladders=[];mins=[]
+    for mid,t,_ in legs:
+        b=books.get(t,{}).get("book",{})
+        lv=levels(b,side);mn=num(b.get("min_order_size"))
+        if not lv or mn is None or mn<=0:
+            return None
+        ladders.append(lv);mins.append(mn)
+    ix=[0]*len(legs);left=[lv[0][1] for lv in ladders]
+    qtotal=cap=profit=fees=ZERO
+    orders=[defaultdict(lambda:ZERO) for _ in legs]
+    while all(i<len(lv) for i,lv in zip(ix,ladders)):
+        ps=[lv[i][0] for i,lv in zip(ix,ladders)]
+        fs=[fee(markets[m],p) for (m,_,_),p in zip(legs,ps)]
+        if any(f is None for f in fs):
+            return None
+        c=sum(ps)+sum(fs) if direction=="Buy" else payout
+        edge=payout-c if direction=="Buy" else sum(ps)-sum(fs)-payout
+        if c<=0 or edge<=0:
+            break
+        q=quantity(min(min(left),(budget-cap)/c))
+        if q<=0:
+            break
+        qtotal+=q;cap+=q*c;profit+=q*edge;fees+=q*sum(fs)
+        for j,p in enumerate(ps):
+            orders[j][p]+=q;left[j]-=q
+            if left[j]<STEP:
+                ix[j]+=1
+                if ix[j]<len(ladders[j]):
+                    left[j]=ladders[j][ix[j]][1]
+    if qtotal<max(mins) or profit<=0 or cap<=0:
+        return None
+    lines=[]
+    if direction=="Sell":
+        lines.append(f"  Предварительно создать через Split {qtotal} полных наборов; обеспечение {money(cap)}.")
+    verb="Купить" if direction=="Buy" else "Продать"
+    for (mid,_,name),order in zip(legs,orders):
+        for p,q in order.items():
+            lines.append(f"  {verb} {q} × {name} по {price(p)} | {markets[mid].get('question')} | {link(markets[mid])}")
+    return dict(profit=profit,capital=cap,fees=fees,roi=profit/cap*100,lines=lines,
+                title=kind+" — "+" / ".join(dict.fromkeys(str(markets[m].get("question")) for m,_,_ in legs)),
+                ids=tuple(dict.fromkeys(m for m,_,_ in legs)),tokens=tuple(t for _,t,_ in legs),review=review)
+
+
+def late_plan(m,t,name,b,history,now):
+    a,d=levels(b,"asks"),levels(b,"bids")
+    expiry=end(m)
+    if not a or not d or expiry is None:
+        return None
+    ask,bid=a[0][0],d[0][0]
+    minutes=(expiry-now).total_seconds()/60
+    if not eligible(bid,ask,minutes):
+        return None
+    minimum=num(b.get("min_order_size"))
+    f=fee(m,ask)
+    if f is None or minimum is None or minimum<=0 or ask+f>=1:
+        return None
+    q=quantity(min(a[0][1],BUDGET/(ask+f)))
+    if q<minimum:
+        return None
+    capital=q*(ask+f);profit=q-capital
+    h=stability(history,now.timestamp(),900)
+    warn=warnings(m,bid,ask,minimum,a[0][1],h,0)
+    lines=[f"  Купить {q} × {name} по {price(ask)} | {link(m)}",
+           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; до endDate {minutes:.1f} мин.",
+           f"  При проигрыше убыток {money(capital)}. Исход и фактическое окончание не подтверждены."]
+    if h:
+        lines.append(f"  История 15 мин: {h['n']} замеров; минимум {h['minimum']*100:.2f}¢; падение от пика {h['drawdown']*100:.2f} п.п.")
+    else:
+        lines.append("  Недостаточно истории для оценки устойчивости цены.")
+    return dict(profit=profit,capital=capital,fees=q*f,roi=profit/capital*100,lines=lines,
+                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),review="; ".join(warn))
+
+
+def swing_plan(m,t,name,b,history,now):
+    """Taker entry + hypothetical later Taker exit at an observed historical bid.
+    Not market making in the strict sense. No inference of fill probability."""
+    a,d=levels(b,"asks"),levels(b,"bids")
+    if not a or not d or a[0][0]<=d[0][0]:
+        return None
+    ask=a[0][0];minimum=num(b.get("min_order_size"))
+    fb=fee(m,ask)
+    if fb is None or minimum is None or minimum<=0:
+        return None
+    recent=[r for r in history if 0<now.timestamp()-r[0]<=900]
+    if len(recent)<3 or recent[-1][0]-recent[0][0]<120:
+        return None
+    # Use an actual observed bid and size, not the midpoint or ask.
+    # Require the exit level to have appeared at least twice.
+    best=None
+    for target in sorted({D(str(r[1])) for r in recent},reverse=True):
+        if target<=ask or target>=1:
+            continue
+        hits=[r for r in recent if D(str(r[1]))>=target]
+        if len(hits)<2:
+            continue
+        fs=fee(m,target)
+        if fs is None:
+            continue
+        edge=target-fs-ask-fb
+        if edge<=0:
+            continue
+        q=quantity(min(a[0][1],min(D(str(r[3])) for r in hits),BUDGET/(ask+fb)))
+        if q<minimum:
+            continue
+        cap=q*(ask+fb);p=q*edge
+        if best is None or p>best[0]:
+            best=(p,cap,q,target,fs,len(hits))
+    if best is None:
+        return None
+    p,cap,q,target,fs,hits=best
+    h=series_metrics(history,900)
+    lines=[f"  Купить сейчас {q} × {name} по {price(ask)} | {link(m)}",
+           f"  Условная будущая продажа {q} × {name} по {price(target)}; цена Bid наблюдалась {hits} раз за 15 мин.",
+           f"  Комиссия входа {money(q*fb)}; оценка комиссии выхода {money(q*fs)}. Будущий Bid и объём не гарантированы."]
+    if h:
+        lines.append(f"  Динамика: диапазон {h['range']:.2f} п.п.; развороты {h['reversal']:.2f}; тренд {h['trend']:+.2f} п.п.")
+    return dict(profit=p,capital=cap,fees=q*(fb+fs),roi=p/cap*100,lines=lines,
+                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),
+                review="Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.")
+
+
+def solve_group(g,data,books,pairs):
+    if not g["ids"] or len(g["ids"])>40 or len(g["states"])>1024:
+        return None
+    tokens=tuple(t for m in g["ids"] for t in pairs.get(m,()))
+    if not tokens or any(t not in books for t in tokens):
+        return None
+    actions=instruments(g,data,books,"Taker",BUDGET,pairs)
+    if len(actions)>6000:
+        return None
+    r=solve(actions,len(g["states"]),BUDGET)
+    if not r:
+        return None
+    lines=[]
+    for a in r["actions"]:
+        m=data["markets"][a["mid"]]
+        verb={"Buy":"Купить","Sell":"Продать","Split":"Создать через Split"}[a["side"]]
+        lines.append(f"  {verb} {a['quantity']} × {a['name']} по {price(a['price'])} | {m.get('question')} | {link(m)}")
+    lines.append(f"  Проверено {len(g['states'])} сценариев; минимальная выплата {money(min(r['payouts']))}; поступления от продаж {money(r['revenue'])}.")
+    return dict(profit=r["profit"],capital=r["capital"],fees=sum(a["fee"]*a["quantity"] for a in r["actions"]),
+                roi=r["roi"],lines=lines,title="Мульти-исходы — "+str(g["label"]),
+                ids=tuple(g["ids"]),tokens=tokens,review=g["review"])
+
+
+class Research:
+    def __init__(self,out):
+        self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
+        self.tech=technical_dir(self.out)
+        self.data=None;self.books={};self.hist=defaultdict(deque)
+        self.basic={};self.multi={};self.late={};self.mm={}
+        self.reverse=defaultdict(set);self.by_token={}
+        self.last_publish=0;self.groups=[];self.pairs={};self.future=None
+        self.pool=ThreadPoolExecutor(max_workers=1)
+        self.status="Первичная загрузка"
+        self.last_count=0
+        self._load_history()
+
+    def _load_history(self):
+        c=database(self.tech/"research.sqlite3")
+        try:
+            cutoff=time.time()-HISTORY_SECONDS
+            for t,*r in c.execute("SELECT token,ts,bid,ask,bid_size,ask_size,volume FROM quotes WHERE ts>=? ORDER BY token,ts",(cutoff,)):
+                self.hist[t].append(tuple(r))
+        finally:
+            c.close()
+
+    def configure(self,data):
+        self.data=data;self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
+        self.reverse.clear();self.by_token.clear()
+        now=now_utc();markets=data["markets"]
+        self.specs=list(specs(data,now))
+        for i,s in enumerate(self.specs):
+            for _,t,_ in s[1]:
+                self.reverse[t].add(i)
+        for mid,m in markets.items():
+            if active(m,now):
+                for t,n in zip(token_ids(m),names(m)):
+                    self.by_token[t]=(mid,n)
+        self.groups=list(groups(data,now));self.pairs=market_pairs(data,now)
+        # Existing futures are ignored if their metadata generation changed.
+        self.generation=getattr(self,"generation",0)+1
+        self.status="Сканирование текущих котировок"
+        self.publish(force=True)
+
+    def update(self,received,missing=()):
+        if not self.data:
+            return
+        now=now_utc();dirty=set()
+        markets=self.data["markets"]
+        for t in missing:
+            self.books.pop(t,None);self.late.pop(t,None);self.mm.pop(t,None)
+            dirty.update(self.reverse.get(t,()))
+        for t,w in received.items():
+            old=self.books.get(t)
+            self.books[t]=w
+            dirty.update(self.reverse.get(t,()))
+            self.late.pop(t,None);self.mm.pop(t,None)
+            if t not in self.by_token or not fresh(w,now):
+                continue
+            mid,n=self.by_token[t];m=markets[mid]
+            if not active(m,now):
+                continue
+            b=w["book"];a,d=levels(b,"asks"),levels(b,"bids")
+            if a and d and d[0][0]<a[0][0]:
+                ts=stamp(w["received_at"]).timestamp()
+                h=self.hist[t]
+                if not h or ts>h[-1][0]:
+                    h.append((ts,float(d[0][0]),float(a[0][0]),float(d[0][1]),float(a[0][1]),float(volume(m))))
+                while h and now.timestamp()-h[0][0]>HISTORY_SECONDS:
+                    h.popleft()
+                for store,fn in ((self.late,late_plan),(self.mm,swing_plan)):
+                    plan=fn(m,t,n,b,list(h),now)
+                    if plan:
+                        plan["ids"]=(mid,);store[t]=plan
+        for i in dirty:
+            self.basic.pop(i,None)
+            s=self.specs[i]
+            ts=[t for _,t,_ in s[1]]
+            if not all(t in self.books and fresh(self.books[t],now) for t in ts):
+                continue
+            if not all(active(markets[mid],now) for mid,_,_ in s[1]):
+                continue
+            r=basket(s,self.books,markets)
+            if r:
+                self.basic[i]=r
+        self.harvest()
+        self.publish()
+
+    def start_optimizer(self):
+        if self.future is not None or not self.data:
+            return
+        data=self.data;books=dict(self.books);pairs=dict(self.pairs)
+        gs=list(self.groups);gen=self.generation
+        def work():
+            out=[]
+            for g in gs:
+                if not g["ids"]:
+                    continue
+                try:
+                    r=solve_group(g,data,books,pairs)
+                except (ArithmeticError,ValueError,RuntimeError,ImportError):
+                    continue
+                if r:
+                    sig={t:fingerprint(books[t]) for t in r["tokens"]}
+                    out.append((r,sig))
+            return gen,out
+        self.future=self.pool.submit(work)
+
+    def harvest(self,wait=False):
+        if self.future is None or (not wait and not self.future.done()):
+            return
+        gen,rows=self.future.result();self.future=None
+        if gen!=self.generation:
+            return
+        self.multi={i:(r,sig) for i,(r,sig) in enumerate(rows)}
+
+    def valid(self,r,now):
+        if not all(t in self.books and fresh(self.books[t],now) for t in r["tokens"]):
+            return False
+        return all(active(self.data["markets"][mid],now) for mid in r["ids"])
+
+    def render(self,title,rows,now,extra=""):
+        rows=sorted(rows,key=lambda r:(-r["profit"],-r["roi"],
+             -min((volume(self.data["markets"][m]) for m in r["ids"]),default=ZERO),
+             min((end(self.data["markets"][m]).timestamp() for m in r["ids"] if end(self.data["markets"][m])),default=float("inf"))))
+        lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
+               "Taker. До 100 USD капитала на один независимый сценарий; сортировка по чистой расчётной прибыли в USD, затем ROI.",
+               "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.",
+               f"Котировки старше {MAX_AGE} секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.",extra]
+        for i,r in enumerate(rows,1):
+            mids=r["ids"];m=self.data["markets"]
+            vol=min((volume(m[x]) for x in mids),default=ZERO)
+            ends=[end(m[x]) for x in mids]
+            et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
+            lines.append(f"\n{i}. {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
+            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём от {money(vol)}; endDate {et} DE.")
+            lines.extend(r["lines"])
+            if r["review"]:
+                lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
+        if not rows:
+            lines.append("\nАктуальных положительных сценариев по заданным критериям нет.")
+        return "\n".join(lines)+"\n"
+
+    def publish(self,force=False):
+        if not force and time.monotonic()-self.last_publish<PUBLISH_SECONDS:
+            return
+        now=now_utc()
+        if self.data:
+            base=[r for r in self.basic.values() if self.valid(r,now)]
+            for r,sig in self.multi.values():
+                if self.valid(r,now) and all(fingerprint(self.books[t])==s for t,s in sig.items()):
+                    base.append(r)
+            # Deduplicate identical concrete portfolios across model families.
+            unique={}
+            for r in base:
+                k=tuple(sorted(x for x in r["lines"] if x.startswith(("  Купить","  Продать","  Создать","  Предварительно"))))
+                old=unique.get(k)
+                if old is None or (bool(old["review"]) and not r["review"]):
+                    unique[k]=r
+            arb=list(unique.values())
+            mm=[r for r in self.mm.values() if self.valid(r,now)]
+            late=[r for r in self.late.values() if self.valid(r,now)]
+            texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
+                               "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки."),
+                   self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
+                               "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны."),
+                   self.render("3. ПОЗДНИЙ ВХОД",late,now,
+                               "Отбор: рыночная оценка 95–99,9%, 0–120 мин до endDate. Прибыль только при выплате 1 USD; это не вероятность выигрыша."))
+            self.last_count=len(arb)+len(mm)+len(late)
+        else:
+            texts=tuple(f"{n}\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n" for n in FILES)
+        for name,body in zip(FILES,texts):
+            p=self.out/name;tmp=p.with_suffix(".tmp")
+            try:
+                tmp.write_text(body,encoding="utf-8-sig");tmp.replace(p)
+            except PermissionError:
+                # A Windows editor may temporarily lock a report. Retry next tick.
+                print(f"Файл занят: {p.name}; обновление повторится.",flush=True)
+        self.last_publish=time.monotonic()
+
+    def persist(self):
+        if not self.data:
+            return
+        d={**self.data,"books":self.books,"finished_at":utc_now()}
+        c=database(self.tech/"research.sqlite3")
+        try:
+            ingest(c,d)
+            c.execute("DELETE FROM quotes WHERE ts<?",(time.time()-HISTORY_SECONDS*24,))
+            c.execute("DELETE FROM quotes WHERE rowid IN (SELECT rowid FROM quotes ORDER BY ts DESC LIMIT -1 OFFSET 250000)")
+            c.commit()
+        finally:
+            c.close()
+        (self.tech/"summary.json").write_text(json.dumps({"date":d["date"],"finished_at":d["finished_at"],
+             "books":len(self.books),"signals":self.last_count,"mode":"Taker only"},ensure_ascii=False),encoding="utf-8")
+
+    def close(self):
+        self.pool.shutdown(wait=False,cancel_futures=True)
+
+
+def snapshot_reports(data,out):
+    r=Research(out)
+    try:
+        r.configure(data)
+        r.update(data["books"],data.get("missing_books",[]))
+        r.start_optimizer();r.harvest(wait=True)
+        r.status="Разовый снимок; не обновляется"
+        r.publish(force=True);r.persist()
+    finally:
+        r.close()
+
+
+def loop(output,interval=0,ttl=METADATA_TTL):
+    output=Path(output);output.mkdir(parents=True,exist_ok=True)
+    r=Research(output/"reports")
+    metadata=ThreadPoolExecutor(max_workers=1)
+    pending=None;last_meta=0;last_save=0
+    def load():
+        today=now_utc().astimezone(ZONE).date()
+        markets,events,ids,sources,hit,age=cache_markets(today,output/"market-cache.json.gz",ttl)
+        return dict(date=today.isoformat(),markets=markets,events=events,event_market_ids=ids,
+                    sources=sources,started_at=utc_now(),finished_at=utc_now(),metadata_cache_hit=hit)
+    try:
+        r.publish(force=True)
+        while True:
+            if pending is None and (r.data is None or time.monotonic()-last_meta>=max(1,ttl) or r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat()):
+                pending=metadata.submit(load)
+            if pending and pending.done():
+                try:
+                    r.configure(pending.result());last_meta=time.monotonic()
+                except Exception as exc:
+                    r.status=f"Ошибка обновления метаданных: {exc}";r.publish(force=True)
+                    last_meta=time.monotonic()
+                pending=None
+            if r.data is None:
+                time.sleep(1);continue
+            if r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat():
+                r.status="Смена календарного дня; ждём новые рынки";r.books.clear();r.publish(force=True);time.sleep(1);continue
+            tokens,_=tradable_tokens(r.data["markets"])
+            # Group both outcomes of each market in adjacent positions; batches
+            # are then delivered as they complete, not after the entire scan.
+            wanted=set(tokens);ordered=list(dict.fromkeys(t for m in r.data["markets"].values() for t in token_ids(m) if t in wanted))
+            started=time.monotonic()
+            try:
+                books,missing,errors=get_books(ordered,on_batch=r.update)
+                r.status=f"Сканирование: {len(books)}/{len(ordered)} стаканов"
+                r.harvest();r.start_optimizer();r.publish(force=True)
+                if time.monotonic()-last_save>=60:
+                    r.persist();last_save=time.monotonic()
+                print(f"{r.status}; сигналов {r.last_count}; цикл {time.monotonic()-started:.1f} с.",flush=True)
+            except (OSError,ValueError,RuntimeError) as exc:
+                r.books.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True);time.sleep(2)
+            if interval:
+                time.sleep(interval)
+    except KeyboardInterrupt:
+        r.books.clear();r.status="Остановлено пользователем";r.publish(force=True)
+    finally:
+        metadata.shutdown(wait=False,cancel_futures=True);r.close()
