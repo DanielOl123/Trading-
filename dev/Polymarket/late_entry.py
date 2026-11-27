@@ -3,8 +3,8 @@ from decimal import Decimal as D
 from datetime import datetime
 import re
 
-LOW=D(".95")
-HIGH=D(".999")
+LOW=D(".90")
+HIGH=D(".98")
 MAX_MINUTES=120
 
 
@@ -27,14 +27,14 @@ def stability(rows,asof,seconds=900):
     for p in mids:
         peak=max(peak,p);drawdown=max(drawdown,peak-p)
     return dict(n=len(xs),span=span,minimum=min(mids),maximum=max(mids),
-                fraction_high=sum(p>=.95-1e-10 for p in mids)/len(mids),
+                fraction_high=sum(p>=float(LOW)-1e-10 for p in mids)/len(mids),
                 drawdown=drawdown,change=mids[-1]-mids[0],max_gap=max(gaps))
 
 
 def warnings(m,bid,ask,minimum,depth,history,quote_age):
     result=[]
     if bid<LOW:
-        result.append("Bid ниже 95¢: высокая цена покупки не подтверждена встречным спросом")
+        result.append("Bid ниже 90¢: высокая цена покупки не подтверждена встречным спросом")
     if ask-bid>D(".02"):
         result.append("широкий спред >2¢")
     if minimum is None or depth<minimum:
@@ -43,7 +43,7 @@ def warnings(m,bid,ask,minimum,depth,history,quote_age):
         result.append("котировка старше 60 секунд или время неизвестно")
     if history is None:
         result.append("нет достаточной истории за 15 минут")
-    elif history["minimum"]<.95-1e-10 or history["drawdown"]>.02+1e-10:
+    elif history["minimum"]<float(LOW)-1e-10 or history["drawdown"]>.02+1e-10:
         result.append("высокая цена нестабильна")
     if m.get("sportsMarketType") or m.get("gameId") or m.get("gameStartTime"):
         result.append("спортивное событие: endDate может означать начало, а не конец")

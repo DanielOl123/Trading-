@@ -12,7 +12,7 @@ class LateTests(unittest.TestCase):
         rows=[(0,.96,.98,10,10,1),(300,.95,.97,10,10,1),(600,.91,.93,10,10,1),(900,.96,.98,10,10,1)]
         h=stability(rows,900)
         self.assertAlmostEqual(h["drawdown"],.05)
-        self.assertAlmostEqual(h["fraction_high"],.75)
+        self.assertAlmostEqual(h["fraction_high"],1.0)
         self.assertTrue(any("нестабильна" in w for w in warnings({},D(".96"),D(".98"),D(5),D(10),h,0)))
     def test_sparse_and_future(self):
         self.assertIsNone(stability([(0,.96,.98),(900,.96,.98),(1000,.96,.98)],900))
@@ -58,3 +58,10 @@ class LateTests(unittest.TestCase):
         self.assertAlmostEqual(late_window(m,now,now)[0],4+20/60)
         e["elapsed"]="00:00"
         self.assertIsNone(late_window(m,now,now))
+
+
+    def test_inclusive_pre_fee_probability_band(self):
+        for bid,ask in ((".89",".91"),(".97",".99"),(".90",".92")):
+            self.assertTrue(eligible(D(bid),D(ask),5))
+        for bid,ask in ((".88",".90"),(".98",".99")):
+            self.assertFalse(eligible(D(bid),D(ask),5))

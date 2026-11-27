@@ -87,6 +87,10 @@ def audit(data):
     for name,rows in data["final_reports"].items():
         errors=[]
         for row in rows:
+            if row.get("manual_only"):
+                if name!="01_arbitrage.txt" or any(row.get(k) is not None for k in ("profit","capital","roi","fees")):
+                    errors.append({"title":row["title"],"reason":"manual group incorrectly presented as calculated profit"})
+                continue
             profit,capital,roi=map(D,(row["profit"],row["capital"],row["roi"]))
             if not (profit>0 and capital>0 and capital<=100 and abs(roi-profit/capital*100)<D("0.000001")):
                 errors.append({"title":row["title"],"reason":"ROI/capital/profit"})
@@ -101,6 +105,9 @@ def audit(data):
             if f is None or p!=qprice[0] or q>qprice[1] or abs(capital-q*(p+f))>D("0.000001"):
                 errors.append({"title":row["title"],"reason":"entry price/depth/capital"})
             if name=="03_late_entry.txt":
+                bid=best(books.get(t,{}),"bids")
+                if not bid or not D(".90")<=(bid[0]+p)/2<=D(".98"):
+                    errors.append({"title":row["title"],"reason":"pre-fee midpoint outside 90–98%"})
                 if abs(profit-(q-capital))>D("0.000001"):
                     errors.append({"title":row["title"],"reason":"late payout"})
             else:

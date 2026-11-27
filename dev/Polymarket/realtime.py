@@ -140,7 +140,7 @@ def late_plan(m,t,name,b,history,now):
         warn=[w for w in warn if not w.startswith("спортивное событие:")]
         warn.append("Игровой таймер не равен времени до закрытия торгов: возможны остановки, добавленное время, овертайм и раннее закрытие.")
     lines=[f"  Купить {q} × {name} по {price(ask)} | {link(m)}",
-           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; {label}: {minutes:.1f} мин.",
+           f"  Рыночная оценка до комиссий {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; {label}: {minutes:.1f} мин.",
            f"  При проигрыше убыток {money(capital)}. Исход и фактическое окончание не подтверждены."]
     if status:
         lines.append("  Статус матча: "+status)
@@ -734,7 +734,13 @@ class Research:
             vol_text=money(vol) if vol is not None else "неизвестен"
             ends=[end(m[x]) for x in mids]
             et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
-            lines.append(f"\n{i}. {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
+            if r.get("manual_only"):
+                lines.append(f"\n{i}. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] {r['title']}")
+                lines.append(f"  Объём за 24 ч {vol_text}; выплата, капитал, комиссии и ROI не установлены.")
+                lines.extend(r["lines"]);lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
+                continue
+            prefix="[УСЛОВНЫЙ АРБИТРАЖ — РУЧНАЯ ПРОВЕРКА] " if title.startswith("1.") and r["review"] else ""
+            lines.append(f"\n{i}. {prefix}{r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
             timing=f"endDate {et} DE"
             if any(is_game(m[x]) for x in mids):
                 timing="спортивный рынок: endDate может быть началом матча"
@@ -745,7 +751,9 @@ class Research:
             lines.extend(r["lines"])
             if r["review"]:
                 lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
-        if not rows:
+        if title.startswith("1.") and not any(not x.get("manual_only") for x in rows):
+            lines.append("\nПоложительных рассчитанных сценариев нет. Ручные группы не являются сигналами гарантированной прибыли.")
+        elif not rows:
             lines.append("\nАктуальных положительных сценариев по заданным критериям нет.")
         elif len(rows)<REPORT_LIMIT:
             lines.append(f"\nПодходящих позиций сейчас {len(rows)}; отсутствующие места не заполняются неактуальными сигналами.")
@@ -764,6 +772,47 @@ class Research:
             lines.append(f"  #{i}: {values}")
         return "\n".join(lines)+"\n"
 
+    def manual_groups(self,now,exclude=()):
+        """Unmodelled groups are research leads, not executable portfolios."""
+        markets=self.data["markets"]
+        covered={tuple(sorted(x["ids"])) for x in exclude}
+        result=[]
+        for i,g in enumerate(self.groups):
+            reason=self.multi_status.get(i,"")
+            if g["ids"] and g["states"] and reason not in {
+                "превышен размер модели","превышен лимит торговых уровней","больше 100 токенов"}:
+                continue
+            eid=g.get("event")
+            mids=g["ids"] or self.data["event_market_ids"].get(str(eid),[]) or []
+            mids=tuple(dict.fromkeys(mid for mid in mids if mid in markets and active(markets[mid],now)
+                and not any(t in self.ws_resolved for t in token_ids(markets[mid]))))
+            if not mids or tuple(sorted(mids)) in covered:
+                continue
+            ev=self.data["events"].get(str(eid),{})
+            slug=ev.get("slug")
+            lines=["  Событие: "+("https://polymarket.com/event/"+str(slug) if slug else link(markets[mids[0]])),
+                   "  Активных рынков в группе: "+str(len(mids))+". Ниже котировки для самостоятельной проверки, не указание покупать/продавать."]
+            # Prefer liquid markets, but retain the group link for the full list.
+            ranked=sorted(mids,key=lambda m:(-(num(markets[m].get("volume24hr")) or ZERO),m))
+            for mid in ranked[:12]:
+                m=markets[mid]
+                lines.append("  Рынок: "+str(m.get("question"))+" | "+link(m))
+                for t,n in zip(token_ids(m),names(m)):
+                    w=self.books.get(t,{})
+                    if not fresh(w,now):
+                        lines.append("    "+str(n)+": нет свежего стакана")
+                        continue
+                    a,d=levels(w["book"],"asks"),levels(w["book"],"bids")
+                    ask=price(a[0][0])+" × "+str(a[0][1]) if a else "нет"
+                    bid=price(d[0][0])+" × "+str(d[0][1]) if d else "нет"
+                    lines.append("    "+str(n)+" | BUY (Ask): "+ask+"; SELL (Bid): "+bid)
+            if len(mids)>12:
+                lines.append("  Остальные "+str(len(mids)-12)+" рынков — по ссылке события.")
+            result.append(dict(title="Ручная проверка — "+str(g["label"]),ids=mids,tokens=(),
+                profit=None,capital=None,fees=None,roi=None,manual_only=True,lines=lines,
+                review=g.get("review") or reason or "Модель выплаты не установлена."))
+        return sorted(result,key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
+
     def publish(self,force=False,now=None,diag=None):
         if not force and time.monotonic()-self.last_publish<(.25 if self.feed else PUBLISH_SECONDS):
             return
@@ -780,18 +829,21 @@ class Research:
                 old=unique.get(k)
                 if old is None or (bool(old["review"]) and not r["review"]):
                     unique[k]=r
-            arb=self.top_rows(list(unique.values()))
+            confirmed=self.top_rows([x for x in unique.values() if not x["review"]])
+            tentative=self.top_rows([x for x in unique.values() if x["review"]])
+            arb=(confirmed+tentative)[:REPORT_LIMIT]
+            arb+=self.manual_groups(now,arb)[:max(0,REPORT_LIMIT-len(arb))]
             mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
             late=self.top_rows([r for r in self.late.values() if self.valid(r,now)],by_expiry=True)
             diag=diag if diag is not None else self.diagnostics(now)
             self.last_rows=(arb,mm,late);self.last_diag=diag;self.last_report_at=now.isoformat()
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
-                               "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки.\n"+
+                               "Одновременное исполнение не гарантировано. Сначала рассчитанные подтверждённые связки, затем условные и ручные группы; внутри категорий — объём 24 ч. Ручные группы без модели выплат не являются сигналами прибыли.\n"+
                                "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
-                               "Отбор: рыночная оценка 95–99,9%; обычные рынки 0–120 мин до endDate; спорт — только подтверждённая заключительная фаза всего матча по Gamma. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
+                               "Отбор: рыночная оценка 90–98% включительно (середина Bid/Ask, до комиссий); обычные рынки 0–120 мин до endDate; спорт — только подтверждённая заключительная фаза всего матча по Gamma. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
             self.last_count=len(arb)+len(mm)+len(late)
         else:
             texts=tuple(f"{n}\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n" for n in FILES)
