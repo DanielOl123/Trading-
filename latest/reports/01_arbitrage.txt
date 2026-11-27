@@ -1,9 +1,9 @@
 ﻿1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы
-Обновлено: 27.11.2026 17:36:06 DE | Разовый тестовый проход завершён; снимок не обновляется
+Обновлено: 27.11.2026 17:39:20 DE | Разовый тестовый проход завершён; снимок не обновляется
 Taker. TOP-10 по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков). Показано: 0/10. До 100 USD капитала на сценарий.
 Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.
 Котировки старше 30 секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.
 Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки.
-Диагностика цикла: {"cycle": 1, "complete": true, "structures": 19422, "assessed": 19422, "checked": 19422, "not_yet_assessed": 0, "candidates": 0, "confirmed": 0, "disappeared": 0, "currently_valid_basic": 0, "currently_valid_multi": 0, "reasons": {"после комиссии нет прибыли": 13327, "нет котировки": 6095}, "verification_events": {}, "multi": {"группа требует ручной проверки": 4, "нет положительного LP-решения": 181}, "multi_progress": {"run": 1, "total": 185, "assessed": 185, "finished": true}, "solver": {"python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python", "python_version": "3.12.16", "numpy": "2.5.5", "scipy": "1.18.1", "ok": true}, "multi_errors": []}
+Диагностика цикла: {"cycle": 1, "complete": true, "structures": 19422, "assessed": 19422, "checked": 19422, "not_yet_assessed": 0, "candidates": 0, "confirmed": 0, "disappeared": 0, "currently_valid_basic": 0, "currently_valid_multi": 0, "reasons": {"нет котировки": 6109, "после комиссии нет прибыли": 13313}, "verification_events": {}, "multi": {"группа требует ручной проверки": 4, "нет положительного LP-решения": 181}, "multi_progress": {"run": 1, "total": 185, "assessed": 185, "finished": true}, "solver": {"python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python", "python_version": "3.12.16", "numpy": "2.5.5", "scipy": "1.18.1", "ok": true}, "multi_errors": []}
 
 Актуальных положительных сценариев по заданным критериям нет.
