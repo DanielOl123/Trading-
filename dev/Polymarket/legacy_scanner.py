@@ -233,6 +233,38 @@ def threshold_spec(market, event):
     return key, value, direction
 
 
+def proven_threshold(market, event):
+    """Recognize only explicit, identical settlement grammar; never infer from a title alone."""
+    spec=threshold_spec(market,event)
+    if spec is None or not normalized(market.get("resolutionSource")):
+        return None
+    if not isinstance(expiry(market,{}),datetime):
+        return None
+    question=normalized(market.get("question"))
+    # Require explicit UTC settlement timestamp, an exact comparator, and a binary fallback.
+    pattern=r'will (?P<asset>bitcoin|btc|ethereum|eth) be (?P<op>above|below) (?P<value>\$(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?) at (?P<when>\d{4}-\d{2}-\d{2} \d{2}:\d{2} utc)\?'
+    match=re.fullmatch(pattern,question)
+    if not match:
+        return None
+    asset,op,_,when=match.groups()
+    try:
+        datetime.strptime(when,"%Y-%m-%d %H:%M utc")
+    except ValueError:
+        return None
+    # No extra clauses, cancellation exceptions, or unmatched wording are allowed.
+    rules=f'this market resolves to "yes" if the price of {asset} at {when} is strictly {op} the price specified in the title. otherwise, this market resolves to "no".'
+    if normalized(market.get("description"))!=rules:
+        return None
+    return spec
+
+
+def proven_implication(broad,narrow):
+    a=proven_threshold(broad,{})
+    b=proven_threshold(narrow,{})
+    return bool(a and b and a[0]==b[0] and a[2]==b[2] and
+                ((a[1]<b[1]) if a[2]==1 else (a[1]>b[1])))
+
+
 def implication_pairs(entries):
     """Yield (broader YES, narrower NO) candidates; all require manual rule review."""
     thresholds = defaultdict(list)

@@ -9,7 +9,7 @@ from decimal import Decimal as D, InvalidOperation
 from itertools import combinations
 from pathlib import Path
 from collector import ZONE, token_ids, get_books
-from legacy_scanner import implication_pairs, normalized
+from legacy_scanner import implication_pairs, normalized, proven_implication
 from late_entry import market_open
 
 Z, O = D(0), D(1)
@@ -153,7 +153,7 @@ def specs(data,now):
         if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids):
             continue
         valid=[m for m in ids if m in yn and markets[m].get("negRisk") is True and markets[m].get("negRiskMarketID")==gid]
-        if len(valid)<2:
+        if len(valid)<2 or len({t for m in valid for t in yn[m]})!=2*len(valid):
             continue
         # YES needs a complete group; a subset of k NO pays at least k-1
         # if at most one underlying outcome can resolve YES.
@@ -175,7 +175,7 @@ def specs(data,now):
         k=ap[0],bp[1]
         if k not in seen:
             seen.add(k)
-            yield ("Вложенные события",[(str(a["id"]),ap[0],"YES"),(str(b["id"]),bp[1],"NO")],O,"Buy","Вложенность правил не доказана.")
+            yield ("Вложенные события",[(str(a["id"]),ap[0],"YES"),(str(b["id"]),bp[1],"NO")],O,"Buy","" if proven_implication(a,b) else "Вложенность правил не доказана; проверь совпадение расчёта, времени и отмены.")
     groups=defaultdict(list)
     for mid in yn:
         m=markets[mid]

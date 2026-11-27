@@ -776,6 +776,27 @@ class Research:
             return (*volume_key,*stable_key)
         return sorted(unique.values(),key=sort_key)[:REPORT_LIMIT]
 
+    def manual_candidate(self,row,kind,index,books,now):
+        """A profitable hypothetical model is a lead, not a reported profit."""
+        markets=self.data["markets"]
+        mids=row["ids"]
+        hints=["  Гипотеза (не сигнал сделки): "+s.strip() for s in row["lines"]
+               if s.startswith(("  Купить","  Продать"))]
+        for mid in mids:
+            m=markets[mid]
+            hints.extend(("  Рынок: "+str(m.get("question"))+" | "+link(m),
+                          "    Источник расчёта: "+str(m.get("resolutionSource") or "не указан"),
+                          "    Правила (оригинал): "+str(m.get("description") or "не предоставлены")))
+            for t,n in zip(token_ids(m),names(m)):
+                w=books.get(t,{})
+                if fresh(w,now):
+                    asks,bids=levels(w["book"],"asks"),levels(w["book"],"bids")
+                    hints.append("    "+str(n)+" | BUY (Ask): "+(price(asks[0][0])+" × "+str(asks[0][1]) if asks else "нет")+
+                                 "; SELL (Bid): "+(price(bids[0][0])+" × "+str(bids[0][1]) if bids else "нет"))
+        return dict(title=row["title"],ids=mids,tokens=row["tokens"],profit=None,capital=None,fees=None,roi=None,
+                    manual_only=True,manual_source=(kind,index),lines=hints,review=row["review"]+
+                    " Проверь, что выбранная комбинация покрывает все допустимые исходы, включая отмену.")
+
     def render(self,title,rows,now,extra="",by_expiry=False):
         ranking=("по ближайшему окончанию (для спорта — оставшееся игровое время, не время закрытия торгов), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
         capital_note="Без фиксированного лимита капитала; объём ограничен доступной глубиной." if title.startswith("1.") else "До 100 USD капитала на сценарий."
@@ -790,11 +811,11 @@ class Research:
             ends=[end(m[x]) for x in mids]
             et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
             if r.get("manual_only"):
-                lines.append(f"\n{i}. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] {r['title']}")
+                lines.append(f"\n{i}. [MANUAL — РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] {r['title']}")
                 lines.append(f"  Объём за 24 ч {vol_text}; выплата, капитал, комиссии и ROI не установлены.")
                 lines.extend(r["lines"]);lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
                 continue
-            prefix="[УСЛОВНЫЙ АРБИТРАЖ — РУЧНАЯ ПРОВЕРКА] " if title.startswith("1.") and r["review"] else ""
+            prefix="[AUTO — АВТОМАТИЧЕСКАЯ ПРОВЕРКА] " if title.startswith("1.") else ""
             lines.append(f"\n{i}. {prefix}{r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
             timing=f"endDate {et} DE"
             if any(is_game(m[x]) for x in mids):
@@ -897,10 +918,9 @@ class Research:
         now=now or now_utc()
         if self.data:
             if rows_override is None:
-                base=[r for r,b in self.confirmed.values() if self.confirmed_valid(r,b,now)]
-                for r,b in self.multi.values():
-                    if self.confirmed_valid(r,b,now):
-                        base.append(r)
+                sources={id(r):(kind,i,b) for kind,entries in (("basic",self.confirmed),("multi",self.multi))
+                         for i,(r,b) in entries.items() if self.confirmed_valid(r,b,now)}
+                base=[r for entries in (self.confirmed,self.multi) for r,b in entries.values() if id(r) in sources]
                 # Deduplicate identical concrete portfolios across model families.
                 unique={}
                 for r in base:
@@ -910,8 +930,14 @@ class Research:
                         unique[k]=r
                 confirmed=self.top_rows([x for x in unique.values() if not x["review"]])
                 tentative=self.top_rows([x for x in unique.values() if x["review"]])
-                arb=(confirmed+tentative)[:REPORT_LIMIT]
-                arb+=self.manual_groups(now,arb)[:max(0,REPORT_LIMIT-len(arb))]
+                manual=[self.manual_candidate(x,*sources[id(x)],now) for x in tentative
+                        if tuple(sorted(x["ids"])) not in {tuple(sorted(y["ids"])) for y in confirmed}]
+                manual+=self.manual_groups(now,confirmed+manual)
+                manual_unique={}
+                for row in manual:
+                    manual_unique.setdefault(tuple(sorted(row["ids"])),row)
+                manual=sorted(manual_unique.values(),key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
+                arb=(confirmed+manual)[:REPORT_LIMIT]
                 mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
                 late=self.top_rows([r for r in self.late.values() if self.valid(r,now)],by_expiry=True)
             else:
@@ -919,7 +945,7 @@ class Research:
             diag=diag if diag is not None else self.diagnostics(now)
             self.last_rows=(arb,mm,late);self.last_diag=diag;self.last_report_at=now.isoformat()
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
-                               "Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Сначала рассчитанные подтверждённые связки, затем условные и ручные группы; внутри категорий — объём 24 ч. Ручные группы без модели выплат не являются сигналами прибыли.\n"+
+                               "Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Только два режима: AUTO — подтверждённая модель выплат; MANUAL — непроверенные предположения без опубликованной прибыли и ROI. Сначала AUTO, затем MANUAL; внутри категорий — объём 24 ч. Ручные группы не являются сигналами прибыли.\n"+
                                "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
@@ -1169,7 +1195,9 @@ class WatchList:
             for row in rows:
                 kind,index=("single",None)
                 if cat==0:
-                    if row.get("manual_only"):
+                    if row.get("manual_source"):
+                        kind,index=row["manual_source"]
+                    elif row.get("manual_only"):
                         kind,index="manual",row["group_index"]
                     elif id(row) in basic:
                         kind,index="basic",basic[id(row)]
@@ -1273,7 +1301,10 @@ class WatchList:
                     else:
                         row=solve_group(r.groups[i],r.data,b,r.pairs)
                     if row and set(row["tokens"])<=set(e["tokens"]):
-                        row["lines"].append("  Все части обновлены одним совместным запросом; исполнение не гарантировано.")
+                        if row["review"]:
+                            row=r.manual_candidate(row,kind,i,b,now)
+                        else:
+                            row["lines"].append("  Все части обновлены одним совместным запросом; исполнение не гарантировано.")
                     else:
                         row=None
             else:

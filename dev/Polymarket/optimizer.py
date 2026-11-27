@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from collector import token_ids, get_books, ZONE
 from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
-from legacy_scanner import implication_pairs, threshold_spec
+from legacy_scanner import implication_pairs, threshold_spec, proven_threshold
 from late_entry import market_open
 
 ZERO=D(0)
@@ -50,7 +50,8 @@ def groups(data, now):
             review="Неполная группа Negative Risk; учитывается сценарий победы вне выбранного набора."
         else:
             review=""
-        if len(valid)<2:
+        if len(valid)<2 or len({t for m in valid for t in pairs[m]})!=2*len(valid):
+            yield dict(label=e.get("title",eid),ids=[],states=[],review="Недостаточные или повторяющиеся токены Negative Risk; проверь состав группы.",event=eid)
             continue
         states=[tuple(int(i==j) for i in range(len(valid))) for j in range(len(valid))]
         if review:
@@ -79,7 +80,7 @@ def groups(data, now):
         for cut in range(len(values)+1):
             states.append(tuple(int((values.index(ladder[m][0])<cut) if direction==1 else (values.index(ladder[m][0])>=cut)) for m in ids))
         yield dict(label="Лестница порогов: "+str(markets[ids[0]].get("question","")),ids=ids,states=states,
-                   review="Вложенность порогов по совпадающим правилам и источнику; вручную проверить расчёт и отмену.",event=None)
+                   review="" if all(proven_threshold(markets[m],{}) is not None for m in ids) else "Вложенность порогов по тексту; вручную проверить расчёт и отмену.",event=None)
         covered.update((x,y) for x in ids for y in ids)
     edges=set()
     for a,_,b,_ in implication_pairs(entries):
