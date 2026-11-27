@@ -1,64 +1,359 @@
 ﻿1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы
-Обновлено: 27.11.2026 19:59:19 DE | Цикл #1 завершён: 16814/16814 стаканов | Зафиксированный снимок: до следующего запуска котировки не обновляются
-Taker. TOP-10 по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков). Показано: 2/10. До 100 USD капитала на сценарий.
+Обновлено: 27.11.2026 20:08:25 DE | Цикл #1 завершён: 16496/16496 стаканов | Зафиксированный снимок: до следующего запуска котировки не обновляются
+Taker. TOP-10 по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков). Показано: 10/10. Без фиксированного лимита капитала; объём ограничен доступной глубиной.
 Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.
 Котировки старше 30 секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.
 Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Сначала рассчитанные подтверждённые связки, затем условные и ручные группы; внутри категорий — объём 24 ч. Ручные группы без модели выплат не являются сигналами прибыли.
-Диагностика цикла: {"websocket": {"delivered": 16091, "connections": 8, "connected": 8, "messages": 23014, "book": 4080, "book_updates": 33424, "invalidated": 92, "price_change": 16871, "coalesced": 17235, "best_bid_ask": 2023, "last_trade_price": 40, "subscribed": 4000, "tokens_seen": 4000, "pending": 52, "errors": [], "limit": 4000, "processed": 9927, "candidates": 0, "lag_p95_ms": 139.06}, "cycle": 1, "complete": true, "structures": 52067, "assessed": 52067, "checked": 52067, "not_yet_assessed": 0, "candidates": 0, "confirmed": 0, "disappeared": 0, "currently_valid_basic": 0, "currently_valid_multi": 0, "families": {"Полный набор": 8407, "Полный набор (Split)": 8407, "Negative Risk: все YES": 164, "Negative Risk: все NO": 164, "Negative Risk: NO-набор": 34305, "Вложенные события": 620}, "checked_families": {"Полный набор": 8407, "Полный набор (Split)": 8407, "Negative Risk: все YES": 164, "Negative Risk: все NO": 164, "Negative Risk: NO-набор": 34305, "Вложенные события": 620}, "candidate_families": {}, "priority_books": 200, "reasons": {"после комиссии нет прибыли": 15186, "нет котировки": 36881}, "verification_events": {}, "multi": {"группа требует ручной проверки": 4, "нет положительного LP-решения": 168}, "multi_progress": {"run": 1, "total": 172, "assessed": 172, "finished": true}, "solver": {"python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python", "python_version": "3.12.16", "numpy": "2.5.5", "scipy": "1.18.1", "ok": true}, "multi_errors": []}
+Диагностика цикла: {"websocket": {"delivered": 16351, "connections": 8, "connected": 8, "messages": 21291, "book": 4038, "book_updates": 31458, "invalidated": 78, "price_change": 14496, "coalesced": 15065, "best_bid_ask": 2730, "last_trade_price": 19, "new_market": 8, "subscribed": 4000, "tokens_seen": 4000, "pending": 18, "errors": [], "limit": 4000, "processed": 8963, "candidates": 0, "lag_p95_ms": 175.44}, "cycle": 1, "complete": true, "structures": 50083, "assessed": 50083, "checked": 50083, "not_yet_assessed": 0, "candidates": 0, "confirmed": 0, "disappeared": 0, "currently_valid_basic": 0, "currently_valid_multi": 0, "families": {"Полный набор": 8248, "Полный набор (Split)": 8248, "Negative Risk: все YES": 158, "Negative Risk: все NO": 158, "Negative Risk: NO-набор": 32961, "Вложенные события": 310}, "checked_families": {"Полный набор": 8248, "Полный набор (Split)": 8248, "Negative Risk: все YES": 158, "Negative Risk: все NO": 158, "Negative Risk: NO-набор": 32961, "Вложенные события": 310}, "candidate_families": {}, "priority_books": 200, "reasons": {"нет котировки": 36340, "после комиссии нет прибыли": 13743}, "verification_events": {}, "multi": {"группа требует ручной проверки": 25, "нет положительного LP-решения": 159, "нет исполнимых инструментов/комиссий": 1}, "multi_progress": {"run": 1, "total": 185, "assessed": 185, "finished": true}, "solver": {"python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python", "python_version": "3.12.16", "numpy": "2.5.5", "scipy": "1.18.1", "ok": true}, "multi_errors": []}
 
-1. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Broncos vs. Steelers - First Touchdown Scorer
-  Объём за 24 ч неизвестен; выплата, капитал, комиссии и ROI не установлены.
-  Событие: https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-  Активных рынков в группе: 15. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
-  Рынок: Will Darnell Washington score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 5¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 95¢ × 500
-  Рынок: Will DK Metcalf score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 6¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 94¢ × 500
-  Рынок: Will Germie Bernard score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 5¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 95¢ × 500
-  Рынок: Will Jaylen Warren score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 13¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 87¢ × 500
-  Рынок: Will Pat Freiermuth score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 5¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 95¢ × 500
-  Рынок: Will Rico Dowdle score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 7¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 93¢ × 500
-  Рынок: Will Roman Wilson score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 4¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 96¢ × 500
-  Рынок: Will Bo Nix score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 6¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 94¢ × 500
-  Рынок: Will Courtland Sutton score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 7¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 93¢ × 500
-  Рынок: Will Evan Engram score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 6¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 94¢ × 500
-  Рынок: Will J.K. Dobbins score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 57¢ × 50; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 43¢ × 50
-  Рынок: Will Jaylen Waddle score the first touchdown? | https://polymarket.com/event/nfl-den-pit-2026-11-27-first-td-scorer
-    Yes | BUY (Ask): 9¢ × 500; SELL (Bid): нет
-    No | BUY (Ask): нет; SELL (Bid): 91¢ × 500
-  Остальные 3 рынков — по ссылке события.
-  РУЧНАЯ ПРОВЕРКА: Augmented Negative Risk: меняющиеся Other/placeholder; требуется вручную установить состав и правила.
-
-2. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Las Vegas Grand Prix: Practice 1 Fastest Lap
-  Объём за 24 ч неизвестен; выплата, капитал, комиссии и ROI не установлены.
-  Событие: https://polymarket.com/event/f1-las-vegas-grand-prix-practice-1-fastest-lap-2026-11-19
+1. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Levante UD vs. Real Racing Club - More Markets
+  Объём за 24 ч 146.4932 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/lal-lev-rrc-2026-11-27-more-markets
   Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
-  Рынок: Will Fernando Alonso achieve the fastest lap in Practice 1 at the 2026 F1 Las Vegas Grand Prix? | https://polymarket.com/event/f1-las-vegas-grand-prix-practice-1-fastest-lap-2026-11-19
-    Yes | BUY (Ask): 82.1¢ × 5; SELL (Bid): 0.1¢ × 558.99
-    No | BUY (Ask): 99.9¢ × 558.99; SELL (Bid): 17.9¢ × 5
-  Рынок: Will Sergio Perez achieve the fastest lap in Practice 1 at the 2026 F1 Las Vegas Grand Prix? | https://polymarket.com/event/f1-las-vegas-grand-prix-practice-1-fastest-lap-2026-11-19
-    Yes | BUY (Ask): 99.9¢ × 1119.99; SELL (Bid): 0.1¢ × 559.99
-    No | BUY (Ask): 99.9¢ × 559.99; SELL (Bid): 0.1¢ × 1119.99
-  РУЧНАЯ ПРОВЕРКА: Augmented Negative Risk: меняющиеся Other/placeholder; требуется вручную установить состав и правила.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + NO на втором.
+  Стоимость пары по лучшим Ask 64.13¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Levante UD vs. Real Racing Club: Both Teams to Score in First Half | https://polymarket.com/event/lal-lev-rrc-2026-11-27-more-markets
+    Источник расчёта: https://www.laliga.com/
+    Правила (оригинал): In the upcoming La Liga game between Levante UD and Real Racing Club, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event): This market will resolve to "Yes" if both Levante UD and Real Racing Club each score at least one goal during the first half (first 45 minutes of regular play plus first-half stoppage time). This market will resolve to "No" if either team fails to score in the first half (i.e., if one or both teams finish the first half with zero goals). If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50. If the game has an official result but the first half was not completed, this market will resolve 50-50.  This market refers only to the outcome within the first 45 minutes of regular play plus first-half stoppage time. Second-half goals, extra time, and penalty shoot-outs are excluded. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from La Liga (https://www.laliga.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 28¢ × 125; SELL (Bid): 25¢ × 125
+    No | BUY (Ask): 75¢ × 125; SELL (Bid): 72¢ × 125
+  Рынок: Levante UD vs. Real Racing Club: Both Teams to Score | https://polymarket.com/event/lal-lev-rrc-2026-11-27-more-markets
+    Источник расчёта: https://www.laliga.com/
+    Правила (оригинал): In the upcoming La Liga game between Levante UD and Real Racing Club, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if both Levante UD and Real Racing Club each score at least one goal during the game.
+
+This market will resolve to "No" if either team fails to score (i.e., if one or both teams finish with zero goals).
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+
+The following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If the result as played at the time of abandonment is declared to stand by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, including a result awarded that differs from the score as played, this market will resolve 50-50.
+
+This market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.
+
+Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from La Liga (https://www.laliga.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 67¢ × 8340.46; SELL (Bid): 66¢ × 12207.8
+    No | BUY (Ask): 34¢ × 12207.8; SELL (Bid): 33¢ × 8340.46
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+2. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Nottingham Forest FC vs. Chelsea FC - More Markets
+  Объём за 24 ч 93.2911 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + NO на втором.
+  Стоимость пары по лучшим Ask 66.095¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Nottingham Forest FC vs. Chelsea FC: Both Teams to Score in First Half | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
+    Источник расчёта: https://www.premierleague.com/
+    Правила (оригинал): In the upcoming Premier League game between Nottingham Forest FC and Chelsea FC, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event): This market will resolve to "Yes" if both Nottingham Forest FC and Chelsea FC each score at least one goal during the first half (first 45 minutes of regular play plus first-half stoppage time). This market will resolve to "No" if either team fails to score in the first half (i.e., if one or both teams finish the first half with zero goals). If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50. If the game has an official result but the first half was not completed, this market will resolve 50-50.  This market refers only to the outcome within the first 45 minutes of regular play plus first-half stoppage time. Second-half goals, extra time, and penalty shoot-outs are excluded. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 23¢ × 921.3; SELL (Bid): 21¢ × 158.4
+    No | BUY (Ask): 79¢ × 158.4; SELL (Bid): 77¢ × 921.3
+  Рынок: Nottingham Forest FC vs. Chelsea FC: Both Teams to Score | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
+    Источник расчёта: https://www.premierleague.com/
+    Правила (оригинал): In the upcoming Premier League game between Nottingham Forest FC and Chelsea FC, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if both Nottingham Forest FC and Chelsea FC each score at least one goal during the game.
+
+This market will resolve to "No" if either team fails to score (i.e., if one or both teams finish with zero goals).
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+
+The following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If the result as played at the time of abandonment is declared to stand by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, including a result awarded that differs from the score as played, this market will resolve 50-50.
+
+This market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.
+
+Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Premier League (https://www.premierleague.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 60¢ × 15357.77; SELL (Bid): 59¢ × 15485.15
+    No | BUY (Ask): 41¢ × 15485.15; SELL (Bid): 40¢ × 15357.77
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+3. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — SV Werder Bremen vs. Borussia Mönchengladbach - More Markets
+  Объём за 24 ч 65.7895 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/bun-wer-moe-2026-11-27-more-markets
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + NO на втором.
+  Стоимость пары по лучшим Ask 67.152¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: SV Werder Bremen vs. Borussia Mönchengladbach: Both Teams to Score in First Half | https://polymarket.com/event/bun-wer-moe-2026-11-27-more-markets
+    Источник расчёта: https://www.bundesliga.com/en/bundesliga
+    Правила (оригинал): In the upcoming Bundesliga game between SV Werder Bremen and Borussia Mönchengladbach, originally scheduled for Friday, November 27, 2026 at 2:30 PM ET (as of creation of the first market related to the event): This market will resolve to "Yes" if both SV Werder Bremen and Borussia Mönchengladbach each score at least one goal during the first half (first 45 minutes of regular play plus first-half stoppage time). This market will resolve to "No" if either team fails to score in the first half (i.e., if one or both teams finish the first half with zero goals). If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50. If the game has an official result but the first half was not completed, this market will resolve 50-50.  This market refers only to the outcome within the first 45 minutes of regular play plus first-half stoppage time. Second-half goals, extra time, and penalty shoot-outs are excluded. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Bundesliga (https://www.bundesliga.com/en/bundesliga). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 26¢ × 145; SELL (Bid): 24¢ × 85.81
+    No | BUY (Ask): 76¢ × 85.81; SELL (Bid): 74¢ × 145
+  Рынок: SV Werder Bremen vs. Borussia Mönchengladbach: Both Teams to Score | https://polymarket.com/event/bun-wer-moe-2026-11-27-more-markets
+    Источник расчёта: https://www.bundesliga.com/en/bundesliga
+    Правила (оригинал): In the upcoming Bundesliga game between SV Werder Bremen and Borussia Mönchengladbach, originally scheduled for Friday, November 27, 2026 at 2:30 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if both SV Werder Bremen and Borussia Mönchengladbach each score at least one goal during the game.
+
+This market will resolve to "No" if either team fails to score (i.e., if one or both teams finish with zero goals).
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+
+The following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If the result as played at the time of abandonment is declared to stand by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, including a result awarded that differs from the score as played, this market will resolve 50-50.
+
+This market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.
+
+Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Bundesliga (https://www.bundesliga.com/en/bundesliga). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 62¢ × 4950.64; SELL (Bid): 61¢ × 6631.67
+    No | BUY (Ask): 39¢ × 6631.67; SELL (Bid): 38¢ × 4950.64
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+4. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Southampton FC vs. Middlesbrough FC - More Markets
+  Объём за 24 ч 65.7895 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/elc-sot-mid-2026-11-27-more-markets
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + NO на втором.
+  Стоимость пары по лучшим Ask 65.128¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Southampton FC vs. Middlesbrough FC: Both Teams to Score in First Half | https://polymarket.com/event/elc-sot-mid-2026-11-27-more-markets
+    Источник расчёта: https://www.efl.com/
+    Правила (оригинал): In the upcoming EFL Championship game between Southampton FC and Middlesbrough FC, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event): This market will resolve to "Yes" if both Southampton FC and Middlesbrough FC each score at least one goal during the first half (first 45 minutes of regular play plus first-half stoppage time). This market will resolve to "No" if either team fails to score in the first half (i.e., if one or both teams finish the first half with zero goals). If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50. If the game has an official result but the first half was not completed, this market will resolve 50-50.  This market refers only to the outcome within the first 45 minutes of regular play plus first-half stoppage time. Second-half goals, extra time, and penalty shoot-outs are excluded. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from EFL Championship (https://www.efl.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 26¢ × 125; SELL (Bid): 23¢ × 255
+    No | BUY (Ask): 77¢ × 255; SELL (Bid): 74¢ × 125
+  Рынок: Southampton FC vs. Middlesbrough FC: Both Teams to Score | https://polymarket.com/event/elc-sot-mid-2026-11-27-more-markets
+    Источник расчёта: https://www.efl.com/
+    Правила (оригинал): In the upcoming EFL Championship game between Southampton FC and Middlesbrough FC, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if both Southampton FC and Middlesbrough FC each score at least one goal during the game.
+
+This market will resolve to "No" if either team fails to score (i.e., if one or both teams finish with zero goals).
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+
+The following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If the result as played at the time of abandonment is declared to stand by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, including a result awarded that differs from the score as played, this market will resolve 50-50.
+
+This market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.
+
+Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from EFL Championship (https://www.efl.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 64¢ × 1787.7; SELL (Bid): 63¢ × 1443.47
+    No | BUY (Ask): 37¢ × 1443.47; SELL (Bid): 36¢ × 1787.7
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+5. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — FC Groningen vs. Willem II Tilburg - More Markets
+  Объём за 24 ч 63.2911 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + YES на втором.
+  Стоимость пары по лучшим Ask 76.187¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: FC Groningen vs. Willem II Tilburg: Both Teams to Score in First Half | https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
+    Источник расчёта: https://eredivisie.nl/competitie/speelschema
+    Правила (оригинал): In the upcoming Eredivisie game between FC Groningen and Willem II Tilburg, originally scheduled for Friday, November 27, 2026 at 2:00 PM ET (as of creation of the first market related to the event): This market will resolve to "Yes" if both FC Groningen and Willem II Tilburg each score at least one goal during the first half (first 45 minutes of regular play plus first-half stoppage time). This market will resolve to "No" if either team fails to score in the first half (i.e., if one or both teams finish the first half with zero goals). If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50. If the game has an official result but the first half was not completed, this market will resolve 50-50.  This market refers only to the outcome within the first 45 minutes of regular play plus first-half stoppage time. Second-half goals, extra time, and penalty shoot-outs are excluded. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Eredivisie (https://eredivisie.nl/competitie/speelschema). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 25¢ × 10; SELL (Bid): 12¢ × 15.19
+    No | BUY (Ask): 88¢ × 15.19; SELL (Bid): 75¢ × 10
+  Рынок: FC Groningen vs. Willem II Tilburg: Both Teams to Score | https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
+    Источник расчёта: https://eredivisie.nl/competitie/speelschema
+    Правила (оригинал): In the upcoming Eredivisie game between FC Groningen and Willem II Tilburg, originally scheduled for Friday, November 27, 2026 at 2:00 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if both FC Groningen and Willem II Tilburg each score at least one goal during the game.
+
+This market will resolve to "No" if either team fails to score (i.e., if one or both teams finish with zero goals).
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+
+The following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If the result as played at the time of abandonment is declared to stand by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, including a result awarded that differs from the score as played, this market will resolve 50-50.
+
+This market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.
+
+Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Eredivisie (https://eredivisie.nl/competitie/speelschema). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 49¢ × 2447; SELL (Bid): 47¢ × 1874
+    No | BUY (Ask): 53¢ × 1874; SELL (Bid): 51¢ × 2447
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+6. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Stade Brestois 29 vs. Paris FC - More Markets
+  Объём за 24 ч 62.5000 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/fl1-sbr-pfc-2026-11-27-more-markets
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + NO на втором.
+  Стоимость пары по лучшим Ask 69.096¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Stade Brestois 29 vs. Paris FC: Both Teams to Score in First Half | https://polymarket.com/event/fl1-sbr-pfc-2026-11-27-more-markets
+    Источник расчёта: https://www.ligue1.com/
+    Правила (оригинал): In the upcoming Ligue 1 game between Stade Brestois 29 and Paris FC, originally scheduled for Friday, November 27, 2026 at 2:45 PM ET (as of creation of the first market related to the event): This market will resolve to "Yes" if both Stade Brestois 29 and Paris FC each score at least one goal during the first half (first 45 minutes of regular play plus first-half stoppage time). This market will resolve to "No" if either team fails to score in the first half (i.e., if one or both teams finish the first half with zero goals). If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50. If the game has an official result but the first half was not completed, this market will resolve 50-50.  This market refers only to the outcome within the first 45 minutes of regular play plus first-half stoppage time. Second-half goals, extra time, and penalty shoot-outs are excluded. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Ligue 1 (https://www.ligue1.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 22¢ × 300; SELL (Bid): 20¢ × 62.5
+    No | BUY (Ask): 80¢ × 62.5; SELL (Bid): 78¢ × 300
+  Рынок: Stade Brestois 29 vs. Paris FC: Both Teams to Score | https://polymarket.com/event/fl1-sbr-pfc-2026-11-27-more-markets
+    Источник расчёта: https://www.ligue1.com/
+    Правила (оригинал): In the upcoming Ligue 1 game between Stade Brestois 29 and Paris FC, originally scheduled for Friday, November 27, 2026 at 2:45 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if both Stade Brestois 29 and Paris FC each score at least one goal during the game.
+
+This market will resolve to "No" if either team fails to score (i.e., if one or both teams finish with zero goals).
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+
+The following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If the result as played at the time of abandonment is declared to stand by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, including a result awarded that differs from the score as played, this market will resolve 50-50.
+
+This market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.
+
+Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Ligue 1 (https://www.ligue1.com/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 56¢ × 906; SELL (Bid): 55¢ × 4790.11
+    No | BUY (Ask): 45¢ × 4790.11; SELL (Bid): 44¢ × 906
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+7. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Venezia FC vs. Bologna FC 1909 - More Markets
+  Объём за 24 ч 60.2410 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/sea-ven-bol-2026-11-27-more-markets
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + NO на втором.
+  Стоимость пары по лучшим Ask 70.019¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Venezia FC vs. Bologna FC 1909: Both Teams to Score in First Half | https://polymarket.com/event/sea-ven-bol-2026-11-27-more-markets
+    Источник расчёта: https://www.legaseriea.it/
+    Правила (оригинал): In the upcoming Serie A game between Venezia FC and Bologna FC 1909, originally scheduled for Friday, November 27, 2026 at 2:45 PM ET (as of creation of the first market related to the event): This market will resolve to "Yes" if both Venezia FC and Bologna FC 1909 each score at least one goal during the first half (first 45 minutes of regular play plus first-half stoppage time). This market will resolve to "No" if either team fails to score in the first half (i.e., if one or both teams finish the first half with zero goals). If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50. If the game has an official result but the first half was not completed, this market will resolve 50-50.  This market refers only to the outcome within the first 45 minutes of regular play plus first-half stoppage time. Second-half goals, extra time, and penalty shoot-outs are excluded. Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Serie A (https://www.legaseriea.it/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 19¢ × 623; SELL (Bid): 17¢ × 60.25
+    No | BUY (Ask): 83¢ × 60.25; SELL (Bid): 81¢ × 623
+  Рынок: Venezia FC vs. Bologna FC 1909: Both Teams to Score | https://polymarket.com/event/sea-ven-bol-2026-11-27-more-markets
+    Источник расчёта: https://www.legaseriea.it/
+    Правила (оригинал): In the upcoming Serie A game between Venezia FC and Bologna FC 1909, originally scheduled for Friday, November 27, 2026 at 2:45 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if both Venezia FC and Bologna FC 1909 each score at least one goal during the game.
+
+This market will resolve to "No" if either team fails to score (i.e., if one or both teams finish with zero goals).
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+
+The following abandonment rules apply only when this market's outcome was not already definitively determined under its rules before abandonment. If the game is abandoned, this market will resolve according to the official ruling of the governing body or event organizers on the abandoned game. If the result as played at the time of abandonment is declared to stand by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the game as played. If the game is replayed or resumed from the point of abandonment and has an official result by Sunday, November 29, 2026, 11:59 PM ET, this market will resolve based on the completed result. In any other case, including a result awarded that differs from the score as played, this market will resolve 50-50.
+
+This market refers only to the outcome within the first 90 minutes of regular play plus stoppage time.
+
+Recognizable abbreviations, alternate or erroneous spellings, sponsor names, regional identifiers, and minor formatting differences in a team's or player's name will not affect resolution, provided the intended team or player can be clearly and uniquely identified as a participant in the listed fixture or competition. If a listed name has no reasonable connection to any participant, or could reasonably refer to more than one participant such that the intended team or player cannot be determined, this market will resolve as it would if the listed fixture had been canceled entirely; a listed participant who cannot be identified does not count as inactive or absent. The primary resolution source for this market will be official match information from Serie A (https://www.legaseriea.it/). If the governing body or event organizers have not published final statistics within 2 hours of the event's conclusion, data from Flashscore may be used; if Flashscore data is unavailable, data from Sofascore may be used; if neither is available, a consensus of credible reporting may be used. Revisions to officially declared final scores made after market resolution will not be accounted for in determining the outcome. If no acceptable data is available within 24 hours of the event's conclusion, this market will resolve 50-50, or to "Draw" where applicable.
+    Yes | BUY (Ask): 52¢ × 13792.6; SELL (Bid): 51¢ × 30
+    No | BUY (Ask): 49¢ × 30; SELL (Bid): 48¢ × 13792.6
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+8. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — What will Gold (XAUUSD) hit Week of November 23 2026?
+  Объём за 24 ч 10.0000 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/will-xauusd-hit-week-of-november-23-2026
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): NO на первом рынке + YES на втором.
+  Стоимость пары по лучшим Ask 4.192¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Will Gold (XAUUSD) hit (HIGH) $3,650 Week of November 23 2026? | https://polymarket.com/event/will-xauusd-hit-week-of-november-23-2026
+    Источник расчёта: https://pythdata.app/explore/Metal.XAU%2FUSD
+    Правила (оригинал): This market will resolve to "Yes" if, at any point after market creation and during a trading session of the week of November 23 2026, any 1-minute candle for Gold (XAUUSD) has a final "High" or "Low" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to "No".
+
+Only prices achieved during an applicable trading session of the specified timeframe's business days will be considered. The trading session for a given business day typically begins at 6:00 PM ET on the prior calendar date. Under the standard schedule, trading is open from 6:00:00 PM ET Sunday through 5:00:00 PM ET Friday, with a daily break from 5:00:00 PM ET to 6:00:00 PM ET, except where modified by holiday or special-session hours.
+
+Prices will be used exactly as published by Pyth, without rounding.
+
+If Gold (XAUUSD) does not trade at all during the listed time frame, this market will resolve to "No".
+
+In the event of a contract specification change, feed change, or similar structural modification affecting the market during the listed time frame, this market will resolve based on adjusted prices as displayed on Pyth.
+
+The resolution source for this market is Pyth — specifically, the Gold (XAUUSD) "High" and "Low" prices available at https://pythdata.app/explore/Metal.XAU%2FUSD, with the chart settings configured for 1-minute candles.
+
+Historical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the "t=" parameter.
+
+If the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published for the relevant CME COMEX futures contract for the underlying metal—COMEX Gold Futures (GC)—may be used to determine whether the listed price was reached during the applicable trading session.
+    Yes | BUY (Ask): нет; SELL (Bid): 99.9¢ × 2100
+    No | BUY (Ask): 0.1¢ × 2100; SELL (Bid): нет
+  Рынок: Will Gold (XAUUSD) hit (HIGH) $3,900 Week of November 23 2026? | https://polymarket.com/event/will-xauusd-hit-week-of-november-23-2026
+    Источник расчёта: https://pythdata.app/explore/Metal.XAU%2FUSD
+    Правила (оригинал): This market will resolve to "Yes" if, at any point after market creation and during a trading session of the week of November 23 2026, any 1-minute candle for Gold (XAUUSD) has a final "High" or "Low" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to "No".
+
+Only prices achieved during an applicable trading session of the specified timeframe's business days will be considered. The trading session for a given business day typically begins at 6:00 PM ET on the prior calendar date. Under the standard schedule, trading is open from 6:00:00 PM ET Sunday through 5:00:00 PM ET Friday, with a daily break from 5:00:00 PM ET to 6:00:00 PM ET, except where modified by holiday or special-session hours.
+
+Prices will be used exactly as published by Pyth, without rounding.
+
+If Gold (XAUUSD) does not trade at all during the listed time frame, this market will resolve to "No".
+
+In the event of a contract specification change, feed change, or similar structural modification affecting the market during the listed time frame, this market will resolve based on adjusted prices as displayed on Pyth.
+
+The resolution source for this market is Pyth — specifically, the Gold (XAUUSD) "High" and "Low" prices available at https://pythdata.app/explore/Metal.XAU%2FUSD, with the chart settings configured for 1-minute candles.
+
+Historical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the "t=" parameter.
+
+If the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high/low price published for the relevant CME COMEX futures contract for the underlying metal—COMEX Gold Futures (GC)—may be used to determine whether the listed price was reached during the applicable trading session.
+    Yes | BUY (Ask): 3.9¢ × 410.01; SELL (Bid): 0.2¢ × 19.89
+    No | BUY (Ask): 99.8¢ × 19.89; SELL (Bid): 96.1¢ × 410.01
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+9. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — What will US Dollar Index (DXY) hit Week of November 23 2026?
+  Объём за 24 ч 10.0000 USD; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/will-dxy-hit-week-of-november-23-2026
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): NO на первом рынке + YES на втором.
+  Стоимость пары по лучшим Ask 91.514¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Will US Dollar Index (DXY) hit (HIGH) 104.00 Week of November 23 2026? | https://polymarket.com/event/will-dxy-hit-week-of-november-23-2026
+    Источник расчёта: https://app.pyth.com/explore/FX.USDXY
+    Правила (оригинал): This market will resolve to "Yes" if, at any point after market creation and during the week of November 23 2026, any 1-minute candle for the US Dollar Index (DXY) has a final "High" or "Low" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to "No".
+
+Trading days will be determined according to the applicable trading-hours schedule as listed on Pyth. Under the standard schedule (time zone America/New_York), trading is open continuously from 5:00:00 PM ET Sunday through 5:00:00 PM ET Friday, with no daily settlement break, except where modified by holiday or special-session hours as listed on Pyth.
+
+Under the standard New York 5:00 PM FX close convention, each trading day begins at 5:00:00 PM ET on the prior calendar day and ends at 5:00:00 PM ET on that calendar day. Under the standard schedule, the week of November 23 2026 consists of the Monday through Friday trading days beginning at 5:00:00 PM ET on the Sunday immediately preceding November 23 2026 and ending at 5:00:00 PM ET on the following Friday.
+
+Prices will be used exactly as published by Pyth, without rounding.
+
+If the US Dollar Index (DXY) does not trade at all during the listed time frame, this market will resolve to "No".
+
+In the event of an index methodology change, feed change, or similar structural modification affecting the market during the listed time frame, this market will resolve based on adjusted prices as displayed on Pyth.
+
+The resolution source for this market is Pyth, specifically the US Dollar Index (DXY) "High" and "Low" prices available at https://app.pyth.com/explore/FX.USDXY, with the chart settings configured for 1-minute candles.
+
+Historical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the "t=" parameter.
+
+If the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high and low prices published by ICE Futures U.S. for the most actively traded (by open interest) ICE U.S. Dollar Index futures contract (ticker DX) as of the relevant business day may be used to determine whether the listed price was reached during the applicable trading session. Official daily high and low prices are the values shown in the "High" and "Low" columns of the ICE Futures U.S. "Futures Daily Market Report for US Dollar Index" for the relevant contract month on each relevant trading day. This report may be accessed by selecting "End of Day Report" under the "Reports" tab of the product page at https://www.ice.com/products/194/US-Dollar-Index-Futures.
+    Yes | BUY (Ask): нет; SELL (Bid): 99.9¢ × 190
+    No | BUY (Ask): 0.1¢ × 190; SELL (Bid): нет
+  Рынок: Will US Dollar Index (DXY) hit (LOW) 103.20 Week of November 23 2026? | https://polymarket.com/event/will-dxy-hit-week-of-november-23-2026
+    Источник расчёта: https://app.pyth.com/explore/FX.USDXY
+    Правила (оригинал): This market will resolve to "Yes" if, at any point after market creation and during the week of November 23 2026, any 1-minute candle for the US Dollar Index (DXY) has a final "High" or "Low" price equal to or beyond (above for ↑ High Prices, below for ↓ Low Prices) the listed price. Otherwise, this market will resolve to "No".
+
+Trading days will be determined according to the applicable trading-hours schedule as listed on Pyth. Under the standard schedule (time zone America/New_York), trading is open continuously from 5:00:00 PM ET Sunday through 5:00:00 PM ET Friday, with no daily settlement break, except where modified by holiday or special-session hours as listed on Pyth.
+
+Under the standard New York 5:00 PM FX close convention, each trading day begins at 5:00:00 PM ET on the prior calendar day and ends at 5:00:00 PM ET on that calendar day. Under the standard schedule, the week of November 23 2026 consists of the Monday through Friday trading days beginning at 5:00:00 PM ET on the Sunday immediately preceding November 23 2026 and ending at 5:00:00 PM ET on the following Friday.
+
+Prices will be used exactly as published by Pyth, without rounding.
+
+If the US Dollar Index (DXY) does not trade at all during the listed time frame, this market will resolve to "No".
+
+In the event of an index methodology change, feed change, or similar structural modification affecting the market during the listed time frame, this market will resolve based on adjusted prices as displayed on Pyth.
+
+The resolution source for this market is Pyth, specifically the US Dollar Index (DXY) "High" and "Low" prices available at https://app.pyth.com/explore/FX.USDXY, with the chart settings configured for 1-minute candles.
+
+Historical 1-minute candles may be accessed by appending a Unix timestamp (seconds) to the Pyth chart URL using the "t=" parameter.
+
+If the relevant Pyth data is unavailable due to a system outage, data failure, or other technical disruption that prevents verification of the required 1-minute candle data, the official daily high and low prices published by ICE Futures U.S. for the most actively traded (by open interest) ICE U.S. Dollar Index futures contract (ticker DX) as of the relevant business day may be used to determine whether the listed price was reached during the applicable trading session. Official daily high and low prices are the values shown in the "High" and "Low" columns of the ICE Futures U.S. "Futures Daily Market Report for US Dollar Index" for the relevant contract month on each relevant trading day. This report may be accessed by selecting "End of Day Report" under the "Reports" tab of the product page at https://www.ice.com/products/194/US-Dollar-Index-Futures.
+    Yes | BUY (Ask): 91¢ × 5; SELL (Bid): нет
+    No | BUY (Ask): нет; SELL (Bid): 9¢ × 5
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
+
+10. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Broncos vs. Steelers
+  Объём за 24 ч неизвестен; выплата, капитал, комиссии и ROI не установлены.
+  Событие: https://polymarket.com/event/nfl-den-pit-2026-11-27
+  Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
+  Гипотеза для проверки (не сигнал сделки): YES на первом рынке + YES на втором.
+  Стоимость пары по лучшим Ask 45.7¢ с комиссиями.
+  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?
+  Рынок: Exact Margin: Steelers by 1-6 | https://polymarket.com/event/nfl-den-pit-2026-11-27
+    Источник расчёта: https://www.nfl.com/scores
+    Правила (оригинал): In the upcoming NFL football game between Broncos and Steelers, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if the Steelers win by 1 to 6 points.
+
+Otherwise, this market will resolve to "No".
+
+The margin is the final score difference. Overtime is included if played. All outcomes are based on the official NFL game book as published on NFL.com.
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+    Yes | BUY (Ask): 18¢ × 100; SELL (Bid): 15¢ × 100
+    No | BUY (Ask): 85¢ × 100; SELL (Bid): 82¢ × 100
+  Рынок: Exact Margin: Broncos by 1-6 | https://polymarket.com/event/nfl-den-pit-2026-11-27
+    Источник расчёта: https://www.nfl.com/scores
+    Правила (оригинал): In the upcoming NFL football game between Broncos and Steelers, originally scheduled for Friday, November 27, 2026 at 3:00 PM ET (as of creation of the first market related to the event):
+
+This market will resolve to "Yes" if the Broncos win by 1 to 6 points.
+
+Otherwise, this market will resolve to "No".
+
+The margin is the final score difference. Overtime is included if played. All outcomes are based on the official NFL game book as published on NFL.com.
+
+If this market's outcome was definitively determined under its rules by the listed resolution sources before abandonment, that outcome will stand. Otherwise, the following no-result provisions apply. If the game is canceled, does not start by Sunday, November 29, 2026, 11:59 PM ET, or is abandoned with no official result by that time, this market will resolve 50-50.
+    Yes | BUY (Ask): 26¢ × 100; SELL (Bid): 21¢ × 100
+    No | BUY (Ask): 79¢ × 100; SELL (Bid): 74¢ × 100
+  РУЧНАЯ ПРОВЕРКА: Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.; группа требует ручной проверки; Проверь покрытие всех исходов, правила отмены и комиссии.
 
 Положительных рассчитанных сценариев нет. Ручные группы не являются сигналами гарантированной прибыли.

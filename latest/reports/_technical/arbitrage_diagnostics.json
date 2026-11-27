@@ -1,30 +1,31 @@
 {
   "websocket": {
-    "delivered": 16091,
+    "delivered": 16351,
     "connections": 8,
     "connected": 8,
-    "messages": 23014,
-    "book": 4080,
-    "book_updates": 33424,
-    "invalidated": 92,
-    "price_change": 16871,
-    "coalesced": 17235,
-    "best_bid_ask": 2023,
-    "last_trade_price": 40,
+    "messages": 21291,
+    "book": 4038,
+    "book_updates": 31458,
+    "invalidated": 78,
+    "price_change": 14496,
+    "coalesced": 15065,
+    "best_bid_ask": 2730,
+    "last_trade_price": 19,
+    "new_market": 8,
     "subscribed": 4000,
     "tokens_seen": 4000,
-    "pending": 52,
+    "pending": 18,
     "errors": [],
     "limit": 4000,
-    "processed": 9927,
+    "processed": 8963,
     "candidates": 0,
-    "lag_p95_ms": 139.06
+    "lag_p95_ms": 175.44
   },
   "cycle": 1,
   "complete": true,
-  "structures": 52067,
-  "assessed": 52067,
-  "checked": 52067,
+  "structures": 50083,
+  "assessed": 50083,
+  "checked": 50083,
   "not_yet_assessed": 0,
   "candidates": 0,
   "confirmed": 0,
@@ -32,36 +33,37 @@
   "currently_valid_basic": 0,
   "currently_valid_multi": 0,
   "families": {
-    "Полный набор": 8407,
-    "Полный набор (Split)": 8407,
-    "Negative Risk: все YES": 164,
-    "Negative Risk: все NO": 164,
-    "Negative Risk: NO-набор": 34305,
-    "Вложенные события": 620
+    "Полный набор": 8248,
+    "Полный набор (Split)": 8248,
+    "Negative Risk: все YES": 158,
+    "Negative Risk: все NO": 158,
+    "Negative Risk: NO-набор": 32961,
+    "Вложенные события": 310
   },
   "checked_families": {
-    "Полный набор": 8407,
-    "Полный набор (Split)": 8407,
-    "Negative Risk: все YES": 164,
-    "Negative Risk: все NO": 164,
-    "Negative Risk: NO-набор": 34305,
-    "Вложенные события": 620
+    "Полный набор": 8248,
+    "Полный набор (Split)": 8248,
+    "Negative Risk: все YES": 158,
+    "Negative Risk: все NO": 158,
+    "Negative Risk: NO-набор": 32961,
+    "Вложенные события": 310
   },
   "candidate_families": {},
   "priority_books": 200,
   "reasons": {
-    "после комиссии нет прибыли": 15186,
-    "нет котировки": 36881
+    "нет котировки": 36340,
+    "после комиссии нет прибыли": 13743
   },
   "verification_events": {},
   "multi": {
-    "группа требует ручной проверки": 4,
-    "нет положительного LP-решения": 168
+    "группа требует ручной проверки": 25,
+    "нет положительного LP-решения": 159,
+    "нет исполнимых инструментов/комиссий": 1
   },
   "multi_progress": {
     "run": 1,
-    "total": 172,
-    "assessed": 172,
+    "total": 185,
+    "assessed": 185,
     "finished": true
   },
   "solver": {
