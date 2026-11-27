@@ -360,10 +360,14 @@ class Research:
             return False
         return all(active(self.data["markets"][mid],now) for mid in r["ids"])
 
+    def volume24(self,r):
+        values=[num(self.data["markets"][m].get("volume24hr")) for m in r["ids"]]
+        return min(values) if values and all(v is not None and v>=0 for v in values) else None
+
     def top_rows(self,rows):
         # One entry per market (or complete multi-market basket), choosing
         # the most profitable current variant within that same market set.
-        # Rank the resulting list by total trading volume, not by profit.
+        # Rank by rolling 24-hour volume; unknown volume is ranked last.
         markets=self.data["markets"]
         unique={}
         for r in rows:
@@ -374,21 +378,23 @@ class Research:
             if old is None or (r["profit"],r["roi"],r["title"])>(old["profit"],old["roi"],old["title"]):
                 unique[key]=r
         return sorted(unique.values(),key=lambda r:(
-            -min((volume(markets[m]) for m in r["ids"]),default=ZERO),
+            self.volume24(r) is None,
+            -(self.volume24(r) or ZERO),
             tuple(sorted(set(r["ids"]))),r["title"]))[:REPORT_LIMIT]
 
     def render(self,title,rows,now,extra=""):
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
-               f"Taker. TOP-{REPORT_LIMIT} по общему историческому торговому объёму (для связки — минимальный объём её рынков). Показано: {len(rows)}/{REPORT_LIMIT}. До 100 USD капитала на сценарий.",
+               f"Taker. TOP-{REPORT_LIMIT} по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков). Показано: {len(rows)}/{REPORT_LIMIT}. До 100 USD капитала на сценарий.",
                "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.",
                f"Котировки старше {MAX_AGE} секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.",extra]
         for i,r in enumerate(rows,1):
             mids=r["ids"];m=self.data["markets"]
-            vol=min((volume(m[x]) for x in mids),default=ZERO)
+            vol=self.volume24(r)
+            vol_text=money(vol) if vol is not None else "неизвестен"
             ends=[end(m[x]) for x in mids]
             et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
             lines.append(f"\n{i}. {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
-            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём от {money(vol)}; endDate {et} DE.")
+            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; endDate {et} DE.")
             lines.extend(r["lines"])
             if r["review"]:
                 lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])

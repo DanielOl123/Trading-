@@ -34,7 +34,7 @@ class RealtimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             r=Research(Path(d))
             try:
-                r.data={"markets":{str(i):{"volumeNum":i*100} for i in range(15)}}
+                r.data={"markets":{str(i):{"volumeNum":(15-i)*1000,"volume24hr":i*100} for i in range(15)}}
                 rows=[{"ids":(str(i),),"profit":D(100-i),"roi":D(1),"title":str(i)} for i in range(15)]
                 rows.append({"ids":("14",),"profit":D(1000),"roi":D(5),"title":"best variant"})
                 result=r.top_rows(rows)
@@ -47,12 +47,25 @@ class RealtimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             r=Research(Path(d))
             try:
-                r.data={"markets":{"1":{"volumeNum":100}}}
+                r.data={"markets":{"1":{"volumeNum":100,"volume24hr":10}}}
                 row={"ids":("1",),"tokens":("a",),"profit":D(1),"roi":D(1),"title":"one"}
                 self.assertEqual(len(r.top_rows([row])),1)
                 r.volatility={"a":{5:{"range":2}},"b":{5:{"range":99}}}
                 text=r.volatility_text([row])
                 self.assertIn("2.00",text)
                 self.assertNotIn("99.00",text)
+            finally:
+                r.close()
+
+    def test_rolling_volume_unknown_and_basket_minimum(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d))
+            try:
+                r.data={"markets":{"1":{"volume24hr":"200"},"2":{"volume24hr":"50"},
+                                   "3":{"volumeNum":999999},"4":{"volume24hr":0}}}
+                rows=[{"ids":ids,"profit":D(1),"roi":D(1),"title":str(ids)} for ids in
+                      [("1","2"),("3",),("4",),("1",)]]
+                self.assertEqual([x["ids"] for x in r.top_rows(rows)],[("1",),("1","2"),("4",),("3",)])
+                self.assertIsNone(r.volume24(rows[1]))
             finally:
                 r.close()
