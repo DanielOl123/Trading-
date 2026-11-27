@@ -1,5 +1,6 @@
 """Console-only timing; monotonic durations and adaptive forecasts."""
 import time
+import sys
 from collections import deque
 from datetime import datetime, timedelta
 from statistics import median
@@ -18,6 +19,15 @@ def local_time():
     return datetime.now(ZONE)
 
 
+def progress_bar(processed,total,width=24):
+    ratio=min(1,max(0,processed/total)) if total else 1
+    filled=int(ratio*width)
+    bar="="*filled
+    if filled<width:
+        bar+=">"+ "-"*(width-filled-1)
+    return f"[{bar}] {ratio*100:5.1f}%"
+
+
 class CycleTimer:
     def __init__(self, initial=20, window=5):
         self.initial=initial
@@ -27,6 +37,8 @@ class CycleTimer:
         self.expected=None
         self.units=0
         self.last_progress=0
+        self.inline=bool(getattr(sys.stdout,"isatty",lambda:False)())
+        self.line_width=0
 
     def forecast(self,units):
         comparable=[elapsed*units/count for count,elapsed in self.samples
@@ -45,18 +57,37 @@ class CycleTimer:
         eta=wall+timedelta(seconds=self.expected)
         print(f"\n[{wall:%H:%M:%S}] Цикл #{self.number} | стаканов: {units:,} | прогноз: ~{duration(self.expected)} | ожидаемое завершение: {eta:%H:%M:%S} DE",flush=True)
         print(f"  Основание: {source}.",flush=True)
+        if self.inline:
+            self.show(f"  #{self.number} {progress_bar(0,self.units)} | осталось ~{duration(self.expected)}")
+
+    def show(self,line):
+        if self.inline:
+            self.line_width=max(self.line_width,len(line))
+            print("\r"+line.ljust(self.line_width),end="",flush=True)
+        else:
+            print(line,flush=True)
+
+    def end_line(self):
+        if self.inline and self.line_width:
+            print(flush=True)
+            self.line_width=0
 
     def progress(self,processed,received):
         now=time.monotonic()
-        if self.started is None or now-self.last_progress<5:
+        if self.started is None or now-self.last_progress<(0.5 if self.inline else 5):
             return
         self.last_progress=now
         elapsed=now-self.started
-        # The estimate is throughput-based, not a deadline or guarantee.
-        remaining=max(0,elapsed*(self.units-processed)/processed) if processed>0 else None
-        eta=duration(remaining) if remaining is not None else "пока неизвестно"
-        percent=100*processed/self.units if self.units else 100
-        print(f"  Цикл #{self.number}: {processed:,}/{self.units:,} ({percent:.1f}%) | получено {received:,} | прошло {duration(elapsed)} | ориентировочно осталось {eta}",flush=True)
+        if processed>=self.units:
+            eta="финальная обработка"
+        elif processed>0:
+            remaining=max(0,elapsed*(self.units-processed)/processed)
+            eta="осталось ~"+duration(remaining)
+        elif elapsed<self.expected:
+            eta="осталось ~"+duration(self.expected-elapsed)
+        else:
+            eta="ожидание ответа"
+        self.show(f"  #{self.number} {progress_bar(processed,self.units)} | {processed:,}/{self.units:,} | прошло {duration(elapsed)} | {eta}")
 
     def finish(self,received,missing,signals,success=True):
         if self.started is None:
@@ -64,6 +95,9 @@ class CycleTimer:
         elapsed=time.monotonic()-self.started
         if success and self.units>0:
             self.samples.append((self.units,elapsed))
+        if self.inline:
+            self.show(f"  #{self.number} {progress_bar(received+missing,self.units)} | факт {duration(elapsed)} | "+("готово" if success else "неполный цикл"))
+            self.end_line()
         error=elapsed-self.expected
         sign="+" if error>=0 else "-"
         label="завершён" if success else "прерван / неполный"
