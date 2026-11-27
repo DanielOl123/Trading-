@@ -20,6 +20,9 @@ concurrency:
 jobs:
   windows-tests:
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: '1'
+      PYTHONIOENCODING: utf-8
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
