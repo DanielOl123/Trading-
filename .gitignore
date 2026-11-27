@@ -2,3 +2,10 @@
 __pycache__/
 *.py[cod]
 polymarket-data/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.pyz

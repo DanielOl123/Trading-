@@ -1,12 +1,19 @@
 # Polymarket — непрерывный Taker research
 
-## Рабочая версия для пользователя
+## Одна рабочая ветка main
 
-После успешных проверок GitHub Actions публикует отдельную ветку `runtime` и артефакт `polymarket-user-runtime`. В ветке только `Polymarket/main.py` (запуск), `Polymarket/bot.pyz` (все необходимые модули в одном ZIP-приложении Python), `Polymarket/requirements.txt` и служебный `.gitignore`. Тесты, сборщик пакета, исходники разработки и Workflow остаются в `main`. Python и внешние библиотеки устанавливаются отдельно. `polymarket-data` создаётся локально и не загружается из GitHub.
+Все исходники, тесты и Workflow остаются в main; отдельной ветки runtime нет. Локальные данные, кэши и временные файлы игнорируются через .gitignore. Уже отслеживаемые тесты нельзя скрыть через .gitignore: для компактной рабочей копии используется git sparse-checkout в той же ветке main.
 
-Для новой установки: `git clone --single-branch --branch runtime --depth 1 https://github.com/DanielOl123/Trading-.git Polymarket-runtime`, затем `cd Polymarket-runtime`, `python -m pip install -r Polymarket/requirements.txt`, `python Polymarket/main.py`. Обновления: `git pull` в этой рабочей копии. Для перехода существующей копии: остановить программу, сохранить незакоммиченные правки, `git fetch origin runtime:refs/remotes/origin/runtime`, `git switch -c runtime --track origin/runtime`. Не удалять пользовательские данные. Обычный clone или Download ZIP ветки main по-прежнему содержит разработку. Публикация runtime происходит только после успешных тестов и разового прохода; при неудаче остаётся прежняя рабочая версия.
+Остановите программу, сохраните незакоммиченные правки и выполните из корня репозитория (PowerShell или Git Bash):
 
-Разработка: ветка `main`.
+```sh
+git pull
+git sparse-checkout set --no-cone '/.gitignore' '/Polymarket/*.py' '/Polymarket/requirements.txt' '!/Polymarket/test_*.py' '!/Polymarket/paper.py' '!/Polymarket/build_runtime.py'
+python -m pip install -r Polymarket/requirements.txt
+python Polymarket/main.py
+```
+
+Далее обычный `git pull` сохраняет выборочную рабочую копию. `git sparse-checkout disable` возвращает все исходники и тесты. Данные и отчёты пользователя не удаляются этой настройкой. Тесты остаются доступны GitHub Actions. Ветка market-data сохраняется исключительно для результатов контрольных проходов, не для программы. Sparse checkout сокращает рабочую папку, но не гарантирует исключение объектов тестов из внутренней базы Git.
 
 `python Polymarket/main.py` теперь работает непрерывно до Ctrl+C, без паузы между проходами. По мере завершения параллельных пакетов стаканов обновляет три TXT в Polymarket/polymarket-data/reports (не чаще раза в секунду, плюс конец прохода). Сигналы заменяются, а не дописываются; исчезнувшие, недоступные, истёкшие и котировки старше 30 сек исключаются. Это частый HTTP polling, не поток каждого тика WebSocket. Метаданные обновляются отдельными быстрыми фоновыми запросами, при смене дня сигналы очищаются. Новые рынки появляются после завершения подходящего обновления метаданных и текущего прохода стаканов. Доступ к файлам Windows может мешать атомарной замене; повтор происходит при следующем обновлении. При остановке отчёты очищаются и помечаются остановленными.
 
