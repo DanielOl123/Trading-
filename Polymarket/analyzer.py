@@ -231,11 +231,13 @@ def cents(p):
 def format_row(r,markets,i):
     when=r["end"].astimezone(ZONE).strftime("%d.%m %H:%M") if r["end"] else "не указан"
     action="Купить" if r["direction"]=="Buy" else "Продать"
-    s=[f"{i}. {r['kind']} | объём от {r['volume']:,.2f} USD | endDate {when} (DE)",
+    title=" / ".join(dict.fromkeys(str(markets[mid].get("question") or "") for mid,_,_ in r["legs"]))
+    s=[f"{i}. {title}",f"Тип: {r['kind']} | объём от {r['volume']:,.2f} USD | время события по API {when} (DE)",
        "Стаканы повторно запрошены: "+("да" if r["rechecked"] else "нет")]
     if r["received"]:
         s.append("Котировки: "+r["received"].astimezone(ZONE).strftime("%H:%M:%S DE"))
-    s.append(f"Разница получения стаканов: {r['gap']} с; меток: {r['book_gap']} с.")
+    if r["review"]:
+        s.append("Статус: требует ручной проверки, не подтверждённая сделка.")
     for mode in ("Taker","Maker"):
         v=r[mode]
         s.append("  "+mode+" — "+("немедленное исполнение" if mode=="Taker" else "пассивные лимитные заявки Post-Only"))
@@ -243,12 +245,14 @@ def format_row(r,markets,i):
             s.append("  Недостаточно данных.");continue
         for (mid,_,name),p in zip(r["legs"],v["prices"]):
             s.append(f"  {action} {name} по {cents(p)} | {markets[mid].get('question')} | {link(markets[mid])}")
-        s.append(f"  Доходность {v['roi']:+.4f}%; капитал {v['capital']:.6f}; прибыль {v['profit']:.6f}; комиссия {v['fee']:.6f} USD на комплект.")
+        s.append(f"  Доходность {v['roi']:+.3f}%; стоимость {v['capital']:.4f} USD; прибыль {v['profit']:+.4f} USD; комиссия {v['fee']:.4f} USD на комплект.")
         s.append(f"  Минимум {v['minimum']} контрактов каждой позиции.")
         if mode=="Maker":
             s.append("  Исполнение всех заявок не гарантировано, доступный объём неизвестен.")
         else:
             s.append(f"  По лучшим ценам: {v['qty']} комплектов.")
+            if v["qty"]<v["minimum"] and not v.get("depth"):
+                s.append("  Недостаточная глубина для минимального ордера.")
             if v.get("depth"):
                 q,p,c=v["depth"]
                 s.append(f"  По всем прибыльным уровням: {q} комплектов, прибыль {p:.4f} USD, капитал {c:.4f} USD.")
@@ -322,6 +326,11 @@ def market_making(data,out,prior):
 
 def run(data,out,prior=None,refresh=False):
     out.mkdir(parents=True,exist_ok=True)
+    from report_layout import technical_dir, publish
+    public=out
+    out=technical_dir(public)
+    if prior is None or prior == public/"history.json":
+        prior=out/"history.json"
     markets=data["markets"];now=datetime.now(timezone.utc) if refresh else stamp(data["finished_at"])
     initial=[];count=0
     for spec in specs(data,now):
@@ -365,6 +374,7 @@ def run(data,out,prior=None,refresh=False):
     stats.update(write_reports(data,out,out/"research.sqlite3",stats))
     from paper import report as paper_report
     stats.update(paper_report(data,out,rows,out/"research.sqlite3"))
+    stats["strategy_reports"]=publish(public,out,data,rows,h,format_row)
     (out/"summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(stats,ensure_ascii=False),flush=True)
 

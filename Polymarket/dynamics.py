@@ -171,7 +171,7 @@ def write_reports(data,out,db_path,stats=None):
                     score=(float(sell-buy)*100*(1-horizon["efficiency"])*horizon["reversal"]
                            *math.log1p(max(0,float(volume(m))))) if horizon else None
                     mm.append(dict(mid=mid,name=n,buy=buy,sell=sell,roi=(sell-buy)/buy*100,
-                                   metrics=metrics,score=score,trade_count=trade_counts.get(t,0),
+                                   metrics=metrics,score=score,trade_count=trade_counts.get(t,0),taker_buy=a,taker_sell=d,taker_buy_fee=fee(m,a),taker_sell_fee=fee(m,d),
                                    bid_depth=sum(q for _,q in bid[:5]),ask_depth=sum(q for _,q in ask[:5])))
                 minutes=(expiry.timestamp()-now)/60
                 if a>=D(".95") and 0<minutes<=120:
@@ -184,13 +184,20 @@ def write_reports(data,out,db_path,stats=None):
         def title(mid,n):
             m=markets[mid]
             return f"{m.get('question')} — {n} | {link(m)}"
-        mm.sort(key=lambda r:(r["score"] is not None,r["score"] or 0,r["roi"],volume(markets[r["mid"]])),reverse=True)
-        lines=["МАРКЕТ-МЕЙКИНГ: рейтинг по наблюдаемой возвратности цены, спреду и активности; не вероятность исполнения.",
+        mm.sort(key=lambda r:(-r["roi"],-volume(markets[r["mid"]]),end(markets[r["mid"]]).timestamp()))
+        lines=["МАРКЕТ-МЕЙКИНГ: сортировка по условной доходности Maker, объёму и времени события; динамика не является вероятностью исполнения.",
                f"Цены заявок из исходного снимка {data['finished_at']}; динамика может содержать более поздние наблюдения. Перед использованием нужны свежие котировки.",
                "Показатели рассчитываются по собственным снимкам. 0 записанных сделок означает 0 наблюдений в локальной ленте, а не отсутствие рыночных сделок."]
         for i,r in enumerate(mm,1):
             lines.append(f"\n{i}. {title(r['mid'],r['name'])}")
-            lines.append(f"  Купить {cents(r['buy'])}, продать {cents(r['sell'])}, условная доходность {r['roi']:.3f}%; объём {volume(markets[r['mid']]):,.2f} USD.")
+            lines.append(f"  Maker: купить {cents(r['buy'])}, продать {cents(r['sell'])}; условная доходность {r['roi']:.3f}%, комиссия 0%; объём {volume(markets[r['mid']]):,.2f} USD; время API {end(markets[r['mid']]).astimezone(ZONE):%d.%m %H:%M} DE.")
+            fb,fs=r["taker_buy_fee"],r["taker_sell_fee"]
+            if fb is None or fs is None:
+                lines.append("  Taker: неизвестна комиссия, доходность не рассчитана.")
+            else:
+                cost=r["taker_buy"]+fb
+                roi=(r["taker_sell"]-fs-cost)/cost*100
+                lines.append(f"  Taker: купить {cents(r['taker_buy'])}, продать {cents(r['taker_sell'])} немедленно; доходность {roi:+.3f}%, комиссия {cents(fb+fs)}. Это сравнение, не маркет-мейкинг.")
             lines.append(f"  Глубина пяти уровней Bid/Ask: {r['bid_depth']}/{r['ask_depth']}; записанных принтов за час: {r['trade_count']}.")
             for w,x in r["metrics"].items():
                 if x:
@@ -198,15 +205,15 @@ def write_reports(data,out,db_path,stats=None):
                 else:
                     lines.append(f"  {w} мин: недостаточно истории.")
         (out/"market_dynamics.txt").write_text("\n".join(lines),encoding="utf-8")
-        late.sort(key=lambda r:(-r["win"],r["minutes"],-volume(markets[r["mid"]])))
+        late.sort(key=lambda r:(-max(r["win"],(1-r["maker"])/r["maker"]*100 if r["maker"] else r["win"]),-volume(markets[r["mid"]]),r["minutes"]))
         lines=["ПОЗДНИЙ ВХОД — только список наблюдения, не арбитраж и не оценка истинной вероятности.",
                f"Котировки из снимка {data['finished_at']}; не проверены в реальном времени.",
                "Условие: Ask от 95¢, до endDate не более 120 мин. endDate может быть временем начала матча, результат не подтверждён."]
         for i,r in enumerate(late,1):
             lines.append(f"\n{i}. {title(r['mid'],r['name'])} | до endDate {r['minutes']:.1f} мин | объём {volume(markets[r['mid']]):,.2f} USD.")
-            lines.append(f"  Taker {cents(r['ask'])}; себестоимость {cents(r['cost'])}; при выплате 1 USD доходность {r['win']:+.3f}%, при проигрыше -100%; минимальная вероятность безубыточности {r['cost']*100:.3f}%.")
+            lines.append(f"  Taker: купить {cents(r['ask'])}; комиссия {cents(r['cost']-r['ask'])}; себестоимость {cents(r['cost'])}; при выплате 1 USD доходность {r['win']:+.3f}%, при проигрыше -100%; минимальная вероятность безубыточности {r['cost']*100:.3f}%.")
             if r["maker"] is not None:
-                p=r["maker"];lines.append(f"  Maker {cents(p)}; условная доходность при победе {(1-p)/p*100:.3f}%; безубыточная вероятность {p*100:.3f}%; исполнение неизвестно.")
+                p=r["maker"];lines.append(f"  Maker: купить {cents(p)}, комиссия 0%; условная доходность при победе {(1-p)/p*100:.3f}%; безубыточная вероятность {p*100:.3f}%; исполнение неизвестно.")
             lines.append(f"  Доступно по Ask {r['depth']} контрактов. Проверить фактический результат и правила: {markets[r['mid']].get('description','')}")
         (out/"late_entry.txt").write_text("\n".join(lines),encoding="utf-8")
         # Related-market momentum discrepancies, no asserted causality.

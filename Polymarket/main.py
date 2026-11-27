@@ -19,10 +19,11 @@ def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_lim
         print("Анализ Taker, Maker, комбинаторных связок и маркет-мейкинга...", flush=True)
         if live_seconds:
             from live import collect
-            reports.mkdir(parents=True, exist_ok=True)
+            from report_layout import technical_dir
+            tech = technical_dir(reports)
             print("Дополнительное наблюдение через публичный Polymarket WebSocket...", flush=True)
-            result = collect(data, reports / "research.sqlite3", live_seconds, live_limit)
-            (reports / "live_summary.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            result = collect(data, tech / "research.sqlite3", live_seconds, live_limit)
+            (tech / "live_summary.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         run(data, reports, history or reports / "history.json", refresh=True)
         print(f"Отчёты: {reports}", flush=True)
     print(f"Исходный JSON: {output / 'snapshot.json'}", flush=True)

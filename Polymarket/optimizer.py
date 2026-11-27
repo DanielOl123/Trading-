@@ -261,21 +261,36 @@ def write_report(data,out,refresh=False,budgets=(D(10),D(100),D(1000))):
            "Проверка всех смоделированных исходов, разные количества, покупки и продажи с предварительным Split; не используются заёмные позиции.",
            "LP с проверкой округления и минимальных ордеров; не исчерпывает все дискретные портфели. Комиссии оценочные, дополнительные расходы не учтены.",
            "Сначала чистая доходность; условный Maker и ручные гипотезы помечены. Сценарий полного исполнения не гарантирует реальное исполнение.\n"]
-    for i,(roi,mode,budget,g,r,reason) in enumerate(reports,1):
-        lines.append(f"{i}. {g['label']} — {mode} | {roi:+.4f}% | капитал {r['capital']:.4f} USD | минимальная прибыль {r['profit']:.4f} USD | сценариев {len(g['states'])}")
+    paired={}
+    for roi,mode,budget,g,r,reason in reports:
+        key=(tuple(g["ids"]),tuple(g["states"]),g["review"],str(budget))
+        item=paired.setdefault(key,dict(group=g,budget=budget,variants={}))
+        item["variants"][mode]=(roi,r,reason)
+    for i,item in enumerate(paired.values(),1):
+        g,budget,variants=item["group"],item["budget"],item["variants"]
         dates=[end(data["markets"][m]) for m in g["ids"] if end(data["markets"][m])]
         date_label=min(dates).astimezone(ZONE).strftime("%d.%m %H:%M") if len(dates)==len(g["ids"]) else "неизвестно"
-        lines.append(f"  Минимальный объём {min(volume(data['markets'][m]) for m in g['ids']):,.2f} USD; endDate {date_label} DE; лимит капитала {budget} USD.")
-        lines.append("  "+(reason or "Модель стандартной Negative Risk группы; повторная проверка котировок выполнена."))
-        for a in r["actions"]:
-            m=data["markets"][a["mid"]]
-            verb={"Buy":"Купить","Sell":"Продать","Split":"Создать через Split"}[a["side"]]
-            lines.append(f"  {verb} {a['quantity']} × {a['name']} по {cents(a['price'])} | {m.get('question')} | {link(m)}")
-        lines.append(f"  Выплата по моделируемым исходам: мин. {min(r['payouts']):.4f}, макс. {max(r['payouts']):.4f}; поступления от продаж {r['revenue']:.4f} USD.\n")
+        lines.append(f"{i}. {g['label']} | объём от {min(volume(data['markets'][m]) for m in g['ids']):,.2f} USD | время по API {date_label} DE | бюджет {budget} USD")
+        lines.append(f"  Проверено сценариев выплаты: {len(g['states'])}. Портфели Taker и Maker оптимизированы независимо и могут отличаться.")
+        for mode in ("Taker","Maker"):
+            lines.append("  "+mode+" — "+("рыночное исполнение" if mode=="Taker" else "пассивные лимитные заявки"))
+            if mode not in variants:
+                lines.append("  Положительный портфель не найден или недостаточно данных.")
+                continue
+            roi,r,reason=variants[mode]
+            lines.append(f"  Доходность {roi:+.3f}%; капитал {r['capital']:.4f} USD; минимальная прибыль {r['profit']:.4f} USD.")
+            lines.append("  "+(reason or "Модель стандартной Negative Risk группы; повторная проверка котировок выполнена."))
+            for a in r["actions"]:
+                m=data["markets"][a["mid"]]
+                verb={"Buy":"Купить","Sell":"Продать","Split":"Создать через Split"}[a["side"]]
+                lines.append(f"  {verb} {a['quantity']} × {a['name']} по {cents(a['price'])} | {m.get('question')} | {link(m)}")
+            commission=sum(a["fee"]*a["quantity"] for a in r["actions"])
+            lines.append(f"  Комиссия {commission:.4f} USD; выплата от {min(r['payouts']):.4f} до {max(r['payouts']):.4f} USD; поступления от продаж {r['revenue']:.4f} USD.")
         if g["review"]:
             for mid in g["ids"]:
                 m=data["markets"][mid]
                 lines.append(f"  Правила: {m.get('question')} — {m.get('description','')}")
+        lines.append("")
     lines.append("\nОТДЕЛЬНАЯ РУЧНАЯ ПРОВЕРКА / ПРОПУСКИ\n"+"\n".join(review))
     (out/"multi_outcome.txt").write_text("\n".join(lines),encoding="utf-8")
     (out/"multi_review.txt").write_text("\n".join(review+[f"{g['label']} | {mode} | {reason}" for _,mode,_,g,_,reason in reports if g["review"]]),encoding="utf-8")

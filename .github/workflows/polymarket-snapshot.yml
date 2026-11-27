@@ -35,10 +35,10 @@ jobs:
         run: |
           if git ls-remote --exit-code --heads origin market-data >/dev/null; then
             git fetch --depth=1 origin market-data
-            git show FETCH_HEAD:latest/reports/history.json > "$RUNNER_TEMP/history.json" || rm -f "$RUNNER_TEMP/history.json"
-            mkdir -p "$RUNNER_TEMP/polymarket-data/reports"
-            if git show FETCH_HEAD:latest/reports/research.sqlite3.gz > "$RUNNER_TEMP/previous.sqlite3.gz"; then
-              gzip -dc "$RUNNER_TEMP/previous.sqlite3.gz" > "$RUNNER_TEMP/polymarket-data/reports/research.sqlite3"
+            git show FETCH_HEAD:latest/reports/_technical/history.json > "$RUNNER_TEMP/history.json" || git show FETCH_HEAD:latest/reports/history.json > "$RUNNER_TEMP/history.json" || rm -f "$RUNNER_TEMP/history.json"
+            mkdir -p "$RUNNER_TEMP/polymarket-data/reports/_technical"
+            if git show FETCH_HEAD:latest/reports/_technical/research.sqlite3.gz > "$RUNNER_TEMP/previous.sqlite3.gz" || git show FETCH_HEAD:latest/reports/research.sqlite3.gz > "$RUNNER_TEMP/previous.sqlite3.gz"; then
+              gzip -dc "$RUNNER_TEMP/previous.sqlite3.gz" > "$RUNNER_TEMP/polymarket-data/reports/_technical/research.sqlite3"
             fi
           fi
       - name: Run complete research pipeline
@@ -46,12 +46,12 @@ jobs:
           LIVE_SECONDS: ${{ inputs.live_seconds || '0' }}
         run: python Polymarket/main.py --once --output "$RUNNER_TEMP/polymarket-data" --history "$RUNNER_TEMP/history.json" --live-seconds "$LIVE_SECONDS"
       - name: Compress history for publication
-        run: gzip -c "$RUNNER_TEMP/polymarket-data/reports/research.sqlite3" > "$RUNNER_TEMP/polymarket-data/reports/research.sqlite3.gz"
+        run: gzip -c "$RUNNER_TEMP/polymarket-data/reports/_technical/research.sqlite3" > "$RUNNER_TEMP/polymarket-data/reports/_technical/research.sqlite3.gz"
       - name: Upload readable reports
         uses: actions/upload-artifact@v4
         with:
           name: polymarket-research-reports
-          path: ${{ runner.temp }}/polymarket-data/reports/
+          path: ${{ runner.temp }}/polymarket-data/reports/*.txt
           retention-days: 7
           if-no-files-found: error
       - name: Upload full JSON
@@ -77,7 +77,7 @@ jobs:
           mkdir -p "$target/latest"
           cp -a "$RUNNER_TEMP/polymarket-data/." "$target/latest/"
           rm "$target/latest/snapshot.json"
-          rm -f "$target/latest/reports/research.sqlite3"
+          rm -f "$target/latest/reports/_technical/research.sqlite3"
           git -C "$target" config user.name "github-actions[bot]"
           git -C "$target" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C "$target" add -A
