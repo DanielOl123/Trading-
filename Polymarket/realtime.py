@@ -1,6 +1,7 @@
 """Continuously refreshed, read-only Taker research. No trading actions."""
 import json
 import time
+import threading
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -11,7 +12,7 @@ from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
 from optimizer import groups, market_pairs, instruments, solve
 from dynamics import database, ingest, series_metrics
 from late_entry import eligible, stability, warnings
-from report_layout import FILES, technical_dir
+from report_layout import FILES, OLD_PUBLIC, technical_dir
 
 ZERO=D(0)
 BUDGET=D(100)
@@ -145,11 +146,14 @@ def swing_plan(m,t,name,b,history,now):
     # Use an actual observed bid and size, not the midpoint or ask.
     # Require the exit level to have appeared at least twice.
     best=None
-    for target in sorted({D(str(r[1])) for r in recent},reverse=True):
-        if target<=ask or target>=1:
-            continue
-        hits=[r for r in recent if D(str(r[1]))>=target]
-        if len(hits)<2:
+    ordered=sorted(recent,key=lambda x:x[1],reverse=True)
+    count=0;depth=None;i=0
+    while i<len(ordered):
+        target=D(str(ordered[i][1]))
+        while i<len(ordered) and D(str(ordered[i][1]))==target:
+            q=D(str(ordered[i][3]));depth=q if depth is None else min(depth,q)
+            count+=1;i+=1
+        if target<=ask or target>=1 or count<2:
             continue
         fs=fee(m,target)
         if fs is None:
@@ -157,12 +161,12 @@ def swing_plan(m,t,name,b,history,now):
         edge=target-fs-ask-fb
         if edge<=0:
             continue
-        q=quantity(min(a[0][1],min(D(str(r[3])) for r in hits),BUDGET/(ask+fb)))
+        q=quantity(min(a[0][1],depth,BUDGET/(ask+fb)))
         if q<minimum:
             continue
         cap=q*(ask+fb);p=q*edge
         if best is None or p>best[0]:
-            best=(p,cap,q,target,fs,len(hits))
+            best=(p,cap,q,target,fs,count)
     if best is None:
         return None
     p,cap,q,target,fs,hits=best
@@ -204,10 +208,16 @@ class Research:
     def __init__(self,out):
         self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
         self.tech=technical_dir(self.out)
+        for name in OLD_PUBLIC:
+            src=self.out/name
+            if src.is_file():
+                archive=self.tech/"previous_layout";archive.mkdir(exist_ok=True)
+                src.replace(archive/name)
         self.data=None;self.books={};self.hist=defaultdict(deque)
         self.basic={};self.multi={};self.late={};self.mm={}
         self.reverse=defaultdict(set);self.by_token={}
         self.last_publish=0;self.groups=[];self.pairs={};self.future=None
+        self.volatility={};self.stop=threading.Event()
         self.pool=ThreadPoolExecutor(max_workers=1)
         self.status="Первичная загрузка"
         self.last_count=0
@@ -224,7 +234,7 @@ class Research:
 
     def configure(self,data):
         self.data=data;self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
-        self.reverse.clear();self.by_token.clear()
+        self.reverse.clear();self.by_token.clear();self.volatility.clear()
         now=now_utc();markets=data["markets"]
         self.specs=list(specs(data,now))
         for i,s in enumerate(self.specs):
@@ -246,13 +256,13 @@ class Research:
         now=now_utc();dirty=set()
         markets=self.data["markets"]
         for t in missing:
-            self.books.pop(t,None);self.late.pop(t,None);self.mm.pop(t,None)
+            self.books.pop(t,None);self.late.pop(t,None);self.mm.pop(t,None);self.volatility.pop(t,None)
             dirty.update(self.reverse.get(t,()))
         for t,w in received.items():
             old=self.books.get(t)
             self.books[t]=w
             dirty.update(self.reverse.get(t,()))
-            self.late.pop(t,None);self.mm.pop(t,None)
+            self.late.pop(t,None);self.mm.pop(t,None);self.volatility.pop(t,None)
             if t not in self.by_token or not fresh(w,now):
                 continue
             mid,n=self.by_token[t];m=markets[mid]
@@ -266,8 +276,10 @@ class Research:
                     h.append((ts,float(d[0][0]),float(a[0][0]),float(d[0][1]),float(a[0][1]),float(volume(m))))
                 while h and now.timestamp()-h[0][0]>HISTORY_SECONDS:
                     h.popleft()
+                series=list(h)
+                self.volatility[t]={w:series_metrics(series,w*60) for w in (5,15,60)}
                 for store,fn in ((self.late,late_plan),(self.mm,swing_plan)):
-                    plan=fn(m,t,n,b,list(h),now)
+                    plan=fn(m,t,n,b,series,now)
                     if plan:
                         plan["ids"]=(mid,);store[t]=plan
         for i in dirty:
@@ -280,6 +292,9 @@ class Research:
                 continue
             r=basket(s,self.books,markets)
             if r:
+                received_times=[stamp(self.books[t]["received_at"]) for t in ts]
+                if (max(received_times)-min(received_times)).total_seconds()>2:
+                    r["review"]+=" Разновременные котировки; связка не подтверждена одновременным запросом."
                 self.basic[i]=r
         self.harvest()
         self.publish()
@@ -292,6 +307,8 @@ class Research:
         def work():
             out=[]
             for g in gs:
+                if self.stop.is_set():
+                    break
                 if not g["ids"]:
                     continue
                 try:
@@ -300,6 +317,9 @@ class Research:
                     continue
                 if r:
                     sig={t:fingerprint(books[t]) for t in r["tokens"]}
+                    moments=[stamp(books[t].get("received_at")) for t in r["tokens"]]
+                    if not all(moments) or (max(moments)-min(moments)).total_seconds()>2:
+                        r["review"]+=" Разновременные котировки группы; необходима повторная проверка."
                     out.append((r,sig))
             return gen,out
         self.future=self.pool.submit(work)
@@ -339,6 +359,19 @@ class Research:
             lines.append("\nАктуальных положительных сценариев по заданным критериям нет.")
         return "\n".join(lines)+"\n"
 
+    def volatility_text(self,now):
+        lines=["\n=== TOP-50 ВОЛАТИЛЬНЫХ КОНТРАКТОВ (не прогноз прибыли) ==="]
+        for w in (5,15,60):
+            found=[(m[w]["range"],t,m[w]) for t,m in self.volatility.items()
+                   if m[w] is not None and t in self.books and fresh(self.books[t],now)
+                   and t in self.by_token and active(self.data["markets"][self.by_token[t][0]],now)]
+            found.sort(reverse=True)
+            lines.append(f"\n{w} минут: {len(found)} контрактов с достаточной историей.")
+            for v,t,h in found[:50]:
+                mid,n=self.by_token[t];m=self.data["markets"][mid]
+                lines.append(f"  {v:.2f} п.п. | {m.get('question')} — {n} | {link(m)}")
+        return "\n".join(lines)+"\n"
+
     def publish(self,force=False):
         if not force and time.monotonic()-self.last_publish<PUBLISH_SECONDS:
             return
@@ -361,7 +394,7 @@ class Research:
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
                                "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки."),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
-                               "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны."),
+                               "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(now),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
                                "Отбор: рыночная оценка 95–99,9%, 0–120 мин до endDate. Прибыль только при выплате 1 USD; это не вероятность выигрыша."))
             self.last_count=len(arb)+len(mm)+len(late)
@@ -383,6 +416,8 @@ class Research:
         c=database(self.tech/"research.sqlite3")
         try:
             ingest(c,d)
+            cutoff=time.time()-120
+            c.executemany("INSERT OR REPLACE INTO quotes VALUES (?,?,?,?,?,?,?)",((t,*row) for t,h in self.hist.items() for row in h if row[0]>=cutoff))
             c.execute("DELETE FROM quotes WHERE ts<?",(time.time()-HISTORY_SECONDS*24,))
             c.execute("DELETE FROM quotes WHERE rowid IN (SELECT rowid FROM quotes ORDER BY ts DESC LIMIT -1 OFFSET 250000)")
             c.commit()
@@ -390,8 +425,11 @@ class Research:
             c.close()
         (self.tech/"summary.json").write_text(json.dumps({"date":d["date"],"finished_at":d["finished_at"],
              "books":len(self.books),"signals":self.last_count,"mode":"Taker only"},ensure_ascii=False),encoding="utf-8")
+        # Keep the existing workflow history path available for compatibility.
+        (self.tech/"history.json").write_text(json.dumps({"date":d["date"],"samples":{}},separators=(",",":")),encoding="utf-8")
 
     def close(self):
+        self.stop.set()
         self.pool.shutdown(wait=False,cancel_futures=True)
 
 
@@ -401,6 +439,10 @@ def snapshot_reports(data,out):
         r.configure(data)
         r.update(data["books"],data.get("missing_books",[]))
         r.start_optimizer();r.harvest(wait=True)
+        # Re-poll after the solver so old books are not shown as live.
+        tokens,_=tradable_tokens(data["markets"])
+        wanted=set(tokens);ordered=list(dict.fromkeys(t for m in data["markets"].values() for t in token_ids(m) if t in wanted))
+        get_books(ordered,on_batch=r.update)
         r.status="Разовый снимок; не обновляется"
         r.publish(force=True);r.persist()
     finally:
@@ -420,7 +462,7 @@ def loop(output,interval=0,ttl=METADATA_TTL):
     try:
         r.publish(force=True)
         while True:
-            if pending is None and (r.data is None or time.monotonic()-last_meta>=max(1,ttl) or r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat()):
+            if pending is None and ((r.data is None and time.monotonic()-last_meta>=2) or (r.data is not None and (time.monotonic()-last_meta>=max(1,ttl) or r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat()))):
                 pending=metadata.submit(load)
             if pending and pending.done():
                 try:

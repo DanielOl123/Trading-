@@ -2,7 +2,7 @@
 import gzip
 import os
 import threading
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from collections import deque
 import json
 import time
@@ -212,7 +212,7 @@ def tradable_tokens(markets):
 
 
 
-def get_books(tokens,workers=BOOK_WORKERS):
+def get_books(tokens,workers=BOOK_WORKERS,on_batch=None):
     tokens=list(dict.fromkeys(tokens))
     def batch(ids):
         started=utc_now()
@@ -238,12 +238,27 @@ def get_books(tokens,workers=BOOK_WORKERS):
     books,missing,errors={},[],[]
     if not chunks:
         return books,missing,errors
-    if len(chunks)==1:
-        b,m,e=batch(chunks[0]);books.update(b);missing.extend(m);errors.extend(e)
+    def consume(b,m,e):
+        books.update(b);missing.extend(m);errors.extend(e)
+        if on_batch:
+            on_batch(b,m)
+    if len(chunks)==1 and on_batch is None:
+        consume(*batch(chunks[0]))
     else:
         with ThreadPoolExecutor(max_workers=min(workers,len(chunks))) as pool:
-            for b,m,e in pool.map(batch,chunks):
-                books.update(b);missing.extend(m);errors.extend(e)
+            pending={pool.submit(batch,chunk):chunk for chunk in chunks}
+            while pending:
+                done,_=wait(pending,timeout=1,return_when=FIRST_COMPLETED)
+                if not done and on_batch:
+                    on_batch({},[])
+                for future in done:
+                    ids=pending.pop(future)
+                    try:
+                        consume(*future.result())
+                    except (OSError,ValueError) as exc:
+                        # Keep scanning independent batches; remove unavailable
+                        # tokens immediately rather than serving stale books.
+                        consume({},ids,[{"token_id":t,"error":str(exc)[:200]} for t in ids])
     return books,sorted(set(missing)),errors
 
 
