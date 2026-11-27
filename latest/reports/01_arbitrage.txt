@@ -1,10 +1,10 @@
 ﻿1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы
-Обновлено: 27.11.2026 19:55:19 DE | Цикл #1 завершён: 17662/17662 стаканов | Зафиксированный снимок: до следующего запуска котировки не обновляются
+Обновлено: 27.11.2026 19:59:19 DE | Цикл #1 завершён: 16814/16814 стаканов | Зафиксированный снимок: до следующего запуска котировки не обновляются
 Taker. TOP-10 по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков). Показано: 2/10. До 100 USD капитала на сценарий.
 Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.
 Котировки старше 30 секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.
-Одновременное исполнение не гарантировано. Сначала рассчитанные подтверждённые связки, затем условные и ручные группы; внутри категорий — объём 24 ч. Ручные группы без модели выплат не являются сигналами прибыли.
-Диагностика цикла: {"websocket": {"delivered": 24545, "connections": 8, "connected": 8, "messages": 36130, "book": 4084, "book_updates": 51070, "invalidated": 92, "price_change": 26882, "coalesced": 26395, "best_bid_ask": 5121, "last_trade_price": 43, "subscribed": 4000, "tokens_seen": 4000, "pending": 92, "errors": [], "limit": 4000, "processed": 14410, "candidates": 2, "lag_p95_ms": 133.2}, "cycle": 1, "complete": true, "structures": 54949, "assessed": 54949, "checked": 54949, "not_yet_assessed": 0, "candidates": 1, "confirmed": 0, "disappeared": 2, "currently_valid_basic": 0, "currently_valid_multi": 0, "families": {"Полный набор": 8831, "Полный набор (Split)": 8831, "Negative Risk: все YES": 173, "Negative Risk: все NO": 173, "Negative Risk: NO-набор": 36321, "Вложенные события": 620}, "checked_families": {"Полный набор": 8831, "Полный набор (Split)": 8831, "Negative Risk: все YES": 173, "Negative Risk: все NO": 173, "Negative Risk: NO-набор": 36321, "Вложенные события": 620}, "candidate_families": {"Negative Risk: все YES": 1}, "priority_books": 199, "reasons": {"нет котировки": 39409, "после комиссии нет прибыли": 15528, "положительный кандидат": 1, "недостаточная глубина/минимальный ордер": 1, "рынок закрыт/истёк": 10}, "verification_events": {"запрошена перепроверка": 10, "исчезла при перепроверке": 10}, "multi": {"группа требует ручной проверки": 4, "нет положительного LP-решения": 177}, "multi_progress": {"run": 1, "total": 181, "assessed": 181, "finished": true}, "solver": {"python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python", "python_version": "3.12.16", "numpy": "2.5.5", "scipy": "1.18.1", "ok": true}, "multi_errors": []}
+Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Сначала рассчитанные подтверждённые связки, затем условные и ручные группы; внутри категорий — объём 24 ч. Ручные группы без модели выплат не являются сигналами прибыли.
+Диагностика цикла: {"websocket": {"delivered": 16091, "connections": 8, "connected": 8, "messages": 23014, "book": 4080, "book_updates": 33424, "invalidated": 92, "price_change": 16871, "coalesced": 17235, "best_bid_ask": 2023, "last_trade_price": 40, "subscribed": 4000, "tokens_seen": 4000, "pending": 52, "errors": [], "limit": 4000, "processed": 9927, "candidates": 0, "lag_p95_ms": 139.06}, "cycle": 1, "complete": true, "structures": 52067, "assessed": 52067, "checked": 52067, "not_yet_assessed": 0, "candidates": 0, "confirmed": 0, "disappeared": 0, "currently_valid_basic": 0, "currently_valid_multi": 0, "families": {"Полный набор": 8407, "Полный набор (Split)": 8407, "Negative Risk: все YES": 164, "Negative Risk: все NO": 164, "Negative Risk: NO-набор": 34305, "Вложенные события": 620}, "checked_families": {"Полный набор": 8407, "Полный набор (Split)": 8407, "Negative Risk: все YES": 164, "Negative Risk: все NO": 164, "Negative Risk: NO-набор": 34305, "Вложенные события": 620}, "candidate_families": {}, "priority_books": 200, "reasons": {"после комиссии нет прибыли": 15186, "нет котировки": 36881}, "verification_events": {}, "multi": {"группа требует ручной проверки": 4, "нет положительного LP-решения": 168}, "multi_progress": {"run": 1, "total": 172, "assessed": 172, "finished": true}, "solver": {"python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python", "python_version": "3.12.16", "numpy": "2.5.5", "scipy": "1.18.1", "ok": true}, "multi_errors": []}
 
 1. [РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] Ручная проверка — Broncos vs. Steelers - First Touchdown Scorer
   Объём за 24 ч неизвестен; выплата, капитал, комиссии и ROI не установлены.
@@ -54,11 +54,11 @@ Taker. TOP-10 по торговому объёму за последние 24 ч
   Событие: https://polymarket.com/event/f1-las-vegas-grand-prix-practice-1-fastest-lap-2026-11-19
   Активных рынков в группе: 2. Ниже котировки для самостоятельной проверки, не указание покупать/продавать.
   Рынок: Will Fernando Alonso achieve the fastest lap in Practice 1 at the 2026 F1 Las Vegas Grand Prix? | https://polymarket.com/event/f1-las-vegas-grand-prix-practice-1-fastest-lap-2026-11-19
-    Yes: нет свежего стакана
-    No: нет свежего стакана
+    Yes | BUY (Ask): 82.1¢ × 5; SELL (Bid): 0.1¢ × 558.99
+    No | BUY (Ask): 99.9¢ × 558.99; SELL (Bid): 17.9¢ × 5
   Рынок: Will Sergio Perez achieve the fastest lap in Practice 1 at the 2026 F1 Las Vegas Grand Prix? | https://polymarket.com/event/f1-las-vegas-grand-prix-practice-1-fastest-lap-2026-11-19
-    Yes: нет свежего стакана
-    No: нет свежего стакана
+    Yes | BUY (Ask): 99.9¢ × 1119.99; SELL (Bid): 0.1¢ × 559.99
+    No | BUY (Ask): 99.9¢ × 559.99; SELL (Bid): 0.1¢ × 1119.99
   РУЧНАЯ ПРОВЕРКА: Augmented Negative Risk: меняющиеся Other/placeholder; требуется вручную установить состав и правила.
 
 Положительных рассчитанных сценариев нет. Ручные группы не являются сигналами гарантированной прибыли.
