@@ -13,7 +13,7 @@ class StepModeTests(unittest.TestCase):
             with patch("realtime.Research") as research, patch("realtime.RealtimeFeed") as feed, \
                  patch("realtime.load_cache",return_value=None),patch("realtime.save_cache"), \
                  patch("realtime.collect_markets",return_value=({}, {}, {}, {})) as catalog, \
-                 patch("realtime.scan_cycle") as scan,patch("builtins.input") as enter:
+                 patch("realtime.scan_cycle") as scan,patch("realtime.await_enter") as enter:
                 r=research.return_value;r.data=None
                 r.last_rows=([{"manual_only":True}],[],[]);r.cycle_number=0
                 def configure(data,**kw):
@@ -35,7 +35,7 @@ class StepModeTests(unittest.TestCase):
                     self.assertEqual(scan.call_count,r.cycle_number)
                     self.assertEqual(catalog.call_count,r.cycle_number)
                     if r.cycle_number==2:raise KeyboardInterrupt
-                    return ""
+                    return None
                 enter.side_effect=key
                 loop(Path(d))
                 self.assertEqual(order,[("scan",1),("closed",True),("persist",1),("input",1),

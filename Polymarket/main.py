@@ -2837,7 +2837,7 @@ from late_entry import eligible, stability, warnings, market_open, late_window, 
 from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
 from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
-from collector import collect_markets, save_snapshot
+from collector import collect_markets, save_snapshot, GAMMA, CLOB, session, throttle, event_meta
 from arb_sync import pack_batches, edge, same_request, receipt_gap
 from collections import Counter
 from live import RealtimeFeed
@@ -3592,12 +3592,14 @@ class Research:
             lines.append(f"  #{i}: {values}")
         return "\n".join(lines)+"\n"
 
-    def manual_groups(self,now,exclude=()):
+    def manual_groups(self,now,exclude=(),only=None):
         """Unmodelled groups are research leads, not executable portfolios."""
         markets=self.data["markets"]
         covered={tuple(sorted(x["ids"])) for x in exclude}
         result=[]
         for i,g in enumerate(self.groups):
+            if only is not None and i not in only:
+                continue
             reason=self.multi_status.get(i,"")
             if g["ids"] and g["states"] and reason not in {
                 "превышен размер модели","превышен лимит торговых уровней","больше 100 токенов"}:
@@ -3629,32 +3631,35 @@ class Research:
             if len(mids)>12:
                 lines.append("  Остальные "+str(len(mids)-12)+" рынков — по ссылке события.")
             result.append(dict(title="Ручная проверка — "+str(g["label"]),ids=mids,tokens=(),
-                profit=None,capital=None,fees=None,roi=None,manual_only=True,lines=lines,
+                profit=None,capital=None,fees=None,roi=None,manual_only=True,group_index=i,lines=lines,
                 review=g.get("review") or reason or "Модель выплаты не установлена."))
         return sorted(result,key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
 
-    def publish(self,force=False,now=None,diag=None):
+    def publish(self,force=False,now=None,diag=None,rows_override=None):
         if not force and time.monotonic()-self.last_publish<(.25 if self.feed else PUBLISH_SECONDS):
             return
         now=now or now_utc()
         if self.data:
-            base=[r for r,b in self.confirmed.values() if self.confirmed_valid(r,b,now)]
-            for r,b in self.multi.values():
-                if self.confirmed_valid(r,b,now):
-                    base.append(r)
-            # Deduplicate identical concrete portfolios across model families.
-            unique={}
-            for r in base:
-                k=tuple(sorted(x for x in r["lines"] if x.startswith(("  Купить","  Продать","  Создать","  Предварительно"))))
-                old=unique.get(k)
-                if old is None or (bool(old["review"]) and not r["review"]):
-                    unique[k]=r
-            confirmed=self.top_rows([x for x in unique.values() if not x["review"]])
-            tentative=self.top_rows([x for x in unique.values() if x["review"]])
-            arb=(confirmed+tentative)[:REPORT_LIMIT]
-            arb+=self.manual_groups(now,arb)[:max(0,REPORT_LIMIT-len(arb))]
-            mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
-            late=self.top_rows([r for r in self.late.values() if self.valid(r,now)],by_expiry=True)
+            if rows_override is None:
+                base=[r for r,b in self.confirmed.values() if self.confirmed_valid(r,b,now)]
+                for r,b in self.multi.values():
+                    if self.confirmed_valid(r,b,now):
+                        base.append(r)
+                # Deduplicate identical concrete portfolios across model families.
+                unique={}
+                for r in base:
+                    k=tuple(sorted(x for x in r["lines"] if x.startswith(("  Купить","  Продать","  Создать","  Предварительно"))))
+                    old=unique.get(k)
+                    if old is None or (bool(old["review"]) and not r["review"]):
+                        unique[k]=r
+                confirmed=self.top_rows([x for x in unique.values() if not x["review"]])
+                tentative=self.top_rows([x for x in unique.values() if x["review"]])
+                arb=(confirmed+tentative)[:REPORT_LIMIT]
+                arb+=self.manual_groups(now,arb)[:max(0,REPORT_LIMIT-len(arb))]
+                mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
+                late=self.top_rows([r for r in self.late.values() if self.valid(r,now)],by_expiry=True)
+            else:
+                arb,mm,late=rows_override
             diag=diag if diag is not None else self.diagnostics(now)
             self.last_rows=(arb,mm,late);self.last_diag=diag;self.last_report_at=now.isoformat()
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
@@ -3828,11 +3833,259 @@ def snapshot_reports(data,out,compact=False):
         r.close()
 
 
+WATCH_INTERVAL=1.0
+WATCH_METADATA_SECONDS=10.0
+
+
+def watch_request(url,payload=None):
+    """Single bounded public read; do not retry an obsolete watch observation."""
+    throttle("books" if url==CLOB else "events" if "/events/" in url else "markets")
+    with session().request("GET" if payload is None else "POST",url,json=payload,timeout=(3,5)) as response:
+        response.raise_for_status()
+        return response.json()
+
+
+def watch_books(tokens):
+    tokens=list(dict.fromkeys(tokens))
+    books={}
+    for i in range(0,len(tokens),100):
+        batch=tokens[i:i+100];started=utc_now()
+        rows=watch_request(CLOB,[{"token_id":t} for t in batch])
+        received=utc_now()
+        if not isinstance(rows,list):
+            raise ValueError("Unexpected watch book response")
+        books.update({str(b.get("asset_id")):{"requested_at":started,"received_at":received,"book":b}
+                      for b in rows if isinstance(b,dict) and str(b.get("asset_id")) in batch})
+    return books
+
+
+def watch_metadata(r,mids,pool):
+    """Read only the already displayed markets and their events."""
+    markets=r.data["markets"]
+    mids=set(mids)
+    eids={str(e["id"]) for mid in mids for e in markets[mid].get("events") or [] if e.get("id") is not None}
+    jobs={("market",mid):pool.submit(watch_request,f"{GAMMA}/markets/{mid}") for mid in mids}
+    jobs.update({("event",eid):pool.submit(watch_request,f"{GAMMA}/events/{eid}") for eid in eids})
+    unavailable=set();changed=set()
+    rules=("question","description","resolutionSource","endDate","clobTokenIds","outcomes","negRisk","negRiskMarketID","feeSchedule","feesEnabled")
+    for (kind,key),future in jobs.items():
+        try:
+            item=future.result()
+            if not isinstance(item,dict) or str(item.get("id"))!=key:
+                raise ValueError("Unexpected market/event metadata")
+        except Exception:
+            if kind=="market":
+                unavailable.add(key)
+            else:
+                unavailable.update(mid for mid in mids if any(str(e.get("id"))==key for e in markets[mid].get("events") or []))
+            continue
+        if kind=="event":
+            previous=r.data["events"].get(key,{})
+            if any(k in item and k in previous and item[k]!=previous[k] for k in ("negRisk","negRiskAugmented","negRiskMarketID")):
+                changed.update(mid for mid in mids if any(str(e.get("id"))==key for e in markets[mid].get("events") or []))
+            if item.get("markets") is not None and key in r.data["event_market_ids"]:
+                old=set(r.data["event_market_ids"][key]);new={str(m["id"]) for m in item["markets"] if m.get("id") is not None}
+                if old!=new:
+                    changed.update(mid for mid in mids if any(str(e.get("id"))==key for e in markets[mid].get("events") or []))
+            r.data["events"][key]={**previous,**event_meta(item)}
+        else:
+            previous=markets[key]
+            if any(k in item and k in previous and item[k]!=previous[k] for k in rules):
+                changed.add(key)
+            # Do not let a market endpoint's abbreviated event overwrite the
+            # dedicated event endpoint. Preserve the selected event identities.
+            markets[key]={**previous,**{k:v for k,v in item.items() if k!="events"}}
+    for mid in mids:
+        m=markets[mid]
+        m["events"]=[{**e,**r.data["events"].get(str(e.get("id")),{})} for e in m.get("events") or []]
+    return unavailable,changed
+
+
+class WatchList:
+    """Fixed membership from the last complete report, refreshed independently."""
+    def __init__(self,r):
+        self.r=r;self.entries=[];self.removed=0;self.rounds=0
+        self.original_diag=dict(r.last_diag or {})
+        self.last_meta=0;self.unavailable=set()
+        basic={id(row):i for i,(row,_) in r.confirmed.items()}
+        multi={id(row):i for i,(row,_) in r.multi.items()}
+        for cat,rows in enumerate(r.last_rows):
+            for row in rows:
+                kind,index=("single",None)
+                if cat==0:
+                    if row.get("manual_only"):
+                        kind,index="manual",row["group_index"]
+                    elif id(row) in basic:
+                        kind,index="basic",basic[id(row)]
+                    elif id(row) in multi:
+                        kind,index="multi",multi[id(row)]
+                    else:
+                        continue
+                mids=tuple(row["ids"]);tokens=tuple(row["tokens"])
+                if kind=="manual":
+                    tokens=tuple(dict.fromkeys(t for mid in mids for t in token_ids(r.data["markets"][mid])))
+                # For a calculated multi-portfolio, preserve all original
+                # payout states, but do not add new instruments during watch.
+                model_mids=tuple(r.groups[index]["ids"]) if kind=="multi" else mids
+                self.entries.append(dict(cat=cat,kind=kind,index=index,row=row,mids=mids,
+                                         model_mids=model_mids,tokens=tokens))
+        self.pool=ThreadPoolExecutor(max_workers=12)
+        self.initial=len(self.entries)
+
+    def close(self):
+        self.pool.shutdown(wait=True,cancel_futures=True)
+
+    def remove(self,entry):
+        self.entries.remove(entry);self.removed+=1
+
+    def refresh(self):
+        r=self.r;markets=r.data["markets"]
+        if not self.entries:
+            return
+        clock=time.monotonic()
+        if not self.last_meta or clock-self.last_meta>=WATCH_METADATA_SECONDS:
+            mids={mid for e in self.entries for mid in e["model_mids"]}
+            self.unavailable,changed=watch_metadata(r,mids,self.pool)
+            self.last_meta=time.monotonic()
+            for e in list(self.entries):
+                if e["kind"] in ("basic","multi") and changed.intersection(e["model_mids"]):
+                    self.remove(e)
+                elif e["kind"]=="single" and changed.intersection(e["mids"]):
+                    # Token or rules may have changed; require a new full scan.
+                    self.remove(e)
+        now=now_utc()
+        for e in list(self.entries):
+            live=[mid for mid in e["mids"] if active(markets[mid],now) and
+                  not any(t in r.ws_resolved for t in token_ids(markets[mid]))]
+            if not live or (e["kind"]!="manual" and len(live)!=len(e["mids"])):
+                self.remove(e)
+        # One request per calculated arbitrage basket, so all legs have
+        # matching observation timestamps. Other rows share bounded batches.
+        common=tuple(dict.fromkeys(t for e in self.entries if e["kind"] in ("single","manual") for t in e["tokens"]))
+        common_job=self.pool.submit(watch_books,common) if common else None
+        jobs={id(e):self.pool.submit(watch_books,e["tokens"]) for e in self.entries
+              if e["kind"] in ("basic","multi") and 0<len(e["tokens"])<=100}
+        def outcome(job):
+            try:
+                return job.result() if job else {}
+            except Exception:
+                return {}
+        books=outcome(common_job);joint={key:outcome(job) for key,job in jobs.items()}
+        current=dict(books)
+        for b in joint.values():
+            current.update(b)
+        tracked={t for e in self.entries for t in e["tokens"]}
+        for t in tracked:
+            r.books.pop(t,None)
+        r.books.update(current)
+        now=now_utc()
+        # A watched market contributes genuine new observations to history.
+        for t,w in current.items():
+            if t not in r.by_token or not fresh(w,now):
+                continue
+            mid,_=r.by_token[t];b=w["book"];a,d=levels(b,"asks"),levels(b,"bids")
+            h=r.hist[t]
+            if a and d and d[0][0]<a[0][0]:
+                stamp_seconds=stamp(w["received_at"]).timestamp()
+                if not h or stamp_seconds-h[-1][0]>=.5:
+                    h.append((stamp_seconds,float(d[0][0]),float(a[0][0]),float(d[0][1]),float(a[0][1]),float(volume(markets[mid]))))
+            while h and now.timestamp()-h[0][0]>HISTORY_SECONDS:
+                h.popleft()
+            if a and d:
+                r.volatility[t]={n:series_metrics(list(h),n*60) for n in (5,15,60)}
+        result=[[],[],[]]
+        for e in list(self.entries):
+            kind=e["kind"];i=e["index"];cat=e["cat"];row=None
+            # Failed metadata is not proof of closure. Hide pending positions
+            # until a subsequent successful targeted metadata request.
+            if self.unavailable.intersection(e["model_mids"]):
+                continue
+            if kind=="manual":
+                rows=r.manual_groups(now,only={i})
+                if rows and any(fresh(books.get(t,{}),now) and
+                                (levels(books[t]["book"],"asks") or levels(books[t]["book"],"bids"))
+                                for t in e["tokens"]):
+                    row=rows[0]
+                    # Never add newly discovered members to a watched group.
+                    if not set(row["ids"])<=set(e["mids"]):
+                        row=None
+            elif kind in ("basic","multi"):
+                b=joint.get(id(e),{})
+                if all(t in b and fresh(b[t],now) for t in e["tokens"]) and same_request(b,e["tokens"]):
+                    if kind=="basic":
+                        row=basket(r.specs[i],b,markets)
+                    else:
+                        row=solve_group(r.groups[i],r.data,b,r.pairs)
+                    if row and set(row["tokens"])<=set(e["tokens"]):
+                        row["lines"].append("  Все части обновлены одним совместным запросом; исполнение не гарантировано.")
+                    else:
+                        row=None
+            else:
+                t=e["tokens"][0];w=books.get(t,{})
+                if fresh(w,now) and t in r.by_token:
+                    mid,name=r.by_token[t]
+                    fn=swing_plan if cat==1 else late_plan
+                    row=fn(markets[mid],t,name,w["book"],list(r.hist[t]),now)
+                    if row:
+                        row["ids"]=(mid,)
+            if row is None:
+                # A missing/invalid quote or no longer qualifying result is
+                # removed; only Enter may discover it again.
+                self.remove(e)
+                continue
+            e["row"]=row;result[cat].append(row)
+        self.rounds+=1
+        self.publish(result)
+
+    def publish(self,rows):
+        r=self.r;now=now_utc()
+        # Re-sort the surviving rows only; no replacement from the full scan.
+        arb=sorted(rows[0],key=lambda x:(bool(x.get("manual_only")),bool(x["review"]),r.volume24(x) is None,-(r.volume24(x) or ZERO),x["title"]))
+        mm=r.top_rows(rows[1]);late=r.top_rows(rows[2],by_expiry=True)
+        diag={**self.original_diag,"watch":{"round":self.rounds,"initial":self.initial,
+                    "remaining":len(self.entries),"visible":len(arb)+len(mm)+len(late),
+                    "removed":self.removed,"metadata_unavailable":len(self.unavailable)}}
+        r.status=f"Цикл #{r.cycle_number}: наблюдение найденных позиций до Enter | удалено {self.removed}"
+        r.publish(force=True,now=now,diag=diag,rows_override=(arb,mm,late))
+
+
+def await_enter(r):
+    """The owner thread updates reports; a single daemon reads the console."""
+    ready=threading.Event();answer=[]
+    def keyboard():
+        try:
+            while True:
+                if not input("Нажмите Enter для следующего полного цикла (Ctrl+C — выход): ").strip():
+                    answer.append(True);break
+        except (KeyboardInterrupt,EOFError):
+            answer.append(False)
+        finally:
+            ready.set()
+    watch=WatchList(r)
+    reader=threading.Thread(target=keyboard,daemon=True,name="enter-reader")
+    reader.start()
+    try:
+        # Keep the final scan report until the first targeted refresh.
+        while not ready.is_set():
+            if watch.entries:
+                started=time.monotonic()
+                watch.refresh()
+                ready.wait(max(.05,WATCH_INTERVAL-(time.monotonic()-started)))
+            else:
+                # No full-market requests or polling when no positions remain.
+                ready.wait(.25)
+        if not answer or not answer[0]:
+            raise KeyboardInterrupt
+    finally:
+        watch.close()
+        r.persist()
+
+
 def step_loop(output,ttl,*,once=False,compact=True,live_seconds=0,live_limit=500):
-    """One complete shared scan per command; no network activity while awaiting Enter."""
+    """Full scan per Enter, with targeted monitoring between scans."""
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     r=Research(output/"reports")
-    r.freeze_reports=True
+    r.freeze_reports=once
     timer=CycleTimer();cache=output/"market-cache.json.gz"
     full_at=0;first=True
     try:
@@ -3879,12 +4132,8 @@ def step_loop(output,ttl,*,once=False,compact=True,live_seconds=0,live_limit=500
             print(f"\nЦикл #{r.cycle_number} завершён. Арбитраж: {len(arb)} (ручных: {sum(bool(x.get('manual_only') or x.get('review')) for x in arb)}); маркет-мейкинг: {len(mm)}; поздний вход: {len(late)}.",flush=True)
             if not all(r.last_rows):
                 print("В пустой категории нет подходящих результатов по текущим критериям. Повторный поиск только по Enter.",flush=True)
-            print("Отчёты зафиксированы; котировки могли измениться. Сеть и анализ приостановлены.",flush=True)
-            # No polling, metadata futures, or open WS connections during input.
-            while True:
-                answer=input("Нажмите Enter для следующего полного цикла (Ctrl+C — выход): ")
-                if not answer.strip():
-                    break
+            print("Наблюдение текущих позиций: котировки обновляются, неподходящие удаляются. Новые позиции — только после Enter.",flush=True)
+            await_enter(r)
     except (KeyboardInterrupt,EOFError):
         print("\nРабота завершена. Последние отчёты сохранены.",flush=True)
     finally:
