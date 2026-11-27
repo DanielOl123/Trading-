@@ -363,6 +363,8 @@ def run(data,out,prior=None,refresh=False):
     stats.update(write_report(data,out,refresh))
     print("История, динамика, поздний вход и бумажная симуляция...", flush=True)
     stats.update(write_reports(data,out,out/"research.sqlite3",stats))
+    from paper import report as paper_report
+    stats.update(paper_report(data,out,rows,out/"research.sqlite3"))
     (out/"summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(stats,ensure_ascii=False),flush=True)
 
