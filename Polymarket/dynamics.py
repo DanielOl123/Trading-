@@ -131,7 +131,9 @@ def write_reports(data,out,db_path,stats=None):
     c=database(db_path)
     try:
         inserted=ingest(c,data)
-        now=stamp(data["finished_at"]).timestamp()
+        snapshot_time=stamp(data["finished_at"]).timestamp()
+        latest=c.execute("SELECT max(ts) FROM quotes").fetchone()[0]
+        now=max(snapshot_time,latest or snapshot_time)
         prune(c,now)
         history=defaultdict(list)
         for t,*r in c.execute("SELECT token,ts,bid,ask,bid_size,ask_size,volume FROM quotes ORDER BY token,ts"):
@@ -184,6 +186,7 @@ def write_reports(data,out,db_path,stats=None):
             return f"{m.get('question')} — {n} | {link(m)}"
         mm.sort(key=lambda r:(r["score"] is not None,r["score"] or 0,r["roi"],volume(markets[r["mid"]])),reverse=True)
         lines=["МАРКЕТ-МЕЙКИНГ: рейтинг по наблюдаемой возвратности цены, спреду и активности; не вероятность исполнения.",
+               f"Цены заявок из исходного снимка {data['finished_at']}; динамика может содержать более поздние наблюдения. Перед использованием нужны свежие котировки.",
                "Показатели рассчитываются по собственным снимкам. 0 записанных сделок означает 0 наблюдений в локальной ленте, а не отсутствие рыночных сделок."]
         for i,r in enumerate(mm,1):
             lines.append(f"\n{i}. {title(r['mid'],r['name'])}")
@@ -197,6 +200,7 @@ def write_reports(data,out,db_path,stats=None):
         (out/"market_dynamics.txt").write_text("\n".join(lines),encoding="utf-8")
         late.sort(key=lambda r:(-r["win"],r["minutes"],-volume(markets[r["mid"]])))
         lines=["ПОЗДНИЙ ВХОД — только список наблюдения, не арбитраж и не оценка истинной вероятности.",
+               f"Котировки из снимка {data['finished_at']}; не проверены в реальном времени.",
                "Условие: Ask от 95¢, до endDate не более 120 мин. endDate может быть временем начала матча, результат не подтверждён."]
         for i,r in enumerate(late,1):
             lines.append(f"\n{i}. {title(r['mid'],r['name'])} | до endDate {r['minutes']:.1f} мин | объём {volume(markets[r['mid']]):,.2f} USD.")

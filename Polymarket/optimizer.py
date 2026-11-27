@@ -96,11 +96,11 @@ def groups(data, now):
             yield dict(label="Связанные логические рынки",ids=ids,states=states,review="Логические отношения требуют ручной проверки правил, отмен и источников.",event=None)
 
 
-def instruments(group, data, books, mode, budget):
+def instruments(group, data, books, mode, budget, pairs=None):
     """Actions have upfront capital, immediate sale revenue and final scenario payouts.
     Selling uses fully collateralized Split on the same market, with no shorting."""
     actions=[]
-    pairs=market_pairs(data,stamp(data["finished_at"]))
+    pairs=pairs if pairs is not None else market_pairs(data,stamp(data["finished_at"]))
     states=group["states"]
     for j,mid in enumerate(group["ids"]):
         if mid not in pairs:
@@ -139,6 +139,7 @@ def solve(actions, nstates, budget):
     enforced by dropping undersized actions and resolving."""
     import numpy as np
     from scipy.optimize import linprog
+    from scipy.sparse import csr_matrix
     if not actions or not nstates:
         return None
     n=len(actions)
@@ -163,7 +164,7 @@ def solve(actions, nstates, budget):
         constraints.append(row);rhs.append(0.0)
     bounds=[(0,float(a["limit"])) for a in actions]+[(None,None)]
     for _ in range(5):
-        res=linprog([0.0]*n+[-1.0],A_ub=np.asarray(constraints),b_ub=np.asarray(rhs),
+        res=linprog([0.0]*n+[-1.0],A_ub=csr_matrix(constraints),b_ub=np.asarray(rhs),
                     bounds=bounds,method="highs",options={"time_limit":5.0})
         if not res.success or res.x[-1]<=1e-7:
             return None
@@ -196,9 +197,10 @@ def solve(actions, nstates, budget):
     return None
 
 
-def write_report(data,out,refresh=False,budgets=(D(100),D(1000))):
+def write_report(data,out,refresh=False,budgets=(D(10),D(100),D(1000))):
     now=datetime.now(timezone.utc) if refresh else stamp(data["finished_at"])
     reports=[];review=[];checked=0;skipped=0
+    pairs=market_pairs(data,now)
     try:
         import scipy
     except ImportError:
@@ -215,7 +217,7 @@ def write_report(data,out,refresh=False,budgets=(D(100),D(1000))):
         found=[]
         for mode in ("Taker","Maker"):
             for budget in budgets:
-                a=instruments(g,data,data["books"],mode,budget)
+                a=instruments(g,data,data["books"],mode,budget,pairs)
                 if len(a)>6000:
                     skipped+=1;review.append(g["label"]+": более 6000 уровней, оптимизация пропущена.")
                     continue
@@ -236,7 +238,7 @@ def write_report(data,out,refresh=False,budgets=(D(100),D(1000))):
             reason=g["review"]
             rechecked=False
             if fresh is not None:
-                new=solve(instruments(g,data,fresh,mode,budget),len(g["states"]),budget)
+                new=solve(instruments(g,data,fresh,mode,budget,pairs),len(g["states"]),budget)
                 if new:
                     r=new;rechecked=True
                 else:
@@ -254,13 +256,16 @@ def write_report(data,out,refresh=False,budgets=(D(100),D(1000))):
             if mode=="Maker":
                 reason+=" Maker: условное исполнение всех заявок, глубина неизвестна."
             reports.append((r["roi"],mode,budget,g,r,reason.strip()))
-    reports.sort(key=lambda x:(-x[0],-min(volume(data["markets"][m]) for m in x[3]["ids"])))
-    lines=["МУЛЬТИ-ИСХОДЫ — оптимизация максимальной минимальной прибыли при лимите капитала 100/1000 USD (исследовательские сценарии).",
+    reports.sort(key=lambda x:(-x[0],-min(volume(data["markets"][m]) for m in x[3]["ids"]),min((end(data["markets"][m]).timestamp() for m in x[3]["ids"] if end(data["markets"][m])),default=float("inf"))))
+    lines=["МУЛЬТИ-ИСХОДЫ — оптимизация максимальной минимальной прибыли при лимите капитала 10/100/1000 USD (исследовательские сценарии).",
            "Проверка всех смоделированных исходов, разные количества, покупки и продажи с предварительным Split; не используются заёмные позиции.",
            "LP с проверкой округления и минимальных ордеров; не исчерпывает все дискретные портфели. Комиссии оценочные, дополнительные расходы не учтены.",
            "Сначала чистая доходность; условный Maker и ручные гипотезы помечены. Сценарий полного исполнения не гарантирует реальное исполнение.\n"]
     for i,(roi,mode,budget,g,r,reason) in enumerate(reports,1):
         lines.append(f"{i}. {g['label']} — {mode} | {roi:+.4f}% | капитал {r['capital']:.4f} USD | минимальная прибыль {r['profit']:.4f} USD | сценариев {len(g['states'])}")
+        dates=[end(data["markets"][m]) for m in g["ids"] if end(data["markets"][m])]
+        date_label=min(dates).astimezone(ZONE).strftime("%d.%m %H:%M") if len(dates)==len(g["ids"]) else "неизвестно"
+        lines.append(f"  Минимальный объём {min(volume(data['markets'][m]) for m in g['ids']):,.2f} USD; endDate {date_label} DE; лимит капитала {budget} USD.")
         lines.append("  "+(reason or "Модель стандартной Negative Risk группы; повторная проверка котировок выполнена."))
         for a in r["actions"]:
             m=data["markets"][a["mid"]]

@@ -356,6 +356,13 @@ def run(data,out,prior=None,refresh=False):
     (out/"review.txt").write_text(h+"\n\n".join(format_row(r,markets,i) for i,r in enumerate(review,1)),encoding="utf-8")
     stats.update(review=len(review),market_count=len(markets),candidate_structures_checked=count,initial_positive=len(initial),
                  market_making=market_making(data,out,prior),refresh_requested=refresh,missing_books=len(data.get("missing_books",[])))
+    # Lazy imports keep the analyzer reusable and avoid import cycles.
+    from optimizer import write_report
+    from dynamics import write_reports
+    print("Оптимизация мульти-исходов...", flush=True)
+    stats.update(write_report(data,out,refresh))
+    print("История, динамика, поздний вход и бумажная симуляция...", flush=True)
+    stats.update(write_reports(data,out,out/"research.sqlite3",stats))
     (out/"summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(stats,ensure_ascii=False),flush=True)
 

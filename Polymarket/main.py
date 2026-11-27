@@ -1,5 +1,6 @@
 """Run the same Polymarket research pipeline locally and in GitHub Actions."""
 import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -9,13 +10,19 @@ from analyzer import run
 DEFAULT_OUTPUT = Path(__file__).resolve().parent / "polymarket-data"
 
 
-def run_once(output, history=None, snapshot_only=False):
+def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_limit=500):
     output = Path(output).resolve()
     print("Сбор сегодняшних рынков Polymarket...", flush=True)
     data = export(output)
     if not snapshot_only:
         reports = output / "reports"
         print("Анализ Taker, Maker, комбинаторных связок и маркет-мейкинга...", flush=True)
+        if live_seconds:
+            from live import collect
+            reports.mkdir(parents=True, exist_ok=True)
+            print("Дополнительное наблюдение через публичный Polymarket WebSocket...", flush=True)
+            result = collect(data, reports / "research.sqlite3", live_seconds, live_limit)
+            (reports / "live_summary.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
         run(data, reports, history or reports / "history.json", refresh=True)
         print(f"Отчёты: {reports}", flush=True)
     print(f"Исходный JSON: {output / 'snapshot.json'}", flush=True)
@@ -29,7 +36,13 @@ def main(argv=None):
     mode.add_argument("--once", action="store_true", help="One complete run (default)")
     mode.add_argument("--interval", type=float, help="Repeat; seconds of pause after each completed run")
     p.add_argument("--snapshot-only", action="store_true", help="Collect JSON without analysis")
+    p.add_argument("--live-seconds", type=int, default=0, help="Optional public Polymarket stream observation before analysis")
+    p.add_argument("--live-limit", type=int, default=500, help="Maximum subscribed token count (default 500)")
     a = p.parse_args(argv)
+    if not 0 <= a.live_seconds <= 3600 or not 1 <= a.live_limit <= 1000:
+        p.error("--live-seconds must be 0..3600 and --live-limit 1..1000")
+    if a.snapshot_only and a.live_seconds:
+        p.error("--snapshot-only cannot be combined with --live-seconds")
     if a.interval is not None:
         import math
         if not math.isfinite(a.interval) or a.interval <= 0:
@@ -37,7 +50,10 @@ def main(argv=None):
     history = a.history
     try:
         while True:
-            run_once(a.output, history, a.snapshot_only)
+            if a.live_seconds:
+                run_once(a.output, history, a.snapshot_only, a.live_seconds, a.live_limit)
+            else:
+                run_once(a.output, history, a.snapshot_only)
             if a.interval is None:
                 return 0
             if not a.snapshot_only:
