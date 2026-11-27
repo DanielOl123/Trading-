@@ -1,5 +1,5 @@
 ﻿2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение
-Обновлено: 27.11.2026 16:23:14 DE | Разовый снимок; не обновляется
+Обновлено: 27.11.2026 16:48:02 DE | Разовый снимок; не обновляется
 Taker. До 100 USD капитала на один независимый сценарий; сортировка по чистой расчётной прибыли в USD, затем ROI.
 Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.
 Котировки старше 30 секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.
@@ -13,54 +13,54 @@ Taker. До 100 USD капитала на один независимый сце
 
 15 минут: 0 контрактов с достаточной историей.
 
-60 минут: 13567 контрактов с достаточной историей.
-  65.00 п.п. | Ethereum Up or Down on November 27? — Up | https://polymarket.com/event/eth-updown-1d-1795712400
-  65.00 п.п. | Ethereum Up or Down on November 27? — Down | https://polymarket.com/event/eth-updown-1d-1795712400
-  64.50 п.п. | BNB Up or Down on November 27? — Up | https://polymarket.com/event/bnb-updown-1d-1795712400
-  64.00 п.п. | Bitcoin Up or Down on November 27? — Down | https://polymarket.com/event/btc-updown-1d-1795712400
-  63.00 п.п. | BNB Up or Down on November 27? — Down | https://polymarket.com/event/bnb-updown-1d-1795712400
-  62.00 п.п. | Will the price of Ethereum be above $1,700 on November 27? — No | https://polymarket.com/event/ethereum-above-on-november-27-2026
-  62.00 п.п. | Will the price of Bitcoin be above $60,000 on November 27? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026
-  62.00 п.п. | Bitcoin Up or Down on November 27? — Up | https://polymarket.com/event/btc-updown-1d-1795712400
-  61.00 п.п. | Will the price of Bitcoin be above $60,000 on November 27? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026
-  58.45 п.п. | Will Donald Trump post 100-119 Truth Social posts from November 20 to November 27, 2026? — No | https://polymarket.com/event/donald-trump-of-truth-social-posts-november-20-november-27-2026
-  57.95 п.п. | Will Donald Trump post 100-119 Truth Social posts from November 20 to November 27, 2026? — Yes | https://polymarket.com/event/donald-trump-of-truth-social-posts-november-20-november-27-2026
-  57.50 п.п. | Will the price of Ethereum be above $1,700 on November 27? — Yes | https://polymarket.com/event/ethereum-above-on-november-27-2026
-  57.00 п.п. | Will the price of Ethereum be between $1,700 and $1,800 on November 27? — No | https://polymarket.com/event/ethereum-price-on-november-27-2026
-  57.00 п.п. | Will the price of Bitcoin be between $60,000 and $62,000 on November 27? — No | https://polymarket.com/event/bitcoin-price-on-november-27-2026
-  56.15 п.п. | Will the price of Bitcoin be between $58,000 and $60,000 on November 27? — Yes | https://polymarket.com/event/bitcoin-price-on-november-27-2026
-  55.50 п.п. | Will the price of Bitcoin be between $60,000 and $62,000 on November 27? — Yes | https://polymarket.com/event/bitcoin-price-on-november-27-2026
-  55.10 п.п. | Will the price of Bitcoin be between $58,000 and $60,000 on November 27? — No | https://polymarket.com/event/bitcoin-price-on-november-27-2026
-  54.50 п.п. | Will the price of Ethereum be between $1,600 and $1,700 on November 27? — Yes | https://polymarket.com/event/ethereum-price-on-november-27-2026
-  53.00 п.п. | Will the price of Ethereum be between $1,700 and $1,800 on November 27? — Yes | https://polymarket.com/event/ethereum-price-on-november-27-2026
-  52.00 п.п. | Will Google (GOOGL) close above $275 on November 27? — Yes | https://polymarket.com/event/googl-close-above-on-november-27-2026
-  52.00 п.п. | Will Google (GOOGL) close above $275 on November 27? — No | https://polymarket.com/event/googl-close-above-on-november-27-2026
-  51.50 п.п. | Will the price of Ethereum be between $1,600 and $1,700 on November 27? — No | https://polymarket.com/event/ethereum-price-on-november-27-2026
+60 минут: 13452 контрактов с достаточной историей.
+  67.00 п.п. | Bitcoin above 59,800 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
+  63.50 п.п. | Bitcoin above 59,800 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
+  59.00 п.п. | Will Apple (AAPL) hit (HIGH) $360 Week of November 23 2026? — No | https://polymarket.com/event/will-aapl-hit-week-of-november-23-2026
+  58.00 п.п. | Bitcoin above 59,600 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
+  57.00 п.п. | Will Apple (AAPL) hit (HIGH) $360 Week of November 23 2026? — Yes | https://polymarket.com/event/will-aapl-hit-week-of-november-23-2026
+  56.00 п.п. | Bitcoin above 59,600 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
+  50.55 п.п. | Solana Up or Down on November 27? — Up | https://polymarket.com/event/sol-updown-1d-1795712400
+  50.20 п.п. | Bitcoin Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/btc-updown-1h-1795791600
+  50.20 п.п. | Bitcoin Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/btc-updown-1h-1795791600
+  50.00 п.п. | Will Amazon (AMZN) close above $250 on November 27? — No | https://polymarket.com/event/amzn-close-above-on-november-27-2026
+  50.00 п.п. | Will Amazon (AMZN) close above $250 on November 27? — Yes | https://polymarket.com/event/amzn-close-above-on-november-27-2026
+  49.50 п.п. | BNB Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/bnb-updown-1h-1795791600
+  49.50 п.п. | BNB Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/bnb-updown-1h-1795791600
   49.45 п.п. | Spread: TS Galaxy FC (-3.5) — TS Galaxy FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
   49.45 п.п. | Spread: TS Galaxy FC (-3.5) — Stellenbosch FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
-  49.40 п.п. | Solana Up or Down on November 27? — Up | https://polymarket.com/event/sol-updown-1d-1795712400
-  48.85 п.п. | Akron Zips vs. Louisville Cardinals (W) — Akron Zips | https://polymarket.com/event/cwbb-akron-lou-2026-11-27
-  48.85 п.п. | Akron Zips vs. Louisville Cardinals (W) — Louisville Cardinals | https://polymarket.com/event/cwbb-akron-lou-2026-11-27
-  47.75 п.п. | Spread: Antequera CF (-3.5) — Hercules de Alicante CF | https://polymarket.com/event/es3-her-ant-2026-11-27-more-markets
-  47.75 п.п. | Spread: Antequera CF (-3.5) — Antequera CF | https://polymarket.com/event/es3-her-ant-2026-11-27-more-markets
-  47.70 п.п. | Delaware Fightin' Blue Hens vs. California Golden Bears (W) — California Golden Bears | https://polymarket.com/event/cwbb-del-cah-2026-11-27
-  47.70 п.п. | Delaware Fightin' Blue Hens vs. California Golden Bears (W) — Delaware Fightin' Blue Hens | https://polymarket.com/event/cwbb-del-cah-2026-11-27
+  49.40 п.п. | XRP Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/xrp-updown-1h-1795791600
+  49.40 п.п. | XRP Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/xrp-updown-1h-1795791600
+  49.10 п.п. | Dogecoin Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/doge-updown-1h-1795791600
+  49.10 п.п. | Dogecoin Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/doge-updown-1h-1795791600
+  49.05 п.п. | Solana Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/sol-updown-1h-1795791600
+  49.05 п.п. | Solana Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/sol-updown-1h-1795791600
+  48.55 п.п. | Ethereum Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/eth-updown-1h-1795791600
+  48.45 п.п. | Hyperliquid Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/hype-updown-1h-1795791600
+  48.45 п.п. | Hyperliquid Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/hype-updown-1h-1795791600
+  48.05 п.п. | Ethereum Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/eth-updown-1h-1795791600
+  48.00 п.п. | Ethereum above 1,690 on November 27, 11AM ET? — Yes | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
+  48.00 п.п. | Ethereum above 1,700 on November 27, 11AM ET? — No | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
+  48.00 п.п. | Ethereum above 1,700 on November 27, 11AM ET? — Yes | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
+  48.00 п.п. | Ethereum above 1,690 on November 27, 11AM ET? — No | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
+  47.95 п.п. | Bitcoin above 60,800 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
+  47.95 п.п. | Bitcoin above 60,800 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
+  47.85 п.п. | Bitcoin above 60,600 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
+  47.60 п.п. | Bitcoin above 60,600 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
   47.55 п.п. | Spread: Scafatese Calcio 1922 (-3.5) — Scafatese Calcio 1922 | https://polymarket.com/event/serc-cav-scc-2026-11-27-more-markets
   47.55 п.п. | Spread: Scafatese Calcio 1922 (-3.5) — Cavese 1919 | https://polymarket.com/event/serc-cav-scc-2026-11-27-more-markets
+  47.50 п.п. | Spread: Antequera CF (-3.5) — Hercules de Alicante CF | https://polymarket.com/event/es3-her-ant-2026-11-27-more-markets
+  47.50 п.п. | Spread: Antequera CF (-3.5) — Antequera CF | https://polymarket.com/event/es3-her-ant-2026-11-27-more-markets
   47.35 п.п. | Stellenbosch FC vs. TS Galaxy FC: O/U 5.5 — Under | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
   47.35 п.п. | Stellenbosch FC vs. TS Galaxy FC: O/U 5.5 — Over | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
   47.25 п.п. | Spread: Stellenbosch FC (-3.5) — Stellenbosch FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
   47.25 п.п. | Spread: Stellenbosch FC (-3.5) — TS Galaxy FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
+  47.05 п.п. | Spread: Xavier Musketeers (-16.5) — Xavier Musketeers | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+  47.05 п.п. | Spread: Xavier Musketeers (-16.5) — Virginia Cavaliers | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+  47.00 п.п. | Bitcoin Up or Down - November 27, 10:45AM-10:50AM ET — Down | https://polymarket.com/event/btc-updown-5m-1795794300
+  47.00 п.п. | Will Silver (XAGUSD) hit (HIGH) $45 Week of November 23 2026? — Yes | https://polymarket.com/event/will-xagusd-hit-week-of-november-23-2026
+  47.00 п.п. | Bitcoin Up or Down - November 27, 10:45AM-10:50AM ET — Up | https://polymarket.com/event/btc-updown-5m-1795794300
   46.00 п.п. | Colgate Raiders vs. Hofstra Pride: O/U 170.5 — Under | https://polymarket.com/event/cbb-colg-hofst-2026-11-27
+  46.00 п.п. | BNB Up or Down - November 27, 10:45AM-10:50AM ET — Down | https://polymarket.com/event/bnb-updown-5m-1795794300
+  46.00 п.п. | BNB Up or Down - November 27, 10:45AM-10:50AM ET — Up | https://polymarket.com/event/bnb-updown-5m-1795794300
   46.00 п.п. | Colgate Raiders vs. Hofstra Pride: O/U 170.5 — Over | https://polymarket.com/event/cbb-colg-hofst-2026-11-27
-  45.85 п.п. | Will Micron (MU) finish week of November 23 above $650? — No | https://polymarket.com/event/mu-above-on-november-27-2026
-  45.00 п.п. | MVV Maastricht vs. Jong PSV Eindhoven: O/U 6.5 — Over | https://polymarket.com/event/ned2-maa-psv-2026-11-27-more-markets
-  45.00 п.п. | MVV Maastricht vs. Jong PSV Eindhoven: O/U 6.5 — Under | https://polymarket.com/event/ned2-maa-psv-2026-11-27-more-markets
-  45.00 п.п. | Will NVIDIA (NVDA) close above $150 on November 27? — No | https://polymarket.com/event/nvda-close-above-on-november-27-2026
-  45.00 п.п. | Google (GOOGL) Up or Down on November 27? — Up | https://polymarket.com/event/googl-up-or-down-on-november-27-2026
-  45.00 п.п. | XRP Up or Down on November 27? — Down | https://polymarket.com/event/xrp-updown-1d-1795712400
-  44.50 п.п. | XRP Up or Down on November 27? — Up | https://polymarket.com/event/xrp-updown-1d-1795712400
-  44.50 п.п. | Spread: Maryland Terrapins (-24.5) — Oregon Ducks | https://polymarket.com/event/cbb-ore-mary-2026-11-27
-  44.50 п.п. | Spread: Maryland Terrapins (-24.5) — Maryland Terrapins | https://polymarket.com/event/cbb-ore-mary-2026-11-27
-  44.50 п.п. | Maryland Eastern Shore Hawks vs. Georgia Bulldogs (W) — Maryland Eastern Shore Hawks | https://polymarket.com/event/cwbb-mdes-ga-2026-11-27
-  44.50 п.п. | Maryland Eastern Shore Hawks vs. Georgia Bulldogs (W) — Georgia Bulldogs | https://polymarket.com/event/cwbb-mdes-ga-2026-11-27
