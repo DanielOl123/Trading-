@@ -2,32 +2,21 @@
 
 ## Установка для запуска
 
-Для передачи пользователю скопируйте только папку `Polymarket/`. В ней один `main.py` со всем кодом программы, `requirements.txt` и папка `output/` для результатов. Для запуска нужен Python 3.12. Из папки `Polymarket/` выполните:
+Пользовательская ветка `user` содержит `main.py`, `requirements.txt` и папку `output/`. GitHub Actions публикует эти файлы из `main`.
 
-```sh
-python -m pip install -r requirements.txt
-python main.py
+Установите Python 3.12 и выполните в PowerShell:
+
+```powershell
+git clone --branch user --single-branch https://github.com/DanielOl123/Trading-.git Polymarket-user
+cd Polymarket-user
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
 ```
 
-Исходники для разработки находятся в `dev/Polymarket/`, тесты в `tests/Polymarket/`, а GitHub Actions в `.github/workflows/`.
+Для следующих обновлений выполните `git pull` из `Polymarket-user`. Существующие отчёты и виртуальное окружение хранятся локально. При изменении `requirements.txt` повторите установку зависимостей.
 
-Для новой установки в PowerShell или Git Bash:
-
-```sh
-git clone --branch main --single-branch --filter=blob:none --sparse https://github.com/DanielOl123/Trading-.git Trading
-cd Trading
-```
-
-Для новой или уже существующей копии выполните из корня репозитория:
-
-```sh
-git sparse-checkout set --cone Polymarket
-git pull --ff-only
-python -m pip install -r Polymarket/requirements.txt
-python Polymarket/main.py
-```
-
-Дальше для обновлений достаточно `git pull`. Рабочая папка по-прежнему содержит только файлы запуска и документацию. Локальные данные, кэши и отчёты игнорируются через `.gitignore`. Результаты контрольных проходов публикуются в ветку `market-data`.
+Исходники для разработки находятся в `dev/Polymarket/`, тесты в `tests/Polymarket/`, GitHub Actions в `.github/workflows/`, а результаты контрольных проходов в ветке `market-data`. Публикация пользовательской версии выполняется автоматически после изменения собранного `Polymarket/main.py` или его зависимостей в `main`.
 
 Для разработки команда `git sparse-checkout disable` открывает полное дерево. После изменения исходников соберите пользовательский `main.py` и запустите тесты из корня репозитория в PowerShell:
 
