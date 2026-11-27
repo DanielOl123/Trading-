@@ -1,316 +1,88 @@
 ﻿2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение
-Обновлено: 27.11.2026 16:55:47 DE | Разовый снимок; не обновляется
-Taker. До 100 USD капитала на один независимый сценарий; сортировка по чистой расчётной прибыли в USD, затем ROI.
+Обновлено: 27.11.2026 16:58:42 DE | Разовый снимок; не обновляется
+Taker. TOP-10 по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков). Показано: 10/10. До 100 USD капитала на сценарий.
 Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.
 Котировки старше 30 секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.
 Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.
 
-1. Bitcoin Up or Down - November 27, 10:55AM-11:00AM ET — Down | прибыль 77.1025 USD | ROI +77.103%
-  Капитал 99.9994 USD; комиссия 8.2022 USD; объём от 100.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 370.89 × Down по 26¢ | https://polymarket.com/event/btc-updown-5m-1795794900
-  Условная будущая продажа 370.89 × Down по 49¢; цена Bid наблюдалась 4 раз за 15 мин.
-  Комиссия входа 3.5680 USD; оценка комиссии выхода 4.6343 USD. Будущий Bid и объём не гарантированы.
+1. Will the price of Bitcoin be between $60,000 and $62,000 on November 27? — No | прибыль 0.5606 USD | ROI +7.919%
+  Капитал 7.0794 USD; комиссия 0.0794 USD; объём за 24 ч 2051570.5272 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 16.00 × No по 44¢ | https://polymarket.com/event/bitcoin-price-on-november-27-2026
+  Условная будущая продажа 16.00 × No по 48¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.0394 USD; оценка комиссии выхода 0.0399 USD. Будущий Bid и объём не гарантированы.
   РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-2. Silver Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 59.4264 USD | ROI +490.608%
-  Капитал 12.1128 USD; комиссия 0.5736 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 200.00 × Up по 6¢ | https://polymarket.com/event/xag-updown-15m-1795794300
-  Условная будущая продажа 200.00 × Up по 36¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.1128 USD; оценка комиссии выхода 0.4608 USD. Будущий Bid и объём не гарантированы.
+2. Will the price of Bitcoin be above $60,000 on November 27? — No | прибыль 0.3253 USD | ROI +15.402%
+  Капитал 2.1122 USD; комиссия 0.0247 USD; объём за 24 ч 164825.3214 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 5.00 × No по 42¢ | https://polymarket.com/event/bitcoin-above-on-november-27-2026
+  Условная будущая продажа 5.00 × No по 49¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.0122 USD; оценка комиссии выхода 0.0125 USD. Будущий Bid и объём не гарантированы.
   РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-3. Gold Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 26.9837 USD | ROI +613.008%
-  Капитал 4.4019 USD; комиссия 0.2663 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 109.00 × Up по 4¢ | https://polymarket.com/event/xau-updown-15m-1795794300
-  Условная будущая продажа 109.00 × Up по 29¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0419 USD; оценка комиссии выхода 0.2244 USD. Будущий Bid и объём не гарантированы.
+3. Will the price of Bitcoin be above $62,000 on November 27? — Yes | прибыль 0.0208 USD | ROI +6.955%
+  Капитал 0.2990 USD; комиссия 0.0061 USD; объём за 24 ч 111280.0909 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 26.92 × Yes по 1.1¢ | https://polymarket.com/event/bitcoin-above-on-november-27-2026
+  Условная будущая продажа 26.92 × Yes по 1.2¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.0029 USD; оценка комиссии выхода 0.0032 USD. Будущий Bid и объём не гарантированы.
   РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-4. Bitcoin Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 18.0854 USD | ROI +18.086%
-  Капитал 99.9992 USD; комиссия 8.1634 USD; объём от 69.1037 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 437.48 × Up по 22¢ | https://polymarket.com/event/btc-updown-15m-1795794300
-  Условная будущая продажа 437.48 × Up по 28¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 3.7536 USD; оценка комиссии выхода 4.4098 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-5. XRP Up or Down - November 27, 10:45AM-11:00AM ET — Down | прибыль 7.3350 USD | ROI +70.673%
-  Капитал 10.3788 USD; комиссия 0.1050 USD; объём от 99.2963 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 24.00 × Down по 43¢ | https://polymarket.com/event/xrp-updown-15m-1795794300
-  Условная будущая продажа 24.00 × Down по 74¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0588 USD; оценка комиссии выхода 0.0462 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-6. Auburn Tigers vs. Syracuse Orange (W) — Auburn Tigers | прибыль 6.3532 USD | ROI +6.353%
-  Капитал 99.9959 USD; комиссия 4.3154 USD; объём от 2.0833 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 177.81 × Auburn Tigers по 55¢ | https://polymarket.com/event/cwbb-aubrn-syra-2026-11-27
-  Условная будущая продажа 177.81 × Auburn Tigers по 61¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 2.2004 USD; оценка комиссии выхода 2.1150 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-7. Natural Gas Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 6.3352 USD | ROI +348.784%
-  Капитал 1.8164 USD; комиссия 0.0648 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 20.00 × Up по 9¢ | https://polymarket.com/event/natgas-updown-15m-1795794300
-  Условная будущая продажа 20.00 × Up по 41¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0164 USD; оценка комиссии выхода 0.0484 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-8. Solana Up or Down - November 27, 10:55AM-11:00AM ET — Down | прибыль 4.6449 USD | ROI +135.048%
-  Капитал 3.4395 USD; комиссия 0.0676 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 16.25 × Down по 21¢ | https://polymarket.com/event/sol-updown-5m-1795794900
-  Условная будущая продажа 16.25 × Down по 50¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0270 USD; оценка комиссии выхода 0.0406 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-9. Counter-Strike: Prestige vs SINQU (BO3) - Elisa Open Suomi Playoffs — Prestige | прибыль 4.1672 USD | ROI +4.323%
-  Капитал 96.3937 USD; комиссия 3.5828 USD; объём от 1487.8418 USD; endDate 27.11 22:30 DE.
-  Купить сейчас 155.00 × Prestige по 61¢ | https://polymarket.com/event/cs2-pre-sinqu-2026-11-27
-  Условная будущая продажа 155.00 × Prestige по 66¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 1.8437 USD; оценка комиссии выхода 1.7391 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-10. Ethereum Up or Down - November 27, 10:55AM-11:00AM ET — Down | прибыль 2.7578 USD | ROI +124.386%
-  Капитал 2.2172 USD; комиссия 0.0422 USD; объём от 19.9608 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 10.00 × Down по 22¢ | https://polymarket.com/event/eth-updown-5m-1795794900
-  Условная будущая продажа 10.00 × Down по 50¢; цена Bid наблюдалась 4 раз за 15 мин.
-  Комиссия входа 0.0172 USD; оценка комиссии выхода 0.0250 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-11. XRP Up or Down - November 27, 10:55AM-11:00AM ET — Down | прибыль 1.8532 USD | ROI +57.523%
-  Капитал 3.2218 USD; комиссия 0.0468 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 10.00 × Down по 32¢ | https://polymarket.com/event/xrp-updown-5m-1795794900
-  Условная будущая продажа 10.00 × Down по 51¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0218 USD; оценка комиссии выхода 0.0250 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-12. Bitcoin Up or Down - November 27, 10:45AM-11:00AM ET — Down | прибыль 1.3994 USD | ROI +4.382%
-  Капитал 31.9318 USD; комиссия 0.6006 USD; объём от 69.1037 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 40.00 × Down по 79¢ | https://polymarket.com/event/btc-updown-15m-1795794300
-  Условная будущая продажа 40.00 × Down по 84¢; цена Bid наблюдалась 3 раз за 15 мин.
-  Комиссия входа 0.3318 USD; оценка комиссии выхода 0.2688 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-13. Dogecoin Up or Down - November 27, 10:55AM-11:00AM ET — Down | прибыль 1.2332 USD | ROI +75.572%
-  Капитал 1.6318 USD; комиссия 0.0268 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 6.00 × Down по 27¢ | https://polymarket.com/event/doge-updown-5m-1795794900
-  Условная будущая продажа 6.00 × Down по 48¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0118 USD; оценка комиссии выхода 0.0150 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-14. Hyperliquid Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 1.1843 USD | ROI +234.743%
-  Капитал 0.5045 USD; комиссия 0.0157 USD; объём от 14.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Up по 10¢ | https://polymarket.com/event/hype-updown-15m-1795794300
-  Условная будущая продажа 5.00 × Up по 34¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0045 USD; оценка комиссии выхода 0.0112 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-15. BNB Up or Down - November 27, 10:55AM-11:00AM ET — Down | прибыль 1.1784 USD | ROI +97.459%
-  Капитал 1.2091 USD; комиссия 0.0216 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Down по 24¢ | https://polymarket.com/event/bnb-updown-5m-1795794900
-  Условная будущая продажа 5.00 × Down по 48¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0091 USD; оценка комиссии выхода 0.0125 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-16. Silver Up or Down - November 27, 10:00AM-11:00AM ET — Up | прибыль 1.1389 USD | ROI +751.989%
-  Капитал 0.1515 USD; комиссия 0.0111 USD; объём от 2.1277 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Up по 3¢ | https://polymarket.com/event/xag-updown-1h-1795791600
-  Условная будущая продажа 5.00 × Up по 26¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0015 USD; оценка комиссии выхода 0.0096 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-17. Solana Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 1.0077 USD | ROI +22.228%
-  Капитал 4.5338 USD; комиссия 0.0723 USD; объём от 291.2184 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 18.00 × Up по 25¢ | https://polymarket.com/event/sol-updown-15m-1795794300
-  Условная будущая продажа 18.00 × Up по 31¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0338 USD; оценка комиссии выхода 0.0385 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-18. Hyperliquid Up or Down - November 27, 10:55AM-11:00AM ET — Down | прибыль 0.9774 USD | ROI +69.318%
-  Капитал 1.4101 USD; комиссия 0.0226 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Down по 28¢ | https://polymarket.com/event/hype-updown-5m-1795794900
-  Условная будущая продажа 5.00 × Down по 48¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0101 USD; оценка комиссии выхода 0.0125 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-19. Will Elon Musk post 260-279 tweets from November 20 to November 27, 2026? — Yes | прибыль 0.9496 USD | ROI +17.753%
-  Капитал 5.3488 USD; комиссия 0.1101 USD; объём от 113346.6012 USD; endDate 27.11 18:00 DE.
-  Купить сейчас 105.97 × Yes по 5¢ | https://polymarket.com/event/elon-musk-of-tweets-november-20-november-27-2026
-  Условная будущая продажа 105.97 × Yes по 6¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0503 USD; оценка комиссии выхода 0.0598 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-20. Dogecoin Up or Down - November 27, 10:45AM-11:00AM ET — Down | прибыль 0.6534 USD | ROI +11.029%
-  Капитал 5.9242 USD; комиссия 0.0466 USD; объём от 183.5187 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 10.00 × Down по 59¢ | https://polymarket.com/event/doge-updown-15m-1795794300
-  Условная будущая продажа 10.00 × Down по 66¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0242 USD; оценка комиссии выхода 0.0224 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-21. North Dakota Fighting Hawks vs. Florida International Golden Panthers (W) — North Dakota Fighting Hawks | прибыль 0.6050 USD | ROI +32.148%
-  Капитал 1.8819 USD; комиссия 0.1950 USD; объём от 39.7782 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 20.00 × North Dakota Fighting Hawks по 9¢ | https://polymarket.com/event/cwbb-ndak-flint-2026-11-27
-  Условная будущая продажа 20.00 × North Dakota Fighting Hawks по 13¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0819 USD; оценка комиссии выхода 0.1131 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-22. Ethereum Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 0.5832 USD | ROI +72.293%
-  Капитал 0.8067 USD; комиссия 0.0168 USD; объём от 16.4569 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Up по 16¢ | https://polymarket.com/event/eth-updown-15m-1795794300
-  Условная будущая продажа 5.00 × Up по 28¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0067 USD; оценка комиссии выхода 0.0101 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-23. Bitcoin Up or Down - November 27, 11:00AM-12:00PM ET — Up | прибыль 0.5002 USD | ROI +4.977%
-  Капитал 10.0500 USD; комиссия 0.0998 USD; объём от 687.1000 USD; endDate 27.11 18:00 DE.
-  Купить сейчас 20.00 × Up по 50¢ | https://polymarket.com/event/btc-updown-1h-1795795200
-  Условная будущая продажа 20.00 × Up по 53¢; цена Bid наблюдалась 5 раз за 15 мин.
-  Комиссия входа 0.0500 USD; оценка комиссии выхода 0.0498 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-24. Solana Up or Down on November 27? — Down | прибыль 0.3727 USD | ROI +9.232%
-  Капитал 4.0368 USD; комиссия 0.0773 USD; объём от 4479.3191 USD; endDate 27.11 18:00 DE.
-  Купить сейчас 50.00 × Down по 8¢ | https://polymarket.com/event/sol-updown-1d-1795712400
-  Условная будущая продажа 50.00 × Down по 8.9¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0368 USD; оценка комиссии выхода 0.0405 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-25. Gold Up or Down - November 27, 10:00AM-11:00AM ET — Up | прибыль 0.3440 USD | ROI +227.160%
-  Капитал 0.1515 USD; комиссия 0.0060 USD; объём от 1.2048 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Up по 3¢ | https://polymarket.com/event/xau-updown-1h-1795791600
-  Условная будущая продажа 5.00 × Up по 10¢; цена Bid наблюдалась 3 раз за 15 мин.
-  Комиссия входа 0.0015 USD; оценка комиссии выхода 0.0045 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-26. BNB Up or Down - November 27, 10:45AM-11:00AM ET — Up | прибыль 0.2829 USD | ROI +29.543%
-  Капитал 0.9577 USD; комиссия 0.0171 USD; объём от 65.9533 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Up по 19¢ | https://polymarket.com/event/bnb-updown-15m-1795794300
-  Условная будущая продажа 5.00 × Up по 25¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0077 USD; оценка комиссии выхода 0.0094 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-27. Solana Up or Down - November 27, 10:45AM-11:00AM ET — Down | прибыль 0.2663 USD | ROI +3.450%
-  Капитал 7.7177 USD; комиссия 0.0337 USD; объём от 291.2184 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 10.00 × Down по 77¢ | https://polymarket.com/event/sol-updown-15m-1795794300
-  Условная будущая продажа 10.00 × Down по 80¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0177 USD; оценка комиссии выхода 0.0160 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-28. Silver Up or Down - November 27, 11:00AM-11:15AM ET — Down | прибыль 0.2506 USD | ROI +1.061%
-  Капитал 23.6246 USD; комиссия 0.2494 USD; объём от 0.0000 USD; endDate 27.11 17:15 DE.
-  Купить сейчас 50.00 × Down по 47¢ | https://polymarket.com/event/xag-updown-15m-1795795200
-  Условная будущая продажа 50.00 × Down по 48¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.1246 USD; оценка комиссии выхода 0.1248 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-29. Natural Gas Up or Down - November 27, 10:00AM-11:00AM ET — Up | прибыль 0.1414 USD | ROI +35.034%
-  Капитал 0.4037 USD; комиссия 0.0086 USD; объём от 0.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Up по 8¢ | https://polymarket.com/event/natgas-updown-1h-1795791600
-  Условная будущая продажа 5.00 × Up по 11¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0037 USD; оценка комиссии выхода 0.0049 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-30. Ethereum Up or Down - November 27, 10:45AM-11:00AM ET — Down | прибыль 0.1383 USD | ROI +3.250%
-  Капитал 4.2564 USD; комиссия 0.0117 USD; объём от 16.4569 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × Down по 85¢ | https://polymarket.com/event/eth-updown-15m-1795794300
-  Условная будущая продажа 5.00 × Down по 88¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0064 USD; оценка комиссии выхода 0.0053 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-31. Will the price of Bitcoin be above $62,000 on November 27? — Yes | прибыль 0.0962 USD | ROI +68.066%
-  Капитал 0.1414 USD; комиссия 0.0038 USD; объём от 150734.6980 USD; endDate 27.11 18:00 DE.
-  Купить сейчас 20.00 × Yes по 0.7¢ | https://polymarket.com/event/bitcoin-above-on-november-27-2026
-  Условная будущая продажа 20.00 × Yes по 1.2¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0014 USD; оценка комиссии выхода 0.0024 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-32. S&P 500 (SPY) closes above $720 on November 27? — No | прибыль 0.0613 USD | ROI +4.184%
-  Капитал 1.4651 USD; комиссия 0.1387 USD; объём от 1212.6829 USD; endDate 27.11 22:00 DE.
-  Купить сейчас 20.00 × No по 7¢ | https://polymarket.com/event/spy-closes-above-on-november-27-2026
-  Условная будущая продажа 20.00 × No по 8¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0651 USD; оценка комиссии выхода 0.0736 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-33. Ethereum above 1,670 on November 27, 11AM ET? — No | прибыль 0.0460 USD | ROI +1.210%
-  Капитал 3.8019 USD; комиссия 0.0440 USD; объём от 1.2195 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 9.00 × No по 42¢ | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
-  Условная будущая продажа 9.00 × No по 43¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0219 USD; оценка комиссии выхода 0.0221 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-34. Bitcoin above 59,600 on November 27, 11AM ET? — No | прибыль 0.0243 USD | ROI +96.069%
-  Капитал 0.0252 USD; комиссия 0.0007 USD; объём от 6.0000 USD; endDate 27.11 17:00 DE.
-  Купить сейчас 5.00 × No по 0.5¢ | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  Условная будущая продажа 5.00 × No по 1¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0002 USD; оценка комиссии выхода 0.0005 USD. Будущий Bid и объём не гарантированы.
-  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
-
-35. Will Elon Musk post 240-259 tweets from November 20 to November 27, 2026? — No | прибыль 0.0234 USD | ROI +1.359%
-  Капитал 1.7240 USD; комиссия 0.0326 USD; объём от 198571.4730 USD; endDate 27.11 18:00 DE.
-  Купить сейчас 28.00 × No по 6.1¢ | https://polymarket.com/event/elon-musk-of-tweets-november-20-november-27-2026
+4. Will Elon Musk post 240-259 tweets from November 20 to November 27, 2026? — No | прибыль 0.3624 USD | ROI +26.167%
+  Капитал 1.3850 USD; комиссия 0.0296 USD; объём за 24 ч 100111.8045 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 28.00 × No по 4.9¢ | https://polymarket.com/event/elon-musk-of-tweets-november-20-november-27-2026
   Условная будущая продажа 28.00 × No по 6.3¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0160 USD; оценка комиссии выхода 0.0165 USD. Будущий Bid и объём не гарантированы.
+  Комиссия входа 0.0130 USD; оценка комиссии выхода 0.0165 USD. Будущий Bid и объём не гарантированы.
   РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-36. Will the price of Bitcoin be above $58,000 on November 27? — No | прибыль 0.0192 USD | ROI +63.393%
-  Капитал 0.0303 USD; комиссия 0.0008 USD; объём от 138131.2307 USD; endDate 27.11 18:00 DE.
-  Купить сейчас 5.00 × No по 0.6¢ | https://polymarket.com/event/bitcoin-above-on-november-27-2026
-  Условная будущая продажа 5.00 × No по 1¢; цена Bid наблюдалась 2 раз за 15 мин.
-  Комиссия входа 0.0003 USD; оценка комиссии выхода 0.0005 USD. Будущий Bid и объём не гарантированы.
+5. Will the price of Bitcoin be above $58,000 on November 27? — No | прибыль 0.1164 USD | ROI +96.069%
+  Капитал 0.1211 USD; комиссия 0.0036 USD; объём за 24 ч 93720.9869 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 23.99 × No по 0.5¢ | https://polymarket.com/event/bitcoin-above-on-november-27-2026
+  Условная будущая продажа 23.99 × No по 1¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.0012 USD; оценка комиссии выхода 0.0024 USD. Будущий Bid и объём не гарантированы.
   РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-=== TOP-50 ВОЛАТИЛЬНЫХ КОНТРАКТОВ (не прогноз прибыли) ===
+6. Bitcoin Up or Down on November 27? — Down | прибыль 1.4062 USD | ROI +5.996%
+  Капитал 23.4515 USD; комиссия 0.0938 USD; объём за 24 ч 78194.4892 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 30.00 × Down по 78¢ | https://polymarket.com/event/btc-updown-1d-1795712400
+  Условная будущая продажа 30.00 × Down по 83¢; цена Bid наблюдалась 3 раз за 15 мин.
+  Комиссия входа 0.0515 USD; оценка комиссии выхода 0.0423 USD. Будущий Bid и объём не гарантированы.
+  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-5 минут: 0 контрактов с достаточной историей.
+7. Will Elon Musk post 260-279 tweets from November 20 to November 27, 2026? — Yes | прибыль 2.2481 USD | ROI +47.177%
+  Капитал 4.7653 USD; комиссия 0.1119 USD; объём за 24 ч 51504.4746 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 118.00 × Yes по 4¢ | https://polymarket.com/event/elon-musk-of-tweets-november-20-november-27-2026
+  Условная будущая продажа 118.00 × Yes по 6¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.0453 USD; оценка комиссии выхода 0.0666 USD. Будущий Bid и объём не гарантированы.
+  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-15 минут: 0 контрактов с достаточной историей.
+8. Will the price of Bitcoin be between $58,000 and $60,000 on November 27? — Yes | прибыль 1.5554 USD | ROI +7.524%
+  Капитал 20.6710 USD; комиссия 0.2446 USD; объём за 24 ч 20633.6577 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 50.00 × Yes по 41.1¢ | https://polymarket.com/event/bitcoin-price-on-november-27-2026
+  Условная будущая продажа 50.00 × Yes по 44.7¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.1210 USD; оценка комиссии выхода 0.1236 USD. Будущий Bid и объём не гарантированы.
+  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
 
-60 минут: 13320 контрактов с достаточной историей.
-  61.50 п.п. | WTI Crude Oil Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/wti-updown-1h-1795791600
-  61.50 п.п. | WTI Crude Oil Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/wti-updown-1h-1795791600
-  59.70 п.п. | Bitcoin above 59,600 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  59.70 п.п. | Bitcoin above 59,600 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  59.00 п.п. | Will Apple (AAPL) hit (HIGH) $360 Week of November 23 2026? — No | https://polymarket.com/event/will-aapl-hit-week-of-november-23-2026
-  58.00 п.п. | Natural Gas Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/natgas-updown-1h-1795791600
-  58.00 п.п. | Natural Gas Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/natgas-updown-1h-1795791600
-  57.00 п.п. | Will Apple (AAPL) hit (HIGH) $360 Week of November 23 2026? — Yes | https://polymarket.com/event/will-aapl-hit-week-of-november-23-2026
-  56.00 п.п. | Bitcoin above 60,000 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  56.00 п.п. | Bitcoin above 60,000 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  54.00 п.п. | Natural Gas Up or Down - November 27, 10:45AM-11:00AM ET — Up | https://polymarket.com/event/natgas-updown-15m-1795794300
-  51.00 п.п. | Natural Gas Up or Down - November 27, 10:45AM-11:00AM ET — Down | https://polymarket.com/event/natgas-updown-15m-1795794300
-  50.50 п.п. | Will Amazon (AMZN) close above $250 on November 27? — Yes | https://polymarket.com/event/amzn-close-above-on-november-27-2026
-  50.50 п.п. | Will Amazon (AMZN) close above $250 on November 27? — No | https://polymarket.com/event/amzn-close-above-on-november-27-2026
-  50.00 п.п. | Ethereum above 1,680 on November 27, 11AM ET? — Yes | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
-  50.00 п.п. | Ethereum above 1,680 on November 27, 11AM ET? — No | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
-  49.70 п.п. | BNB Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/bnb-updown-1h-1795791600
-  49.70 п.п. | BNB Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/bnb-updown-1h-1795791600
-  49.45 п.п. | Spread: TS Galaxy FC (-3.5) — TS Galaxy FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
-  49.45 п.п. | Spread: TS Galaxy FC (-3.5) — Stellenbosch FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
-  49.25 п.п. | Dogecoin Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/doge-updown-1h-1795791600
-  49.25 п.п. | Dogecoin Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/doge-updown-1h-1795791600
-  49.05 п.п. | Ethereum above 1,660 on November 27, 11AM ET? — No | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
-  49.00 п.п. | Hyperliquid Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/hype-updown-1h-1795791600
-  49.00 п.п. | Hyperliquid Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/hype-updown-1h-1795791600
-  48.60 п.п. | Bitcoin above 60,400 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  48.60 п.п. | Bitcoin above 60,400 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  48.50 п.п. | Bitcoin above 60,600 on November 27, 11AM ET? — No | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  48.50 п.п. | Bitcoin above 60,600 on November 27, 11AM ET? — Yes | https://polymarket.com/event/bitcoin-above-on-november-27-2026-11am-et
-  48.00 п.п. | Silver Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/xag-updown-1h-1795791600
-  48.00 п.п. | Gold Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/xau-updown-1h-1795791600
-  48.00 п.п. | Silver Up or Down - November 27, 10:00AM-11:00AM ET — Down | https://polymarket.com/event/xag-updown-1h-1795791600
-  48.00 п.п. | Gold Up or Down - November 27, 10:00AM-11:00AM ET — Up | https://polymarket.com/event/xau-updown-1h-1795791600
-  47.65 п.п. | Ethereum above 1,660 on November 27, 11AM ET? — Yes | https://polymarket.com/event/ethereum-above-on-november-27-2026-11am-et
-  47.55 п.п. | Spread: Scafatese Calcio 1922 (-3.5) — Scafatese Calcio 1922 | https://polymarket.com/event/serc-cav-scc-2026-11-27-more-markets
-  47.55 п.п. | Spread: Scafatese Calcio 1922 (-3.5) — Cavese 1919 | https://polymarket.com/event/serc-cav-scc-2026-11-27-more-markets
-  47.50 п.п. | Spread: Antequera CF (-3.5) — Hercules de Alicante CF | https://polymarket.com/event/es3-her-ant-2026-11-27-more-markets
-  47.50 п.п. | Gold Up or Down - November 27, 10:45AM-11:00AM ET — Down | https://polymarket.com/event/xau-updown-15m-1795794300
-  47.50 п.п. | Gold Up or Down - November 27, 10:45AM-11:00AM ET — Up | https://polymarket.com/event/xau-updown-15m-1795794300
-  47.50 п.п. | Spread: Antequera CF (-3.5) — Antequera CF | https://polymarket.com/event/es3-her-ant-2026-11-27-more-markets
-  47.35 п.п. | Stellenbosch FC vs. TS Galaxy FC: O/U 5.5 — Under | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
-  47.35 п.п. | Stellenbosch FC vs. TS Galaxy FC: O/U 5.5 — Over | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
-  47.25 п.п. | Spread: Stellenbosch FC (-3.5) — Stellenbosch FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
-  47.25 п.п. | Spread: Stellenbosch FC (-3.5) — TS Galaxy FC | https://polymarket.com/event/saf1-stb-gal-2026-11-27-more-markets
-  47.05 п.п. | Will Micron (MU) close at >$700 on the final day of trading of the week of Nov 23 – Nov 27? — No | https://polymarket.com/event/mu-week-november-27-2026
-  47.05 п.п. | Will Micron (MU) close at >$700 on the final day of trading of the week of Nov 23 – Nov 27? — Yes | https://polymarket.com/event/mu-week-november-27-2026
-  47.05 п.п. | Spread: Xavier Musketeers (-16.5) — Xavier Musketeers | https://polymarket.com/event/cbb-xav-vir-2026-11-27
-  47.05 п.п. | Spread: Xavier Musketeers (-16.5) — Virginia Cavaliers | https://polymarket.com/event/cbb-xav-vir-2026-11-27
-  47.00 п.п. | Will Silver (XAGUSD) hit (HIGH) $45 Week of November 23 2026? — Yes | https://polymarket.com/event/will-xagusd-hit-week-of-november-23-2026
-  46.90 п.п. | Will Micron (MU) close at $680-$700 on the final day of trading of the week of Nov 23 – Nov 27? — No | https://polymarket.com/event/mu-week-november-27-2026
+9. Ethereum Up or Down on November 27? — Down | прибыль 0.3832 USD | ROI +0.890%
+  Капитал 43.0602 USD; комиссия 0.1168 USD; объём за 24 ч 15370.4995 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 50.00 × Down по 86¢ | https://polymarket.com/event/eth-updown-1d-1795712400
+  Условная будущая продажа 50.00 × Down по 87¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.0602 USD; оценка комиссии выхода 0.0566 USD. Будущий Bid и объём не гарантированы.
+  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
+
+10. Solana Up or Down on November 27? — Down | прибыль 1.3813 USD | ROI +45.613%
+  Капитал 3.0282 USD; комиссия 0.0687 USD; объём за 24 ч 4479.3191 USD; endDate 27.11 18:00 DE.
+  Купить сейчас 50.00 × Down по 6¢ | https://polymarket.com/event/sol-updown-1d-1795712400
+  Условная будущая продажа 50.00 × Down по 8.9¢; цена Bid наблюдалась 2 раз за 15 мин.
+  Комиссия входа 0.0282 USD; оценка комиссии выхода 0.0405 USD. Будущий Bid и объём не гарантированы.
+  РУЧНАЯ ПРОВЕРКА: Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.
+
+=== Волатильность показанных позиций (п.п.; не прогноз прибыли) ===
+  #1: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #2: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #3: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #4: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #5: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #6: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #7: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #8: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #9: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
+  #10: 5 мин: мало данных | 15 мин: мало данных | 60 мин: мало данных
