@@ -13,6 +13,7 @@ from optimizer import groups, market_pairs, instruments, solve
 from dynamics import database, ingest, series_metrics
 from late_entry import eligible, stability, warnings
 from report_layout import FILES, OLD_PUBLIC, technical_dir
+from cycle_timing import CycleTimer, duration, local_time
 
 ZERO=D(0)
 BUDGET=D(100)
@@ -453,7 +454,8 @@ def loop(output,interval=0,ttl=METADATA_TTL):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     r=Research(output/"reports")
     metadata=ThreadPoolExecutor(max_workers=1)
-    pending=None;last_meta=0;last_save=0
+    pending=None;last_meta=0;last_save=0;meta_started=None
+    timer=CycleTimer()
     def load():
         today=now_utc().astimezone(ZONE).date()
         markets,events,ids,sources,hit,age=cache_markets(today,output/"market-cache.json.gz",ttl)
@@ -463,13 +465,17 @@ def loop(output,interval=0,ttl=METADATA_TTL):
         r.publish(force=True)
         while True:
             if pending is None and ((r.data is None and time.monotonic()-last_meta>=2) or (r.data is not None and (time.monotonic()-last_meta>=max(1,ttl) or r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat()))):
+                meta_started=time.monotonic()
+                print(f"[{local_time():%H:%M:%S}] Метаданные: загрузка началась в фоне; ориентир при полном запросе ~2–3 мин, при действующем кэше быстрее.",flush=True)
                 pending=metadata.submit(load)
             if pending and pending.done():
                 try:
                     r.configure(pending.result());last_meta=time.monotonic()
+                    print(f"[{local_time():%H:%M:%S}] Метаданные: {len(r.data['markets']):,} рынков | фактически {duration(last_meta-meta_started)} (включая ожидание обработки результата).",flush=True)
                 except Exception as exc:
                     r.status=f"Ошибка обновления метаданных: {exc}";r.publish(force=True)
                     last_meta=time.monotonic()
+                    print(f"[{local_time():%H:%M:%S}] Метаданные: ошибка спустя {duration(last_meta-meta_started)} | {exc}",flush=True)
                 pending=None
             if r.data is None:
                 time.sleep(1);continue
@@ -479,19 +485,29 @@ def loop(output,interval=0,ttl=METADATA_TTL):
             # Group both outcomes of each market in adjacent positions; batches
             # are then delivered as they complete, not after the entire scan.
             wanted=set(tokens);ordered=list(dict.fromkeys(t for m in r.data["markets"].values() for t in token_ids(m) if t in wanted))
-            started=time.monotonic()
+            timer.begin(len(ordered))
+            received_count=missing_count=0
+            def on_batch(books,missing):
+                nonlocal received_count,missing_count
+                received_count+=len(books);missing_count+=len(missing)
+                r.update(books,missing)
+                timer.progress(received_count+missing_count,received_count)
             try:
-                books,missing,errors=get_books(ordered,on_batch=r.update)
+                books,missing,errors=get_books(ordered,on_batch=on_batch)
                 r.status=f"Сканирование: {len(books)}/{len(ordered)} стаканов"
                 r.harvest();r.start_optimizer();r.publish(force=True)
                 if time.monotonic()-last_save>=60:
                     r.persist();last_save=time.monotonic()
-                print(f"{r.status}; сигналов {r.last_count}; цикл {time.monotonic()-started:.1f} с.",flush=True)
+                timer.finish(len(books),len(missing),r.last_count,success=not errors)
             except (OSError,ValueError,RuntimeError) as exc:
-                r.books.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True);time.sleep(2)
+                r.books.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True)
+                timer.finish(received_count,missing_count,0,success=False)
+                time.sleep(2)
             if interval:
                 time.sleep(interval)
     except KeyboardInterrupt:
+        if timer.started is not None:
+            timer.finish(received_count,missing_count,0,success=False)
         r.books.clear();r.status="Остановлено пользователем";r.publish(force=True)
     finally:
         metadata.shutdown(wait=False,cancel_futures=True);r.close()

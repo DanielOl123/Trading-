@@ -5,6 +5,7 @@ import sys
 import time
 from pathlib import Path
 from collector import export, local_day, token_ids, quote, CACHE_SECONDS
+from cycle_timing import duration, local_time
 
 DEFAULT_OUTPUT=Path(__file__).resolve().parent/"polymarket-data"
 
@@ -12,7 +13,16 @@ DEFAULT_OUTPUT=Path(__file__).resolve().parent/"polymarket-data"
 def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_limit=500, cache_seconds=CACHE_SECONDS, compact=False):
     from realtime import snapshot_reports
     output=Path(output).resolve()
-    data=export(output,cache_seconds=cache_seconds,compact=compact)
+    started=time.monotonic()
+    expected=177+live_seconds if not snapshot_only else 170
+    print(f"[{local_time():%H:%M:%S}] Разовый цикл: прогноз ~{duration(expected)} (ориентир по предыдущему облачному запуску, не гарантия).",flush=True)
+    try:
+        data=export(output,cache_seconds=cache_seconds,compact=compact)
+    except BaseException:
+        print(f"Разовый цикл прерван спустя {duration(time.monotonic()-started)}.",flush=True)
+        raise
+    print(f"Сбор данных: факт {duration(time.monotonic()-started)}.",flush=True)
+    analysis_started=time.monotonic()
     if not snapshot_only:
         if live_seconds:
             from live import collect
@@ -21,7 +31,8 @@ def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_lim
             result=collect(data,tech/"research.sqlite3",live_seconds,live_limit)
             (tech/"live_summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
         snapshot_reports(data,output/"reports")
-        print(f"Отчёты: {output/'reports'}",flush=True)
+        print(f"Отчёты: {output/'reports'} | анализ и повторные запросы: {duration(time.monotonic()-analysis_started)}.",flush=True)
+    print(f"[{local_time():%H:%M:%S}] Разовый цикл завершён | прогноз ~{duration(expected)} | факт {duration(time.monotonic()-started)}.",flush=True)
 
 
 def main(argv=None):
