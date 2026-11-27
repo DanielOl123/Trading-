@@ -72,10 +72,10 @@ now=datetime.now(timezone.utc)
 def market(i,minutes):
     return {"id":i,"question":"Test "+i,"closed":False,"acceptingOrders":True,
             "endDate":(now+timedelta(minutes=minutes)).isoformat(),
-            "clobTokenIds":[i+"y",i+"n"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"100"}
+            "clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"100"}
 data={"date":now.date().isoformat(),"markets":{"1":market("1",40),"2":market("2",5),"3":market("3",60)},
       "events":{},"event_market_ids":{}}
-prices={"1y":(".40",".35"),"1n":(".40",".35"),"2y":(".98",".97"),"2n":(".03",".02"),"3y":(".50",".45"),"3n":(".55",".50")}
+prices={"10":(".40",".35"),"11":(".40",".35"),"20":(".98",".97"),"21":(".03",".02"),"30":(".50",".45"),"31":(".55",".50")}
 def fake(tokens,workers=12,on_batch=None,batches=None):
     stamp=datetime.now(timezone.utc).isoformat()
     result={t:{"requested_at":stamp,"received_at":stamp,"book":{"min_order_size":"5","asks":[{"price":prices[t][0],"size":"100"}],"bids":[{"price":prices[t][1],"size":"100"}]}} for t in tokens}
@@ -88,7 +88,7 @@ with tempfile.TemporaryDirectory() as d:
     try:
         r.configure(data)
         for ago in (180,120,60):
-            r.hist["3y"].append((now.timestamp()-ago,.65,.66,100.,100.,100.))
+            r.hist["30"].append((now.timestamp()-ago,.65,.66,100.,100.,100.))
         with patch("realtime.get_books",side_effect=fake):
             scan_cycle(r,CycleTimer(),wait_optimizer=True)
         for name in ("01_arbitrage.txt","02_market_making.txt","03_late_entry.txt"):
