@@ -1,9 +1,9 @@
 {
   "cycle": 1,
   "complete": true,
-  "structures": 19406,
-  "assessed": 19406,
-  "checked": 19406,
+  "structures": 16672,
+  "assessed": 16672,
+  "checked": 16672,
   "not_yet_assessed": 0,
   "candidates": 0,
   "confirmed": 0,
@@ -11,18 +11,18 @@
   "currently_valid_basic": 0,
   "currently_valid_multi": 0,
   "reasons": {
-    "после комиссии нет прибыли": 13293,
-    "нет котировки": 6113
+    "после комиссии нет прибыли": 11588,
+    "нет котировки": 5084
   },
   "verification_events": {},
   "multi": {
     "группа требует ручной проверки": 4,
-    "нет положительного LP-решения": 181
+    "нет положительного LP-решения": 149
   },
   "multi_progress": {
     "run": 1,
-    "total": 185,
-    "assessed": 185,
+    "total": 153,
+    "assessed": 153,
     "finished": true
   },
   "solver": {
