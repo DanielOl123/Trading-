@@ -33,16 +33,23 @@ def pack_batches(markets,priority=(),limit=100,related=()):
     return batches
 
 
-def edge(spec,books,markets):
+def edge(spec,books,markets,cache=None):
     _,legs,payout,direction,_=spec
     total=commission=ZERO
     side="asks" if direction=="Buy" else "bids"
     for mid,t,_ in legs:
-        b=books.get(t,{}).get("book",{})
-        lv=levels(b,side)
-        if not lv:
+        key=(mid,t,side)
+        cached=cache.get(key) if cache is not None else None
+        if cached is None:
+            lv=levels(books.get(t,{}).get("book",{}),side)
+            p=lv[0][0] if lv else None
+            f=fee(markets[mid],p) if p is not None else None
+            cached=(p,f)
+            if cache is not None:
+                cache[key]=cached
+        p,f=cached
+        if p is None:
             return None,"нет котировки"
-        p=lv[0][0];f=fee(markets[mid],p)
         if f is None:
             return None,"неизвестная комиссия"
         total+=p;commission+=f

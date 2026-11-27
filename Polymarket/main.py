@@ -492,16 +492,23 @@ def pack_batches(markets,priority=(),limit=100,related=()):
     return batches
 
 
-def edge(spec,books,markets):
+def edge(spec,books,markets,cache=None):
     _,legs,payout,direction,_=spec
     total=commission=ZERO
     side="asks" if direction=="Buy" else "bids"
     for mid,t,_ in legs:
-        b=books.get(t,{}).get("book",{})
-        lv=levels(b,side)
-        if not lv:
+        key=(mid,t,side)
+        cached=cache.get(key) if cache is not None else None
+        if cached is None:
+            lv=levels(books.get(t,{}).get("book",{}),side)
+            p=lv[0][0] if lv else None
+            f=fee(markets[mid],p) if p is not None else None
+            cached=(p,f)
+            if cache is not None:
+                cache[key]=cached
+        p,f=cached
+        if p is None:
             return None,"нет котировки"
-        p=lv[0][0];f=fee(markets[mid],p)
         if f is None:
             return None,"неизвестная комиссия"
         total+=p;commission+=f
@@ -2042,6 +2049,235 @@ def collect(data,db_path,seconds=60,limit=500):
     finally:
         c.close()
     return {"subscribed":len(tokens),"trades":trades,"quotes":quotes,"errors":errors}
+
+
+# Streaming books are only screening observations. Every positive arbitrage
+# still needs an independent, joint HTTP depth/fee confirmation.
+import os
+import threading
+from collections import Counter
+from decimal import Decimal as D
+from analyzer import num
+from collector import utc_now
+
+STREAM_DEFAULT=4000
+STREAM_SHARD=500
+
+class StreamBooks:
+    """A connection-local order book. Deltas contain absolute level sizes."""
+    def __init__(self,tokens):
+        self.tokens=set(tokens);self.books={};self.times={}
+        self.resolved=set()
+
+    def apply(self,e):
+        if not isinstance(e,dict):
+            return {},set(),set()
+        kind=e.get("event_type")
+        if kind=="market_resolved":
+            gone=self.tokens&set(map(str,e.get("assets_ids") or []))
+            self.resolved.update(gone)
+            for t in gone:
+                self.books.pop(t,None);self.times.pop(t,None)
+            return {},gone,gone
+        moment=stamp(e.get("timestamp"))
+        if not moment:
+            return {},set(),set()
+        changed=set();invalid=set()
+        def valid(t):
+            return t in self.tokens and t not in self.resolved and (t not in self.times or moment>=self.times[t])
+        if kind=="book":
+            t=str(e.get("asset_id",""))
+            if valid(t) and isinstance(e.get("asks"),list) and isinstance(e.get("bids"),list):
+                b={k:v for k,v in e.items() if k not in ("asks","bids")}
+                b.update({side:{p:q for p,q in levels(e,side)} for side in ("asks","bids")})
+                self.books[t]=b;self.times[t]=moment;changed.add(t)
+        elif kind=="price_change":
+            expected={}
+            for c in e.get("price_changes") or []:
+                if not isinstance(c,dict):
+                    continue
+                t=str(c.get("asset_id",""))
+                if not valid(t) or t not in self.books:
+                    continue
+                p,q=num(c.get("price")),num(c.get("size"))
+                side={"BUY":"bids","SELL":"asks"}.get(c.get("side"))
+                if side is None or p is None or q is None or not 0<p<1 or q<0:
+                    invalid.add(t);continue
+                ladder=self.books[t][side]
+                if q==0:
+                    ladder.pop(p,None)
+                else:
+                    ladder[p]=q
+                self.times[t]=moment;changed.add(t)
+                expected[t]=c
+            for t,c in expected.items():
+                b=self.books[t]
+                for side,key,empty in (("bids","best_bid",D(0)),("asks","best_ask",D(1))):
+                    if c.get(key) is None:
+                        continue
+                    v=num(c[key])
+                    actual=(max(b[side]) if side=="bids" else min(b[side])) if b[side] else empty
+                    if v is None or v!=actual:
+                        invalid.add(t)
+        elif kind=="tick_size_change":
+            t=str(e.get("asset_id",""))
+            if valid(t) and t in self.books:
+                tick=num(e.get("new_tick_size"))
+                if tick is None or not 0<tick<1:
+                    invalid.add(t)
+                else:
+                    self.books[t]["tick_size"]=str(tick);self.times[t]=moment;changed.add(t)
+        # Discard inconsistent state rather than inventing depth from best_bid_ask.
+        for t in invalid:
+            self.books.pop(t,None);self.times.pop(t,None)
+        now=utc_now();result={}
+        for t in changed-invalid:
+            b=self.books[t]
+            result[t]={"source":"ws","requested_at":now,"received_at":now,
+                       "book":{**b,"timestamp":self.times[t].isoformat(),"asset_id":t,
+                               **{side:[{"price":str(p),"size":str(q)} for p,q in b[side].items()]
+                                  for side in ("asks","bids")}}}
+        return result,invalid,set()
+
+
+class RealtimeFeed:
+    """Bounded mailboxes coalesce updates by token, not an unbounded tick queue."""
+    def __init__(self,limit=None):
+        self.limit=limit if limit is not None else max(0,min(20000,int(os.getenv("POLYMARKET_WS_TOKENS",str(STREAM_DEFAULT)))))
+        self.lock=threading.Lock()
+        self.pending={};self.lost=set();self.resolved=set()
+        self.counts=Counter();self.seen=set();self.errors=[]
+        self.workers={};self.next_select=0;self.epoch=0
+        self.stop=threading.Event()
+
+    def stats(self):
+        with self.lock:
+            return {**self.counts,"subscribed":sum(len(x[0]) for x in self.workers.values()),
+                    "tokens_seen":len(self.seen),"pending":len(self.pending),
+                    "errors":self.errors[-5:],"limit":self.limit}
+
+    def choose(self,r):
+        if not self.limit or not r.data:
+            return
+        now=time.monotonic()
+        if now<self.next_select and self.workers:
+            return
+        self.next_select=now+60
+        # Keep whole binary markets. Near-arbitrage markets first, then
+        # high-volume active markets. Every other market still receives HTTP.
+        markets=r.data["markets"];priority=[]
+        for i in sorted(r.near,key=lambda i:-r.near[i])[:500]:
+            priority.extend(mid for mid,_,_ in r.specs[i][1])
+        ids=list(dict.fromkeys([*priority,*sorted(markets,key=lambda m:volume(markets[m]),reverse=True)]))
+        wanted=[]
+        for mid in ids:
+            ts=[t for t in token_ids(markets[mid]) if t in r.by_token]
+            if len(ts)!=2 or len(wanted)+len(ts)>self.limit:
+                continue
+            wanted.extend(ts)
+        wanted=list(dict.fromkeys(wanted))
+        if not wanted:
+            return
+        # Preserve connections already carrying wanted tokens to avoid
+        # restarting the entire subscription set on each metadata refresh.
+        target=set(wanted);retained=set()
+        for i,(ts,stop,thread) in list(self.workers.items()):
+            if set(ts)<=target and thread.is_alive():
+                retained.update(ts)
+            else:
+                stop.set();self.workers.pop(i)
+                with self.lock:
+                    self.lost.update(ts);self.pending={t:w for t,w in self.pending.items() if t not in ts}
+        rest=[t for t in wanted if t not in retained]
+        for j in range(0,len(rest),STREAM_SHARD):
+            ts=tuple(rest[j:j+STREAM_SHARD])
+            if not ts:
+                continue
+            self.epoch+=1;idx=self.epoch
+            stop=threading.Event()
+            worker=threading.Thread(target=self._worker,args=(idx,ts,stop),daemon=True,name=f"clob-ws-{idx}")
+            self.workers[idx]=(ts,stop,worker);worker.start()
+
+    def _worker(self,idx,tokens,stop):
+        import websocket
+        delay=1
+        while not self.stop.is_set() and not stop.is_set():
+            ws=None;state=StreamBooks(tokens);connected=False
+            try:
+                ws=websocket.create_connection(URL,timeout=5)
+                ws.settimeout(1)
+                ws.send(json.dumps({"assets_ids":tokens,"type":"market","custom_feature_enabled":True}))
+                connected=True
+                with self.lock:
+                    self.counts["connections"]+=1;self.counts["connected"]+=1
+                heartbeat=time.monotonic();last=heartbeat
+                while not self.stop.is_set() and not stop.is_set():
+                    now=time.monotonic()
+                    if now-heartbeat>=9:
+                        ws.send("PING");heartbeat=now
+                    if now-last>25:
+                        raise TimeoutError("WebSocket heartbeat timeout")
+                    try:
+                        raw=ws.recv()
+                    except websocket.WebSocketTimeoutException:
+                        continue
+                    if not raw:
+                        raise ConnectionError("WebSocket closed")
+                    last=time.monotonic();delay=1
+                    if raw=="PONG":
+                        continue
+                    for e in parse_message(raw):
+                        b,lost,resolved=state.apply(e)
+                        with self.lock:
+                            if stop.is_set() or self.stop.is_set():
+                                break
+                            self.counts["messages"]+=1
+                            if isinstance(e,dict):
+                                self.counts[str(e.get("event_type","unknown"))]+=1
+                            self.counts["book_updates"]+=len(b)
+                            self.counts["invalidated"]+=len(lost-resolved)
+                            self.seen.update(b)
+                            for t in lost:
+                                self.pending.pop(t,None);self.lost.add(t)
+                            self.resolved.update(resolved)
+                            for t,w in b.items():
+                                if t in self.pending:
+                                    self.counts["coalesced"]+=1
+                                self.pending[t]=w;self.lost.discard(t)
+            except Exception as exc:
+                with self.lock:
+                    self.counts["disconnects"]+=1
+                    self.errors.append(f"{type(exc).__name__}: {exc}"[:240]);self.errors=self.errors[-10:]
+            finally:
+                if ws:
+                    try:
+                        ws.close(timeout=1)
+                    except Exception:
+                        pass
+                with self.lock:
+                    if connected:
+                        self.counts["connected"]-=1
+                    if not stop.is_set():
+                        self.lost.update(tokens)
+                        for t in tokens:
+                            self.pending.pop(t,None)
+            if stop.wait(delay):
+                break
+            delay=min(delay*2,30)
+
+    def drain(self,max_tokens=256):
+        with self.lock:
+            keys=list(self.pending)[:max_tokens]
+            received={t:self.pending.pop(t) for t in keys}
+            lost=self.lost;resolved=self.resolved
+            self.lost=set();self.resolved=set()
+            self.counts["delivered"]+=len(received)
+        return received,lost,resolved
+
+    def close(self):
+        self.stop.set()
+        for _,stop,_ in list(self.workers.values()):
+            stop.set()
 ''',
     '_polymarket_entrypoint': r'''"""Default: continuous Taker research; --once for GitHub Actions."""
 import argparse
@@ -2614,6 +2850,7 @@ from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_ma
 from collector import collect_markets, save_snapshot
 from arb_sync import pack_batches, edge, same_request, receipt_gap
 from collections import Counter
+from live import RealtimeFeed
 
 ZERO=D(0)
 BUDGET=D(100)
@@ -2861,6 +3098,8 @@ class Research:
         self.deferred={};self.multi_status={};self.multi_errors={};self.solver_info=None
         self.multi_run=0;self.multi_finished=False
         self.priority_cursor=0;self.priority_books={}
+        self.edge_cache={};self.feed=None;self.ws_candidates=set();self.ws_resolved=set();self.ws_received=0
+        self.ws_history_at={};self.ws_lag=deque(maxlen=2000);self.ws_verified_at={}
         self.status="Первичная загрузка"
         self.last_count=0
         self._load_history()
@@ -2905,7 +3144,9 @@ class Research:
         self.outcomes.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear();self.arb_stats.clear();self.deferred.clear()
         self.cycle_received.clear();self.cycle_active=False;self.cycle_complete=False
         self.multi_status.clear();self.multi_errors.clear();self.multi_finished=False
-        self.reverse.clear();self.by_token.clear();self.volatility.clear()
+        self.reverse.clear();self.by_token.clear();self.volatility.clear();self.edge_cache.clear();self.ws_candidates.clear();self.ws_verified_at.clear()
+        if not same_day:
+            self.ws_resolved.clear();self.ws_history_at.clear()
         now=now_utc();markets=data["markets"]
         self.specs=list(specs(data,now))
         for i,s in enumerate(self.specs):
@@ -2923,27 +3164,36 @@ class Research:
         self.update({t:w for t,w in retained.items() if t in self.by_token and fresh(w,now)})
         self.publish(force=True)
 
-    def assess(self,i,final=False):
+    def assess(self,i,final=False,stream=False):
         s=self.specs[i];markets=self.data["markets"]
         ts=[t for _,t,_ in s[1]]
         now=now_utc()
-        if not all(active(markets[mid],now) for mid,_,_ in s[1]):
+        if any(t in self.ws_resolved for t in ts) or not all(active(markets[mid],now) for mid,_,_ in s[1]):
             self.outcomes[i]="рынок закрыт/истёк";self.near.pop(i,None);return
-        if not all(t in self.books and (not self.cycle_active or t in self.cycle_received) for t in ts):
+        if not all(t in self.books and (stream or not self.cycle_active or t in self.cycle_received) for t in ts):
             if final:
                 self.outcomes[i]="нет стаканов в текущем проходе"
             return
         # The screening observation is allowed to be old; it cannot appear
         # in TXT without a new joint request. This prevents local CPU lag
         # from silently dropping potential arbitrage from the scan.
-        self.checked.add(i)
-        value,reason=edge(s,self.books,markets)
+        if not stream:
+            self.checked.add(i)
+        value,reason=edge(s,self.books,markets,self.edge_cache)
         if value is not None and value>=D("-.01"):
             self.near[i]=value
         else:
             self.near.pop(i,None)
         if value is None or value<=0:
-            self.outcomes[i]=reason
+            if not stream:
+                self.outcomes[i]=reason
+            return
+        if stream:
+            # Never delay a positive stream candidate for missing metadata or
+            # a depth estimate; the joint HTTP request validates the full plan.
+            self.ws_candidates.add(i)
+            if time.monotonic()-self.ws_verified_at.get(i,0)>=.3:
+                self.ws_verified_at[i]=time.monotonic();self.schedule_verify(i,s)
             return
         plan=basket(s,self.books,markets)
         if not plan:
@@ -2953,24 +3203,59 @@ class Research:
         self.candidates.add(i)
         self.schedule_verify(i,s)
 
-    def update(self,received,missing=()):
+    def update(self,received,missing=(),stream=False):
         if not self.data:
             return
         dirty=set()
         markets=self.data["markets"]
+        accepted={}
+        def invalidate(t):
+            if t in self.by_token:
+                mid,_=self.by_token[t]
+                for side in ("asks","bids"):
+                    self.edge_cache.pop((mid,t,side),None)
+            dirty.update(self.reverse.get(t,()))
         for t in missing:
+            if not stream:
+                self.cycle_received.discard(t)
+            current=self.books.get(t,{})
+            if stream and current.get("source")!="ws" and t not in self.ws_resolved:
+                continue
+            if not stream and current.get("source")=="ws" and fresh(current,now_utc()) and t not in self.ws_resolved:
+                continue
             self.books.pop(t,None);self.late.pop(t,None);self.mm.pop(t,None);self.volatility.pop(t,None)
-            self.cycle_received.discard(t)
-            dirty.update(self.reverse.get(t,()))
+            invalidate(t)
         for t,w in received.items():
-            self.books[t]=w
-            if self.cycle_active:
+            if t in self.ws_resolved or t not in self.by_token:
+                continue
+            if not stream and self.cycle_active:
                 self.cycle_received.add(t)
-            dirty.update(self.reverse.get(t,()))
+            previous=self.books.get(t,{})
+            old_time=stamp(previous.get("book",{}).get("timestamp"))
+            new_time=stamp(w.get("book",{}).get("timestamp"))
+            # Never overwrite a newer WS change with an older HTTP response.
+            if old_time and new_time and new_time<old_time:
+                if not stream:
+                    dirty.update(self.reverse.get(t,()))
+                continue
+            if stream:
+                mid,_=self.by_token[t];m=markets[mid]
+                old_book=previous.get("book",{})
+                b=dict(w["book"])
+                for key,meta in (("min_order_size","orderMinSize"),("tick_size","orderPriceMinTickSize")):
+                    if b.get(key) is None:
+                        b[key]=old_book.get(key) or m.get(meta)
+                w={**w,"book":b}
+                self.ws_received+=1
+                receipt=stamp(w["received_at"])
+                if receipt:
+                    self.ws_lag.append(max(0,(now_utc()-receipt).total_seconds()*1000))
+            self.books[t]=w;accepted[t]=w;invalidate(t)
+        received=accepted
         # Arbitrage first: expensive historical analysis cannot prevent a
         # prompt candidate recheck after receiving the relevant books.
         for i in dirty:
-            self.assess(i)
+            self.assess(i,stream=stream)
         self.harvest_verify()
         self.harvest()
         # Publish freshly verified opportunities before optional history work.
@@ -2987,7 +3272,7 @@ class Research:
             if a and d and d[0][0]<a[0][0]:
                 ts=stamp(w["received_at"]).timestamp()
                 h=self.hist[t]
-                if not h or ts>h[-1][0]:
+                if not h or ts-h[-1][0]>=(1 if stream else .000001):
                     h.append((ts,float(d[0][0]),float(a[0][0]),float(d[0][1]),float(a[0][1]),float(volume(m))))
                 while h and now.timestamp()-h[0][0]>HISTORY_SECONDS:
                     h.popleft()
@@ -3069,7 +3354,7 @@ class Research:
                 self.schedule_verify(key[1],spec)
 
     def confirmed_valid(self,r,books,now):
-        if not all(active(self.data["markets"][m],now) for m in r["ids"]):
+        if any(t in self.ws_resolved for t in r["tokens"]) or not all(active(self.data["markets"][m],now) for m in r["ids"]):
             return False
         for t in r["tokens"]:
             w=books.get(t,{})
@@ -3085,12 +3370,14 @@ class Research:
 
     def reset_stats(self):
         self.arb_stats.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear()
-        self.verification_log.clear();self.outcomes.clear();self.cycle_received.clear();self.priority_books.clear()
+        self.verification_log.clear();self.outcomes.clear();self.cycle_received.clear();self.priority_books.clear();self.ws_candidates.clear()
         self.cycle_number+=1;self.cycle_active=True;self.cycle_complete=False
 
     def diagnostics(self):
         now=now_utc()
-        return dict(cycle=self.cycle_number,complete=self.cycle_complete,structures=len(self.specs),
+        stream=self.feed.stats() if self.feed else {}
+        stream.update(processed=self.ws_received,candidates=len(self.ws_candidates),lag_p95_ms=round(sorted(self.ws_lag)[int(.95*(len(self.ws_lag)-1))],2) if self.ws_lag else None)
+        return dict(websocket=stream,cycle=self.cycle_number,complete=self.cycle_complete,structures=len(self.specs),
                     assessed=len(self.outcomes),checked=len(self.checked),
                     not_yet_assessed=len(self.specs)-len(self.outcomes),
                     candidates=len(self.candidates),confirmed=len(self.verified),
@@ -3227,7 +3514,7 @@ class Research:
                 self.multi.pop(idx,None)
 
     def valid(self,r,now):
-        if not all(t in self.books and fresh(self.books[t],now) for t in r["tokens"]):
+        if not all(t in self.books and t not in self.ws_resolved and fresh(self.books[t],now) for t in r["tokens"]):
             return False
         if not all(active(self.data["markets"][mid],now) for mid in r["ids"]):
             return False
@@ -3308,7 +3595,7 @@ class Research:
         return "\n".join(lines)+"\n"
 
     def publish(self,force=False):
-        if not force and time.monotonic()-self.last_publish<PUBLISH_SECONDS:
+        if not force and time.monotonic()-self.last_publish<(.25 if self.feed else PUBLISH_SECONDS):
             return
         now=now_utc()
         if self.data:
@@ -3367,12 +3654,45 @@ class Research:
 
     def close(self):
         self.stop.set()
+        if self.feed:
+            self.feed.close()
         self.pool.shutdown(wait=False,cancel_futures=True)
         self.verify_pool.shutdown(wait=False,cancel_futures=True)
 
 
+def drain_feed(r):
+    if not r.feed:
+        return
+    received,lost,resolved=r.feed.drain()
+    r.ws_resolved.update(resolved)
+    if received or lost or resolved:
+        r.update(received,lost|resolved,stream=True)
+    else:
+        r.harvest_verify();r.harvest();r.publish()
+
+
+def collect_parallel(r,ordered,batches,on_batch):
+    """The owner thread processes WS updates during the HTTP sweep."""
+    if not r.feed or not r.feed.limit:
+        return get_books(ordered,on_batch=on_batch,batches=batches)
+    inbox=Queue()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future=pool.submit(get_books,ordered,on_batch=lambda b,m:inbox.put((b,m)),batches=batches)
+        while not future.done() or not inbox.empty():
+            drain_feed(r)
+            try:
+                b,m=inbox.get(timeout=.02)
+            except Empty:
+                continue
+            on_batch(b,m)
+        drain_feed(r)
+        return future.result()
+
+
 def scan_cycle(r,timer,wait_optimizer=False):
     """Same market pass and same report calculations for local and CI."""
+    if r.feed:
+        r.feed.choose(r)
     batches=r.batches()
     ordered=[t for b in batches for t in b]
     r.reset_stats()
@@ -3388,13 +3708,17 @@ def scan_cycle(r,timer,wait_optimizer=False):
         r.update(books,missing)
         timer.progress(received_count+missing_count,received_count)
     try:
-        books,missing,errors=get_books(ordered,on_batch=on_batch,batches=batches)
+        books,missing,errors=collect_parallel(r,ordered,batches,on_batch)
         r.finish_coverage()
+        drain_feed(r)
         r.harvest_verify(wait=True)
         r.refresh_near()
         r.harvest();r.start_optimizer()
         if wait_optimizer:
+            while r.feed and r.future is not None and not r.future.done():
+                drain_feed(r);time.sleep(.02)
             r.harvest(wait=True)
+            drain_feed(r);r.harvest_verify(wait=True)
         r.status=f"Цикл #{r.cycle_number} завершён: {len(books)}/{len(ordered)} стаканов"
         r.publish(force=True)
         diag=r.diagnostics()
@@ -3414,6 +3738,7 @@ def snapshot_reports(data,out,compact=False):
     r=Research(out)
     try:
         r.configure(data)
+        r.feed=RealtimeFeed()
         books,missing,errors,started=scan_cycle(r,CycleTimer(),wait_optimizer=True)
         r.status="Разовый тестовый проход завершён; снимок не обновляется"
         r.publish(force=True);r.persist()
@@ -3436,6 +3761,7 @@ def snapshot_reports(data,out,compact=False):
 def loop(output,interval=0,ttl=METADATA_TTL):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     r=Research(output/"reports")
+    r.feed=RealtimeFeed()
     metadata=ThreadPoolExecutor(max_workers=3)
     pending={};last={"fast":0,"head":0,"full":0};last_save=0
     timer=CycleTimer();cache=output/"market-cache.json.gz"
@@ -3492,7 +3818,9 @@ def loop(output,interval=0,ttl=METADATA_TTL):
             except (OSError,ValueError,RuntimeError) as exc:
                 r.books.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True);time.sleep(2)
             if interval:
-                time.sleep(interval)
+                until=time.monotonic()+interval
+                while time.monotonic()<until:
+                    drain_feed(r);time.sleep(min(.02,max(0,until-time.monotonic())))
     except KeyboardInterrupt:
         r.books.clear();r.status="Остановлено пользователем";r.publish(force=True)
     finally:
