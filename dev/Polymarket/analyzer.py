@@ -10,6 +10,7 @@ from itertools import combinations
 from pathlib import Path
 from collector import ZONE, token_ids, get_books
 from legacy_scanner import implication_pairs, normalized
+from late_entry import market_open
 
 Z, O = D(0), D(1)
 
@@ -135,7 +136,7 @@ def full_depth(legs,books,markets,direction,payout,minimum):
 def specs(data,now):
     markets=data["markets"];yn={}
     for mid,m in markets.items():
-        if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True or (end(m) and end(m)<=now):
+        if not market_open(m,now,end(m)):
             continue
         ts,ns=token_ids(m),names(m)
         if len(ts)!=2 or len(ns)!=2 or len(set(ts))!=2:

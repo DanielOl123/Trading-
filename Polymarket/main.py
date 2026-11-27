@@ -49,6 +49,7 @@ from itertools import combinations
 from pathlib import Path
 from collector import ZONE, token_ids, get_books
 from legacy_scanner import implication_pairs, normalized
+from late_entry import market_open
 
 Z, O = D(0), D(1)
 
@@ -174,7 +175,7 @@ def full_depth(legs,books,markets,direction,payout,minimum):
 def specs(data,now):
     markets=data["markets"];yn={}
     for mid,m in markets.items():
-        if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True or (end(m) and end(m)<=now):
+        if not market_open(m,now,end(m)):
             continue
         ts,ns=token_ids(m),names(m)
         if len(ts)!=2 or len(ns)!=2 or len(set(ts))!=2:
@@ -1405,6 +1406,8 @@ def merge(old,new):
 ''',
     'late_entry': r'''"""Late entry screening: market price is not calibrated probability."""
 from decimal import Decimal as D
+from datetime import datetime
+import re
 
 LOW=D(".95")
 HIGH=D(".999")
@@ -1451,6 +1454,91 @@ def warnings(m,bid,ask,minimum,depth,history,quote_age):
     if m.get("sportsMarketType") or m.get("gameId") or m.get("gameStartTime"):
         result.append("спортивное событие: endDate может означать начало, а не конец")
     return result
+
+
+# Gamma already exposes game state. No external scores or API keys are needed.
+CLOCK_MAX_AGE=180
+SOCCER_FINAL_MINUTE=75
+CLOCK_FINAL_MINUTES=10
+
+def parse_time(value):
+    try:
+        dt=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+        return dt if dt.tzinfo else None
+    except (ValueError,TypeError):
+        return None
+
+
+def is_game(m):
+    return bool(m.get("sportsMarketType") or m.get("gameId") or m.get("gameStartTime") or
+                any(e.get("gameId") or e.get("startTime") and e.get("teams") for e in m.get("events") or []))
+
+
+def game_state(m):
+    events=[e for e in m.get("events") or [] if e.get("gameId") or e.get("startTime") and e.get("teams")]
+    # Use the newest observation; when equal prefer an explicitly ended game.
+    return max(events,key=lambda e:(str(e.get("updatedAt") or ""),e.get("ended") is True),default={})
+
+
+def market_open(m,now,expiry):
+    if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True:
+        return False
+    if is_game(m):
+        e=game_state(m)
+        if e.get("ended") is True:
+            return False
+        # The scheduled kickoff is not the closing time of an order book.
+        # A match without status may still be tradable; late entry is stricter.
+        if e.get("live") is True or parse_time(m.get("gameStartTime") or e.get("startTime")):
+            return True
+    return expiry is None or expiry>now
+
+
+def late_window(m,now,expiry):
+    """Return (minutes, label, status) or None; sports only verified live final phase.
+    Remaining game clock is NOT elapsed wall time or guaranteed trading cutoff.
+    """
+    if not is_game(m):
+        if expiry is None:
+            return None
+        minutes=(expiry-now).total_seconds()/60
+        return (minutes,"до endDate","") if 0<minutes<=MAX_MINUTES else None
+    e=game_state(m)
+    start=parse_time(e.get("startTime") or m.get("gameStartTime"))
+    updated=parse_time(e.get("updatedAt"))
+    if e.get("live") is not True or e.get("ended") is True or not start or start>now or not updated:
+        return None
+    if not 0<=(now-updated).total_seconds()<=CLOCK_MAX_AGE:
+        return None
+    typ=str(m.get("sportsMarketType") or "").casefold()
+    # User requests the end of the entire game, not a half, quarter or map.
+    if re.search(r"(^|_)(first_half|second_half|halftime|q[1-4]|p[1-3]|quarter|period|map|set)(_|$)",typ):
+        return None
+    period=str(e.get("period") or "").strip().upper()
+    elapsed=str(e.get("elapsed") or "").strip()
+    sport=e.get("sport") or {}
+    league=str(sport.get("sport") or "") if isinstance(sport,dict) else str(sport)
+    tags={str(t.get("slug","")).casefold() for t in e.get("tags") or [] if isinstance(t,dict)}
+    minutes=None
+    if "soccer" in tags and period in {"2H","H2","2ND HALF"}:
+        match=re.fullmatch(r"(\d{1,3})(?:\+(\d{1,2}))?'?",elapsed)
+        if match:
+            minute=int(match.group(1))
+            if SOCCER_FINAL_MINUTE<=minute<90:
+                minutes=90-minute
+            # At 90+ added time is unknown; do not pretend zero means closing.
+    elif league in {"nba","wnba","cbb","cwbb","nfl","cfb","nhl"}:
+        final=(period in {"Q4","4Q"} if league in {"nba","wnba","cwbb","nfl","cfb"} else
+               period in {"H2","2H"} if league=="cbb" else period in {"P3","3P"})
+        clock=re.fullmatch(r"(\d{1,2}):([0-5]\d)",elapsed)
+        if final and clock:
+            minutes=int(clock.group(1))+int(clock.group(2))/60
+            if not 0<minutes<=CLOCK_FINAL_MINUTES:
+                minutes=None
+    if minutes is None:
+        return None
+    status=f"{period}, таймер {elapsed}; счёт {e.get('score') or 'неизвестен'}; данные {updated.isoformat()}"
+    return (minutes,"игровое время до конца основного времени",status)
 ''',
     'legacy_scanner': r'''import argparse
 import gzip
@@ -2041,6 +2129,7 @@ from pathlib import Path
 from collector import token_ids, get_books, ZONE
 from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
 from legacy_scanner import implication_pairs, threshold_spec
+from late_entry import market_open
 
 ZERO=D(0)
 UNIT=D("0.01")
@@ -2049,7 +2138,7 @@ UNIT=D("0.01")
 def market_pairs(data, now):
     pairs={}
     for mid,m in data["markets"].items():
-        if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True or (end(m) and end(m)<=now):
+        if not market_open(m,now,end(m)):
             continue
         ts,ns=token_ids(m),names(m)
         if len(ts)==len(ns)==2 and len(set(ts))==2:
@@ -2518,7 +2607,7 @@ from collector import ZONE, token_ids, get_books, cache_markets, tradable_tokens
 from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
 from optimizer import groups, market_pairs, instruments, solve, solver_health
 from dynamics import database, ingest, series_metrics
-from late_entry import eligible, stability, warnings
+from late_entry import eligible, stability, warnings, market_open, late_window, is_game, game_state
 from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
 from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
@@ -2558,8 +2647,7 @@ def fresh(wrapper, now):
 
 
 def active(m,now):
-    e=end(m)
-    return m.get("closed") is False and m.get("acceptingOrders") is True and m.get("archived") is not True and (e is None or e>now)
+    return market_open(m,now,end(m))
 
 
 def fingerprint(wrapper,sides=("asks","bids")):
@@ -2624,11 +2712,11 @@ def basket(spec,books,markets,budget=BUDGET):
 
 def late_plan(m,t,name,b,history,now):
     a,d=levels(b,"asks"),levels(b,"bids")
-    expiry=end(m)
-    if not a or not d or expiry is None:
+    window=late_window(m,now,end(m))
+    if not a or not d or window is None:
         return None
     ask,bid=a[0][0],d[0][0]
-    minutes=(expiry-now).total_seconds()/60
+    minutes,label,status=window
     if not eligible(bid,ask,minutes):
         return None
     minimum=num(b.get("min_order_size"))
@@ -2641,15 +2729,20 @@ def late_plan(m,t,name,b,history,now):
     capital=q*(ask+f);profit=q-capital
     h=stability(history,now.timestamp(),900)
     warn=warnings(m,bid,ask,minimum,a[0][1],h,0)
+    if status:
+        warn=[w for w in warn if not w.startswith("спортивное событие:")]
+        warn.append("Игровой таймер не равен времени до закрытия торгов: возможны остановки, добавленное время, овертайм и раннее закрытие.")
     lines=[f"  Купить {q} × {name} по {price(ask)} | {link(m)}",
-           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; до endDate {minutes:.1f} мин.",
+           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; {label}: {minutes:.1f} мин.",
            f"  При проигрыше убыток {money(capital)}. Исход и фактическое окончание не подтверждены."]
+    if status:
+        lines.append("  Статус матча: "+status)
     if h:
         lines.append(f"  История 15 мин: {h['n']} замеров; минимум {h['minimum']*100:.2f}¢; падение от пика {h['drawdown']*100:.2f} п.п.")
     else:
         lines.append("  Недостаточно истории для оценки устойчивости цены.")
     return dict(profit=profit,capital=capital,fees=q*f,roi=profit/capital*100,lines=lines,
-                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),review="; ".join(warn))
+                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),review="; ".join(warn),late_minutes=minutes)
 
 
 def swing_plan(m,t,name,b,history,now):
@@ -2783,13 +2876,21 @@ class Research:
 
     def configure(self,data):
         old=self.data
+        # Prefer the newest full event state over nested/stale market metadata.
+        for mid,m in data["markets"].items():
+            related=[]
+            for e in m.get("events") or []:
+                current=data["events"].get(str(e.get("id")),{})
+                related.append({**e,**current} if str(current.get("updatedAt") or "")>=str(e.get("updatedAt") or "") else {**current,**e})
+            if related:
+                data["markets"][mid]={**m,"events":related}
         # Price-only metadata (volume etc.) may change every request. Rebuild
         # logical structures only if a relevant market or group changes.
         def signature(m):
             return tuple(str(m.get(k)) for k in ("question","description","resolutionSource","endDate","closed",
                 "acceptingOrders","archived","outcomes","clobTokenIds","negRisk","negRiskMarketID","feesEnabled",
                 "feeSchedule","sportsMarketType","gameId","line","groupItemTitle","slug"))+(
-                tuple((str(e.get("id")),str(e.get("endDate")),str(e.get("slug"))) for e in m.get("events") or []),)
+                tuple((str(e.get("id")),str(e.get("endDate")),str(e.get("slug")),str(e.get("ended"))) for e in m.get("events") or []),)
         same_day=old is not None and old["date"]==data["date"]
         same=same_day and old["markets"].keys()==data["markets"].keys() and old["event_market_ids"]==data["event_market_ids"] and all(
             signature(m)==signature(old["markets"][mid]) for mid,m in data["markets"].items()) and all(
@@ -3128,7 +3229,11 @@ class Research:
     def valid(self,r,now):
         if not all(t in self.books and fresh(self.books[t],now) for t in r["tokens"]):
             return False
-        return all(active(self.data["markets"][mid],now) for mid in r["ids"])
+        if not all(active(self.data["markets"][mid],now) for mid in r["ids"]):
+            return False
+        if "late_minutes" in r:
+            return all(late_window(self.data["markets"][mid],now,end(self.data["markets"][mid])) is not None for mid in r["ids"])
+        return True
 
     def volume24(self,r):
         values=[num(self.data["markets"][m].get("volume24hr")) for m in r["ids"]]
@@ -3153,12 +3258,15 @@ class Research:
             if by_expiry:
                 expiries=[end(markets[m]) for m in r["ids"]]
                 expiry=min(x.timestamp() for x in expiries) if expiries and all(expiries) else float("inf")
+                if "late_minutes" in r:
+                    clock=late_window(markets[r["ids"][0]],now_utc(),end(markets[r["ids"][0]]))
+                    expiry=now_utc().timestamp()+clock[0]*60 if clock else float("inf")
                 return (expiry,*volume_key,*stable_key)
             return (*volume_key,*stable_key)
         return sorted(unique.values(),key=sort_key)[:REPORT_LIMIT]
 
     def render(self,title,rows,now,extra="",by_expiry=False):
-        ranking=("по ближайшему плановому окончанию (endDate), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
+        ranking=("по ближайшему окончанию (для спорта — оставшееся игровое время, не время закрытия торгов), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
                f"Taker. TOP-{REPORT_LIMIT} {ranking}. Показано: {len(rows)}/{REPORT_LIMIT}. До 100 USD капитала на сценарий.",
                "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.",
@@ -3170,7 +3278,13 @@ class Research:
             ends=[end(m[x]) for x in mids]
             et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
             lines.append(f"\n{i}. {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
-            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; endDate {et} DE.")
+            timing=f"endDate {et} DE"
+            if any(is_game(m[x]) for x in mids):
+                timing="спортивный рынок: endDate может быть началом матча"
+                if by_expiry:
+                    window=late_window(m[mids[0]],now,end(m[mids[0]]))
+                    timing=f"{window[1]}: {window[0]:.1f} мин" if window else "текущее окончание неизвестно"
+            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; {timing}.")
             lines.extend(r["lines"])
             if r["review"]:
                 lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
@@ -3218,7 +3332,7 @@ class Research:
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
-                               "Отбор: рыночная оценка 95–99,9%, 0–120 мин до endDate. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
+                               "Отбор: рыночная оценка 95–99,9%; обычные рынки 0–120 мин до endDate; спорт — только подтверждённая заключительная фаза всего матча по Gamma. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
             self.last_count=len(arb)+len(mm)+len(late)
         else:
             texts=tuple(f"{n}\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n" for n in FILES)

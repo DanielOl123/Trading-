@@ -13,7 +13,7 @@ from collector import ZONE, token_ids, get_books, cache_markets, tradable_tokens
 from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
 from optimizer import groups, market_pairs, instruments, solve, solver_health
 from dynamics import database, ingest, series_metrics
-from late_entry import eligible, stability, warnings
+from late_entry import eligible, stability, warnings, market_open, late_window, is_game, game_state
 from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
 from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
@@ -53,8 +53,7 @@ def fresh(wrapper, now):
 
 
 def active(m,now):
-    e=end(m)
-    return m.get("closed") is False and m.get("acceptingOrders") is True and m.get("archived") is not True and (e is None or e>now)
+    return market_open(m,now,end(m))
 
 
 def fingerprint(wrapper,sides=("asks","bids")):
@@ -119,11 +118,11 @@ def basket(spec,books,markets,budget=BUDGET):
 
 def late_plan(m,t,name,b,history,now):
     a,d=levels(b,"asks"),levels(b,"bids")
-    expiry=end(m)
-    if not a or not d or expiry is None:
+    window=late_window(m,now,end(m))
+    if not a or not d or window is None:
         return None
     ask,bid=a[0][0],d[0][0]
-    minutes=(expiry-now).total_seconds()/60
+    minutes,label,status=window
     if not eligible(bid,ask,minutes):
         return None
     minimum=num(b.get("min_order_size"))
@@ -136,15 +135,20 @@ def late_plan(m,t,name,b,history,now):
     capital=q*(ask+f);profit=q-capital
     h=stability(history,now.timestamp(),900)
     warn=warnings(m,bid,ask,minimum,a[0][1],h,0)
+    if status:
+        warn=[w for w in warn if not w.startswith("спортивное событие:")]
+        warn.append("Игровой таймер не равен времени до закрытия торгов: возможны остановки, добавленное время, овертайм и раннее закрытие.")
     lines=[f"  Купить {q} × {name} по {price(ask)} | {link(m)}",
-           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; до endDate {minutes:.1f} мин.",
+           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; {label}: {minutes:.1f} мин.",
            f"  При проигрыше убыток {money(capital)}. Исход и фактическое окончание не подтверждены."]
+    if status:
+        lines.append("  Статус матча: "+status)
     if h:
         lines.append(f"  История 15 мин: {h['n']} замеров; минимум {h['minimum']*100:.2f}¢; падение от пика {h['drawdown']*100:.2f} п.п.")
     else:
         lines.append("  Недостаточно истории для оценки устойчивости цены.")
     return dict(profit=profit,capital=capital,fees=q*f,roi=profit/capital*100,lines=lines,
-                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),review="; ".join(warn))
+                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),review="; ".join(warn),late_minutes=minutes)
 
 
 def swing_plan(m,t,name,b,history,now):
@@ -278,13 +282,21 @@ class Research:
 
     def configure(self,data):
         old=self.data
+        # Prefer the newest full event state over nested/stale market metadata.
+        for mid,m in data["markets"].items():
+            related=[]
+            for e in m.get("events") or []:
+                current=data["events"].get(str(e.get("id")),{})
+                related.append({**e,**current} if str(current.get("updatedAt") or "")>=str(e.get("updatedAt") or "") else {**current,**e})
+            if related:
+                data["markets"][mid]={**m,"events":related}
         # Price-only metadata (volume etc.) may change every request. Rebuild
         # logical structures only if a relevant market or group changes.
         def signature(m):
             return tuple(str(m.get(k)) for k in ("question","description","resolutionSource","endDate","closed",
                 "acceptingOrders","archived","outcomes","clobTokenIds","negRisk","negRiskMarketID","feesEnabled",
                 "feeSchedule","sportsMarketType","gameId","line","groupItemTitle","slug"))+(
-                tuple((str(e.get("id")),str(e.get("endDate")),str(e.get("slug"))) for e in m.get("events") or []),)
+                tuple((str(e.get("id")),str(e.get("endDate")),str(e.get("slug")),str(e.get("ended"))) for e in m.get("events") or []),)
         same_day=old is not None and old["date"]==data["date"]
         same=same_day and old["markets"].keys()==data["markets"].keys() and old["event_market_ids"]==data["event_market_ids"] and all(
             signature(m)==signature(old["markets"][mid]) for mid,m in data["markets"].items()) and all(
@@ -623,7 +635,11 @@ class Research:
     def valid(self,r,now):
         if not all(t in self.books and fresh(self.books[t],now) for t in r["tokens"]):
             return False
-        return all(active(self.data["markets"][mid],now) for mid in r["ids"])
+        if not all(active(self.data["markets"][mid],now) for mid in r["ids"]):
+            return False
+        if "late_minutes" in r:
+            return all(late_window(self.data["markets"][mid],now,end(self.data["markets"][mid])) is not None for mid in r["ids"])
+        return True
 
     def volume24(self,r):
         values=[num(self.data["markets"][m].get("volume24hr")) for m in r["ids"]]
@@ -648,12 +664,15 @@ class Research:
             if by_expiry:
                 expiries=[end(markets[m]) for m in r["ids"]]
                 expiry=min(x.timestamp() for x in expiries) if expiries and all(expiries) else float("inf")
+                if "late_minutes" in r:
+                    clock=late_window(markets[r["ids"][0]],now_utc(),end(markets[r["ids"][0]]))
+                    expiry=now_utc().timestamp()+clock[0]*60 if clock else float("inf")
                 return (expiry,*volume_key,*stable_key)
             return (*volume_key,*stable_key)
         return sorted(unique.values(),key=sort_key)[:REPORT_LIMIT]
 
     def render(self,title,rows,now,extra="",by_expiry=False):
-        ranking=("по ближайшему плановому окончанию (endDate), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
+        ranking=("по ближайшему окончанию (для спорта — оставшееся игровое время, не время закрытия торгов), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
                f"Taker. TOP-{REPORT_LIMIT} {ranking}. Показано: {len(rows)}/{REPORT_LIMIT}. До 100 USD капитала на сценарий.",
                "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.",
@@ -665,7 +684,13 @@ class Research:
             ends=[end(m[x]) for x in mids]
             et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
             lines.append(f"\n{i}. {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
-            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; endDate {et} DE.")
+            timing=f"endDate {et} DE"
+            if any(is_game(m[x]) for x in mids):
+                timing="спортивный рынок: endDate может быть началом матча"
+                if by_expiry:
+                    window=late_window(m[mids[0]],now,end(m[mids[0]]))
+                    timing=f"{window[1]}: {window[0]:.1f} мин" if window else "текущее окончание неизвестно"
+            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; {timing}.")
             lines.extend(r["lines"])
             if r["review"]:
                 lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
@@ -713,7 +738,7 @@ class Research:
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
-                               "Отбор: рыночная оценка 95–99,9%, 0–120 мин до endDate. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
+                               "Отбор: рыночная оценка 95–99,9%; обычные рынки 0–120 мин до endDate; спорт — только подтверждённая заключительная фаза всего матча по Gamma. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
             self.last_count=len(arb)+len(mm)+len(late)
         else:
             texts=tuple(f"{n}\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n" for n in FILES)

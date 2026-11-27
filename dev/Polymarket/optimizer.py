@@ -11,6 +11,7 @@ from pathlib import Path
 from collector import token_ids, get_books, ZONE
 from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
 from legacy_scanner import implication_pairs, threshold_spec
+from late_entry import market_open
 
 ZERO=D(0)
 UNIT=D("0.01")
@@ -19,7 +20,7 @@ UNIT=D("0.01")
 def market_pairs(data, now):
     pairs={}
     for mid,m in data["markets"].items():
-        if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True or (end(m) and end(m)<=now):
+        if not market_open(m,now,end(m)):
             continue
         ts,ns=token_ids(m),names(m)
         if len(ts)==len(ns)==2 and len(set(ts))==2:

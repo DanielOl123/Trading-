@@ -1,5 +1,7 @@
 """Late entry screening: market price is not calibrated probability."""
 from decimal import Decimal as D
+from datetime import datetime
+import re
 
 LOW=D(".95")
 HIGH=D(".999")
@@ -46,3 +48,88 @@ def warnings(m,bid,ask,minimum,depth,history,quote_age):
     if m.get("sportsMarketType") or m.get("gameId") or m.get("gameStartTime"):
         result.append("спортивное событие: endDate может означать начало, а не конец")
     return result
+
+
+# Gamma already exposes game state. No external scores or API keys are needed.
+CLOCK_MAX_AGE=180
+SOCCER_FINAL_MINUTE=75
+CLOCK_FINAL_MINUTES=10
+
+def parse_time(value):
+    try:
+        dt=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+        return dt if dt.tzinfo else None
+    except (ValueError,TypeError):
+        return None
+
+
+def is_game(m):
+    return bool(m.get("sportsMarketType") or m.get("gameId") or m.get("gameStartTime") or
+                any(e.get("gameId") or e.get("startTime") and e.get("teams") for e in m.get("events") or []))
+
+
+def game_state(m):
+    events=[e for e in m.get("events") or [] if e.get("gameId") or e.get("startTime") and e.get("teams")]
+    # Use the newest observation; when equal prefer an explicitly ended game.
+    return max(events,key=lambda e:(str(e.get("updatedAt") or ""),e.get("ended") is True),default={})
+
+
+def market_open(m,now,expiry):
+    if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True:
+        return False
+    if is_game(m):
+        e=game_state(m)
+        if e.get("ended") is True:
+            return False
+        # The scheduled kickoff is not the closing time of an order book.
+        # A match without status may still be tradable; late entry is stricter.
+        if e.get("live") is True or parse_time(m.get("gameStartTime") or e.get("startTime")):
+            return True
+    return expiry is None or expiry>now
+
+
+def late_window(m,now,expiry):
+    """Return (minutes, label, status) or None; sports only verified live final phase.
+    Remaining game clock is NOT elapsed wall time or guaranteed trading cutoff.
+    """
+    if not is_game(m):
+        if expiry is None:
+            return None
+        minutes=(expiry-now).total_seconds()/60
+        return (minutes,"до endDate","") if 0<minutes<=MAX_MINUTES else None
+    e=game_state(m)
+    start=parse_time(e.get("startTime") or m.get("gameStartTime"))
+    updated=parse_time(e.get("updatedAt"))
+    if e.get("live") is not True or e.get("ended") is True or not start or start>now or not updated:
+        return None
+    if not 0<=(now-updated).total_seconds()<=CLOCK_MAX_AGE:
+        return None
+    typ=str(m.get("sportsMarketType") or "").casefold()
+    # User requests the end of the entire game, not a half, quarter or map.
+    if re.search(r"(^|_)(first_half|second_half|halftime|q[1-4]|p[1-3]|quarter|period|map|set)(_|$)",typ):
+        return None
+    period=str(e.get("period") or "").strip().upper()
+    elapsed=str(e.get("elapsed") or "").strip()
+    sport=e.get("sport") or {}
+    league=str(sport.get("sport") or "") if isinstance(sport,dict) else str(sport)
+    tags={str(t.get("slug","")).casefold() for t in e.get("tags") or [] if isinstance(t,dict)}
+    minutes=None
+    if "soccer" in tags and period in {"2H","H2","2ND HALF"}:
+        match=re.fullmatch(r"(\d{1,3})(?:\+(\d{1,2}))?'?",elapsed)
+        if match:
+            minute=int(match.group(1))
+            if SOCCER_FINAL_MINUTE<=minute<90:
+                minutes=90-minute
+            # At 90+ added time is unknown; do not pretend zero means closing.
+    elif league in {"nba","wnba","cbb","cwbb","nfl","cfb","nhl"}:
+        final=(period in {"Q4","4Q"} if league in {"nba","wnba","cwbb","nfl","cfb"} else
+               period in {"H2","2H"} if league=="cbb" else period in {"P3","3P"})
+        clock=re.fullmatch(r"(\d{1,2}):([0-5]\d)",elapsed)
+        if final and clock:
+            minutes=int(clock.group(1))+int(clock.group(2))/60
+            if not 0<minutes<=CLOCK_FINAL_MINUTES:
+                minutes=None
+    if minutes is None:
+        return None
+    status=f"{period}, таймер {elapsed}; счёт {e.get('score') or 'неизвестен'}; данные {updated.isoformat()}"
+    return (minutes,"игровое время до конца основного времени",status)
