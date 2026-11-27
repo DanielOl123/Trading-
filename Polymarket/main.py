@@ -15,8 +15,8 @@ from urllib.request import Request, urlopen
 
 GAMMA = "https://gamma-api.polymarket.com/events/keyset"
 CLOB = "https://clob.polymarket.com/books"
-MIN_VOLUME = Decimal("10000")
-MIN_EDGE = Decimal("0.02")
+MIN_VOLUME = Decimal("5000")
+MIN_EDGE = Decimal("0.005")
 SCAN_INTERVAL = 30
 TIMEZONE = "Europe/Berlin"
 
@@ -328,7 +328,7 @@ def main():
     parser.add_argument("--events", type=int, help="Ограничить число событий для быстрой проверки")
     parser.add_argument("--slug", help="Проверить одно событие по slug из ссылки Polymarket")
     parser.add_argument("--min-edge", type=Decimal, default=MIN_EDGE,
-                        help="Минимальная доля от выплаты, например 0.02 для 2%%")
+                        help="Минимальная доля от выплаты, например 0.005 для 0.5%%")
     parser.add_argument("--interval", type=int, default=SCAN_INTERVAL,
                         help="Пауза между сканированиями в секундах (по умолчанию 30)")
     parser.add_argument("--once", action="store_true", help="Выполнить один проход")
@@ -338,7 +338,7 @@ def main():
     if args.events is not None and args.events < 1:
         parser.error("--events должен быть положительным")
     if not args.min_edge.is_finite() or not MIN_EDGE <= args.min_edge <= 1:
-        parser.error("--min-edge должен быть в диапазоне от 0.02 до 1")
+        parser.error("--min-edge должен быть в диапазоне от 0.005 до 1")
 
     try:
         zone = ZoneInfo(TIMEZONE)

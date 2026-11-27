@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 from main import eligible_pair, implication_pairs, market_on_day, scan
 
 
-def market(i, question, description, volume=10001, end="2026-11-27T23:30:00Z"):
+def market(i, question, description, volume=5001, end="2026-11-27T23:30:00Z"):
     return {"id": str(i), "question": question, "description": description,
             "endDate": end, "resolutionSource": "Source", "closed": False,
             "acceptingOrders": True, "volumeNum": volume, "outcomes": ["Yes", "No"],
@@ -22,7 +22,7 @@ class ScannerTests(unittest.TestCase):
         m = market(1, "Q", "R", end="2026-11-26T23:30:00Z")
         self.assertTrue(market_on_day(m, {}, self.today, self.zone))
         self.assertIsNotNone(eligible_pair(m, {}, self.today, self.zone))
-        m["volumeNum"] = 10000
+        m["volumeNum"] = 5000
         self.assertIsNone(eligible_pair(m, {}, self.today, self.zone))
         m["endDate"] = "2026-11-27T23:30:00Z"
         self.assertFalse(market_on_day(m, {}, self.today, self.zone))
