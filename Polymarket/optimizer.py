@@ -236,6 +236,8 @@ def write_report(data,out,refresh=False,budgets=(D(10),D(100),D(1000))):
                 review.append(g["label"]+": ошибка повторного запроса "+str(exc))
         for mode,budget,r in found:
             reason=g["review"]
+            if data.get("metadata_cache_hit"):
+                reason+=" Метаданные из кэша; проверить статус и правила."
             rechecked=False
             if fresh is not None:
                 new=solve(instruments(g,data,fresh,mode,budget,pairs),len(g["states"]),budget)

@@ -1,5 +1,9 @@
 """Read-only daily Polymarket snapshot; no volume, margin or outcome filters."""
 import gzip
+import os
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from collections import deque
 import json
 import time
 from datetime import date, datetime, time as wall_time, timedelta, timezone
@@ -7,11 +11,18 @@ from decimal import Decimal
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 GAMMA = "https://gamma-api.polymarket.com"
 CLOB = "https://clob.polymarket.com/books"
+BOOK_WORKERS = 12
+GAMMA_WORKERS = 6
+CACHE_SECONDS = 180
+_LOCAL = threading.local()
+_LOCK = threading.Lock()
+_REQUESTS = {"gamma": deque(), "books": deque()}
+_RATE = {"gamma": 15, "books": 20}  # conservative local caps, requests/second
+
 try:
     ZONE = ZoneInfo("Europe/Berlin")
 except Exception as exc:
@@ -25,29 +36,50 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def fetch(url, payload=None):
-    headers = {"Accept": "application/json", "Accept-Encoding": "gzip",
-               "User-Agent": "daily-market-research/1.0"}
-    body = None
-    if payload is not None:
-        headers["Content-Type"] = "application/json"
-        body = json.dumps(payload).encode()
+def throttle(kind):
+    while True:
+        with _LOCK:
+            now=time.monotonic()
+            q=_REQUESTS[kind]
+            while q and now-q[0]>=1:
+                q.popleft()
+            if len(q)<_RATE[kind]:
+                q.append(now)
+                return
+            delay=max(.005,1-(now-q[0]))
+        time.sleep(delay)
+
+
+def session():
+    import requests
+    if not hasattr(_LOCAL,"session"):
+        s=requests.Session()
+        s.headers.update({"Accept":"application/json","User-Agent":"daily-market-research/2.0"})
+        _LOCAL.session=s
+    return _LOCAL.session
+
+
+def fetch(url,payload=None):
+    import requests
+    kind="books" if url==CLOB else "gamma"
     for attempt in range(5):
+        throttle(kind)
         try:
-            with urlopen(Request(url, data=body, headers=headers), timeout=45) as res:
-                raw = res.read()
-                if res.headers.get("Content-Encoding") == "gzip":
-                    raw = gzip.decompress(raw)
-                return json.loads(raw)
-        except HTTPError as exc:
-            if exc.code not in (429, 500, 502, 503, 504) or attempt == 4:
-                raise
-            delay = exc.headers.get("Retry-After", "")
-            time.sleep(min(60, int(delay)) if delay.isdigit() else 2 ** attempt)
-        except (URLError, TimeoutError):
-            if attempt == 4:
-                raise
-            time.sleep(2 ** attempt)
+            with session().request("GET" if payload is None else "POST",url,json=payload,timeout=(10,45)) as response:
+                if response.status_code>=400:
+                    code=response.status_code
+                    if code not in (429,500,502,503,504) or attempt==4:
+                        raise HTTPError(url,code,response.reason,response.headers,None)
+                    retry=response.headers.get("Retry-After","")
+                    delay=min(60,int(retry)) if retry.isdigit() else 2**attempt
+                else:
+                    return response.json()
+        except requests.RequestException as exc:
+            if attempt==4:
+                raise URLError(str(exc)) from exc
+            delay=2**attempt
+        time.sleep(delay)
+
 
 
 def pages(kind, params):
@@ -95,78 +127,122 @@ def event_meta(event):
 
 
 def collect_markets(today):
-    start = datetime.combine(today, wall_time.min, ZONE)
-    stop = datetime.combine(today + timedelta(days=1), wall_time.min, ZONE)
-    window = {"end_date_min": (start - timedelta(days=1)).astimezone(timezone.utc).isoformat(),
-              "end_date_max": (stop + timedelta(days=1)).astimezone(timezone.utc).isoformat()}
-    markets, events, group_members, sources = {}, {}, {}, {}
-    for status in ("false", "true"):
-        count = 0
-        for market in pages("markets", dict(window, closed=status, include_tag="true")):
-            count += 1
-            related = market.get("events") or []
-            if local_day(market.get("endDate")) == today or (not market.get("endDate") and any(
-                    local_day(e.get("endDate")) == today for e in related if isinstance(e, dict))):
-                markets[str(market["id"])] = market
-                for event in related:
-                    if isinstance(event, dict) and event.get("id") is not None:
-                        events[str(event["id"])] = event_meta(event)
-        sources[f"markets_closed_{status}_window"] = count
-    for event in pages("events", dict(window, closed="any")):
-        eid = str(event["id"])
-        nested = event.get("markets") or []
-        selected = [m for m in nested if local_day(m.get("endDate") or event.get("endDate")) == today]
-        if not selected:
-            continue
-        events[eid] = event_meta(event)
-        group_members[eid] = [str(m["id"]) for m in nested]
-        for market in selected:
-            mid = str(market["id"])
-            merged = {**market, **markets.get(mid, {})}
-            related = {str(e["id"]): event_meta(e) for e in
-                       (merged.get("events") or []) if isinstance(e, dict) and e.get("id") is not None}
-            related[eid] = event_meta(event)
-            merged["events"] = list(related.values())
-            markets[mid] = merged
-    missing_events = {str(e["id"]) for m in markets.values() for e in (m.get("events") or [])
-                      if isinstance(e, dict) and e.get("id") is not None} - group_members.keys()
-    ids = sorted(missing_events)
-    for offset in range(0, len(ids), 50):
-        for event in pages("events", {"id": ids[offset:offset+50], "closed": "any"}):
-            eid = str(event["id"])
-            events[eid] = event_meta(event)
-            group_members[eid] = [str(m["id"]) for m in event.get("markets") or []]
-    return markets, events, group_members, sources
+    start=datetime.combine(today,wall_time.min,ZONE)
+    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE)
+    # Preserve the original broad window and exact local-day check. Do not
+    # silently lose markets with date-only or event-fallback timestamps.
+    window={"end_date_min":(start-timedelta(days=1)).astimezone(timezone.utc).isoformat(),
+            "end_date_max":(stop+timedelta(days=1)).astimezone(timezone.utc).isoformat()}
+    markets,events,group_members,sources={},{},{},{}
+    def market_stream(status):
+        count=0;selected={};related_events={}
+        for m in pages("markets",dict(window,closed=status,include_tag="true")):
+            count+=1
+            related=m.get("events") or []
+            if local_day(m.get("endDate"))==today or (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
+                selected[str(m["id"])]=m
+                for e in related:
+                    if isinstance(e,dict) and e.get("id") is not None:
+                        related_events[str(e["id"])]=event_meta(e)
+        return count,selected,related_events
+    def event_stream():
+        found=[]
+        for e in pages("events",dict(window,closed="any")):
+            nested=e.get("markets") or []
+            if any(local_day(m.get("endDate") or e.get("endDate"))==today for m in nested):
+                found.append(e)
+        return found
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        jobs={s:pool.submit(market_stream,s) for s in ("false","true")}
+        events_job=pool.submit(event_stream)
+        for status in ("false","true"):
+            count,ms,es=jobs[status].result()
+            markets.update(ms);events.update(es)
+            sources[f"markets_closed_{status}_window"]=count
+        all_events=events_job.result()
+    for e in all_events:
+        eid=str(e["id"]);nested=e.get("markets") or []
+        selected=[m for m in nested if local_day(m.get("endDate") or e.get("endDate"))==today]
+        events[eid]=event_meta(e)
+        group_members[eid]=[str(m["id"]) for m in nested]
+        for m in selected:
+            mid=str(m["id"])
+            merged={**m,**markets.get(mid,{})}
+            related={str(x["id"]):event_meta(x) for x in merged.get("events") or [] if isinstance(x,dict) and x.get("id") is not None}
+            related[eid]=event_meta(e);merged["events"]=list(related.values())
+            markets[mid]=merged
+    ids=sorted({str(e["id"]) for m in markets.values() for e in m.get("events") or [] if isinstance(e,dict) and e.get("id") is not None}-group_members.keys())
+    def group_batch(batch):
+        return list(pages("events",{"id":batch,"closed":"any"}))
+    with ThreadPoolExecutor(max_workers=GAMMA_WORKERS) as pool:
+        for batch in pool.map(group_batch,[ids[i:i+50] for i in range(0,len(ids),50)]):
+            for e in batch:
+                eid=str(e["id"]);events[eid]=event_meta(e)
+                group_members[eid]=[str(m["id"]) for m in e.get("markets") or []]
+    return markets,events,group_members,sources
 
 
-def get_books(tokens):
-    books, missing, errors = {}, [], []
-    def batch(ids):
-        stamp = utc_now()
+def cache_markets(today,path,ttl=CACHE_SECONDS):
+    """Reuse metadata only, never reuse quotes. Date and TTL are explicit."""
+    now=time.time()
+    if ttl>0 and path.exists():
         try:
-            rows = fetch(CLOB, [{"token_id": t} for t in ids])
+            with gzip.open(path,"rt",encoding="utf-8") as fh:
+                cached=json.load(fh)
+            age=now-cached["collected_at"]
+            if cached.get("schema")==1 and cached.get("date")==today.isoformat() and 0<=age<ttl:
+                return (*cached["data"],True,age)
+        except (OSError,ValueError,TypeError,KeyError):
+            pass
+    data=collect_markets(today)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(".tmp")
+    with gzip.open(tmp,"wt",encoding="utf-8",compresslevel=3) as fh:
+        json.dump({"schema":1,"date":today.isoformat(),"collected_at":time.time(),"data":data},fh,ensure_ascii=False,separators=(",",":"))
+    tmp.replace(path)
+    return (*data,False,0)
+
+
+def tradable_tokens(markets):
+    # Closed or explicitly non-accepting markets retain all metadata. Tokens
+    # shared with an open market are requested. Unknown status is not skipped.
+    all_tokens={t for m in markets.values() for t in token_ids(m)}
+    requested={t for m in markets.values() if m.get("closed") is not True and m.get("acceptingOrders") is not False and m.get("archived") is not True for t in token_ids(m)}
+    return sorted(requested),sorted(all_tokens-requested)
+
+
+
+def get_books(tokens,workers=BOOK_WORKERS):
+    tokens=list(dict.fromkeys(tokens))
+    def batch(ids):
+        started=utc_now()
+        try:
+            rows=fetch(CLOB,[{"token_id":t} for t in ids])
         except HTTPError as exc:
-            if exc.code in (400, 404, 422):
-                if len(ids) > 1:
-                    n = len(ids) // 2
-                    batch(ids[:n])
-                    batch(ids[n:])
-                else:
-                    missing.append(ids[0])
-                    errors.append({"token_id": ids[0], "http_status": exc.code})
-                return
+            if exc.code in (400,404,422):
+                if len(ids)>1:
+                    n=len(ids)//2
+                    left,lm,le=batch(ids[:n]);right,rm,re=batch(ids[n:])
+                    return {**left,**right},lm+rm,le+re
+                return {},ids,[{"token_id":ids[0],"http_status":exc.code}]
             raise
-        if not isinstance(rows, list):
+        if not isinstance(rows,list):
             raise ValueError("Unexpected CLOB response")
-        wanted = set(ids)
+        received=utc_now();wanted=set(ids);books={}
         for book in rows:
-            token = str(book.get("asset_id"))
+            token=str(book.get("asset_id"))
             if token in wanted:
-                books[token] = {"requested_at": stamp, "received_at": utc_now(), "book": book}
-        missing.extend(t for t in ids if t not in books)
-    for offset in range(0, len(tokens), 100):
-        batch(tokens[offset:offset+100])
-    return books, sorted(set(missing)), errors
+                books[token]={"requested_at":started,"received_at":received,"book":book}
+        return books,[t for t in ids if t not in books],[]
+    chunks=[tokens[i:i+100] for i in range(0,len(tokens),100)]
+    books,missing,errors={},[],[]
+    if not chunks:
+        return books,missing,errors
+    with ThreadPoolExecutor(max_workers=min(workers,len(chunks))) as pool:
+        for b,m,e in pool.map(batch,chunks):
+            books.update(b);missing.extend(m);errors.extend(e)
+    return books,sorted(set(missing)),errors
+
 
 
 def quote(book, side):
@@ -190,22 +266,31 @@ def write_json(path, data):
                     encoding="utf-8")
 
 
-def export(out):
-    started = utc_now()
-    today = datetime.now(ZONE).date()
-    markets, events, memberships, sources = collect_markets(today)
-    tokens = sorted({t for m in markets.values() for t in token_ids(m)})
-    print(f"{today}: {len(markets)} markets, {len(tokens)} tokens", flush=True)
-    books, missing, errors = get_books(tokens)
+def export(out,cache_seconds=CACHE_SECONDS,compact=False):
+    started=utc_now()
+    clock=time.perf_counter()
+    today=datetime.now(ZONE).date()
+    markets,events,memberships,sources,cache_hit,cache_age=cache_markets(today,out/"market-cache.json.gz",cache_seconds)
+    metadata_seconds=time.perf_counter()-clock
+    tokens,skipped=tradable_tokens(markets)
+    print(f"{today}: {len(markets)} markets, {len(tokens)} requested tokens, {len(skipped)} intentionally skipped; metadata cache={cache_hit}",flush=True)
+    clock=time.perf_counter()
+    books,missing,errors=get_books(tokens)
+    books_seconds=time.perf_counter()-clock
     if datetime.now(ZONE).date() != today:
         raise RuntimeError("Local date changed during collection; retry.")
     full = {"schema": 1, "date": today.isoformat(), "timezone": str(ZONE),
             "started_at": started, "finished_at": utc_now(), "sources": sources,
             "markets": markets, "events": events, "event_market_ids": memberships,
-            "books": books, "missing_books": missing, "book_errors": errors}
+            "books": books, "missing_books": missing, "book_errors": errors,
+            "skipped_books": skipped, "requested_token_count": len(tokens),
+            "metadata_cache_hit":cache_hit,"metadata_cache_age_seconds":round(cache_age,2),
+            "timings":{"metadata_seconds":round(metadata_seconds,3),"books_seconds":round(books_seconds,3)}}
     write_json(out / "snapshot.json", full)
+    clock=time.perf_counter()
     index = []
-    for mid, market in sorted(markets.items()):
+    skipped_set=set(skipped)
+    for mid, market in sorted(markets.items()) if not compact else []:
         related = [str(e["id"]) for e in market.get("events") or []
                    if isinstance(e, dict) and e.get("id") is not None]
         ids = token_ids(market)
@@ -225,24 +310,25 @@ def export(out):
              "timestamp": books[t]["book"].get("timestamp"),
              "min_order_size": books[t]["book"].get("min_order_size"),
              "received_at": books[t]["received_at"]}
-            if t in books else {"token_id": t, "missing": True} for t in ids]})
+            if t in books else {"token_id":t,"skipped":True} if t in skipped_set else {"token_id": t, "missing": True} for t in ids]})
         index.append(item)
     chunks = []
     for offset in range(0, len(index), 25):
         filename = f"index/{offset//25:04d}.json"
         write_json(out / filename, index[offset:offset+25])
         chunks.append(filename)
-    for eid in sorted(events):
+    for eid in sorted(events) if not compact else []:
         if eid.isdecimal():
             write_json(out / f"events/{eid}.json",
                        {"event": events[eid], "market_ids": memberships.get(eid)})
     manifest = {k: full[k] for k in ("schema", "date", "timezone", "started_at",
                                      "finished_at", "sources")}
-    manifest.update({"market_count": len(markets), "token_count": len(tokens),
+    manifest.update({"market_count": len(markets), "token_count": len(tokens)+len(skipped), "requested_token_count":len(tokens),"skipped_book_count":len(skipped),
                      "book_count": len(books), "missing_book_count": len(missing),
                      "index_files": chunks, "full_snapshot_artifact": "snapshot.json",
                      "market_date_rule": "market.endDate; event.endDate fallback; Europe/Berlin",
-                     "snapshot_not_history": True})
+                     "snapshot_not_history": True,"compact":compact,"metadata_cache_hit":cache_hit,
+                     "metadata_cache_age_seconds":round(cache_age,2),"timings":{**full["timings"],"export_seconds":round(time.perf_counter()-clock,3)}})
     write_json(out / "manifest.json", manifest)
     print(json.dumps(manifest, ensure_ascii=False), flush=True)
     return full

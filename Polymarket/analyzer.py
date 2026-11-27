@@ -1,5 +1,6 @@
 """Read-only scanner. Uses existing public Polymarket books; no orders or new APIs."""
 import argparse
+import time
 import json
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -331,6 +332,7 @@ def run(data,out,prior=None,refresh=False):
     out=technical_dir(public)
     if prior is None or prior == public/"history.json":
         prior=out/"history.json"
+    analysis_clock=time.perf_counter()
     markets=data["markets"];now=datetime.now(timezone.utc) if refresh else stamp(data["finished_at"])
     initial=[];count=0
     for spec in specs(data,now):
@@ -340,6 +342,8 @@ def run(data,out,prior=None,refresh=False):
             initial.append((spec,r))
     rows=list(recheck(initial,markets)) if refresh else [r for _,r in initial]
     for r in rows:
+        if data.get("metadata_cache_hit"):
+            r["review"]+=" Метаданные из кэша: перед сделкой проверить статус и правила рынка."
         if refresh and r["end"] and r["end"]<=datetime.now(timezone.utc):
             r["review"]+=" endDate наступил."
         if r["gap"] is None or r["gap"]>2 or r["book_gap"] is None or r["book_gap"]>5:
@@ -376,10 +380,13 @@ def run(data,out,prior=None,refresh=False):
     stats.update(paper_report(data,out,rows,out/"research.sqlite3"))
     stats["strategy_reports"]=publish(public,out,data,rows,h,format_row)
     requested=len({t for m in markets.values() for t in token_ids(m)})
-    stats["coverage"]={"requested_tokens":requested,"received_books":len(data["books"]),
+    requested=data.get("requested_token_count",requested)
+    stats["coverage"]={"requested_tokens":requested,"received_books":len(data["books"]),"intentionally_skipped":len(data.get("skipped_books",[])),
                        "book_coverage_pct":round(100*len(data["books"])/requested,2) if requested else None,
                        "late_stability_coverage_pct":round(100*stats["late_with_stability"]/stats["late_watch"],2) if stats["late_watch"] else None,
                        "late_technical_pass_pct":round(100*stats["late_without_technical_warnings"]/stats["late_watch"],2) if stats["late_watch"] else None}
+    stats["timings"]={**data.get("timings",{}),"analysis_seconds":round(time.perf_counter()-analysis_clock,3)}
+    stats["metadata_cache_hit"]=data.get("metadata_cache_hit",False)
     (out/"summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(stats,ensure_ascii=False),flush=True)
 
