@@ -98,3 +98,50 @@ class ArbSyncTests(unittest.TestCase):
         with patch("collector.fetch",side_effect=lambda u,p:[{"asset_id":x["token_id"]} for x in p]):
             with self.assertRaisesRegex(ValueError,"analysis failed"):
                 get_books(["1"],on_batch=lambda b,m:(_ for _ in ()).throw(ValueError("analysis failed")))
+
+
+    def test_shared_margin_formula(self):
+        from decimal import Decimal as D
+        from arb_sync import net_terms
+        self.assertEqual(net_terms("Buy",D(1),D(".90"),D(".02")),(D(".92"),D(".08")))
+        self.assertEqual(net_terms("Sell",D(1),D("1.10"),D(".02")),(D(1),D(".08")))
+        self.assertEqual(net_terms("Buy",D(2),D("1.90"),D(".03")),(D("1.93"),D(".07")))
+
+    def test_joint_fresh_requires_same_request_and_fresh_receipts(self):
+        from datetime import datetime,timezone,timedelta
+        from arb_sync import joint_fresh
+        now=datetime.now(timezone.utc)
+        books={t:{"requested_at":now.isoformat(),"received_at":now.isoformat()} for t in ("a","b")}
+        self.assertTrue(joint_fresh(books,["a","b"],now))
+        self.assertFalse(joint_fresh(books,["a","c"],now))
+        books["b"]["received_at"]=(now-timedelta(seconds=31)).isoformat()
+        self.assertFalse(joint_fresh(books,["a","b"],now))
+        books["b"]["received_at"]=now.isoformat()
+        books["b"]["requested_at"]="different request"
+        self.assertFalse(joint_fresh(books,["a","b"],now))
+
+    def test_screen_defers_depth_calculation_to_confirmation(self):
+        import tempfile
+        from pathlib import Path
+        from datetime import datetime,timezone,timedelta
+        from realtime import Research,basket
+        now=datetime.now(timezone.utc)
+        m={"id":"1","question":"Test","closed":False,"acceptingOrders":True,"endDate":(now+timedelta(hours=1)).isoformat(),
+           "clobTokenIds":["10","11"],"outcomes":["Yes","No"],"feesEnabled":False}
+        stamp=now.isoformat()
+        books={t:{"requested_at":stamp,"received_at":stamp,"book":{"min_order_size":"5",
+          "asks":[{"price":".45","size":"2"}],"bids":[{"price":".40","size":"2"}]}} for t in ("10","11")}
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d))
+            try:
+                r.configure({"date":now.date().isoformat(),"markets":{"1":m},"events":{},"event_market_ids":{}})
+                r.books.update(books)
+                with patch("realtime.get_books",return_value=(books,[],[])),patch("realtime.basket",wraps=basket) as calc:
+                    r.assess(0)
+                    self.assertEqual(calc.call_count,0)
+                    r.harvest_verify(wait=True)
+                    self.assertEqual(calc.call_count,1)
+                self.assertEqual(r.diagnostics()["currently_valid_basic"],0)
+                self.assertEqual(len(r.candidates),1)
+            finally:
+                r.close()

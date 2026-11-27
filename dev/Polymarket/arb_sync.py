@@ -33,6 +33,14 @@ def pack_batches(markets,priority=(),limit=100,related=()):
     return batches
 
 
+def net_terms(direction,payout,total,commission):
+    """Capital and guaranteed minimum net margin per equal-sized basket."""
+    if direction=="Buy":
+        capital=total+commission
+        return capital,payout-capital
+    return payout,total-commission-payout
+
+
 def edge(spec,books,markets,cache=None):
     _,legs,payout,direction,_=spec
     total=commission=ZERO
@@ -53,13 +61,25 @@ def edge(spec,books,markets,cache=None):
         if f is None:
             return None,"неизвестная комиссия"
         total+=p;commission+=f
-    value=payout-total-commission if direction=="Buy" else total-commission-payout
+    _,value=net_terms(direction,payout,total,commission)
     return value,"после комиссии нет прибыли" if value<=0 else "положительная цена"
 
 
 def same_request(books,tokens):
     values=[books.get(t,{}).get("requested_at") for t in tokens]
     return bool(values) and all(values) and len(set(values))==1
+
+
+def joint_fresh(books,tokens,now,max_age=30):
+    """One HTTP request, every leg present, no expired/future receipt times."""
+    tokens=tuple(tokens)
+    if not same_request(books,tokens):
+        return False
+    for t in tokens:
+        received=stamp(books[t].get("received_at"))
+        if received is None or not 0<=(now-received).total_seconds()<=max_age:
+            return False
+    return True
 
 
 def receipt_gap(books,tokens):
