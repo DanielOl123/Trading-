@@ -262,7 +262,16 @@ def get_books(tokens,workers=BOOK_WORKERS,on_batch=None,batches=None):
         consume(*batch(chunks[0]))
     else:
         with ThreadPoolExecutor(max_workers=min(workers,len(chunks))) as pool:
-            pending={pool.submit(batch,chunk):chunk for chunk in chunks}
+            # Keep bounded in-flight responses: a slow local callback must
+            # not leave hundreds of already fetched books ageing in a queue.
+            remaining=iter(chunks)
+            pending={}
+            def submit_next():
+                chunk=next(remaining,None)
+                if chunk is not None:
+                    pending[pool.submit(batch,chunk)]=chunk
+            for _ in range(min(workers,len(chunks))):
+                submit_next()
             while pending:
                 done,_=wait(pending,timeout=1,return_when=FIRST_COMPLETED)
                 if not done and on_batch:
@@ -270,11 +279,12 @@ def get_books(tokens,workers=BOOK_WORKERS,on_batch=None,batches=None):
                 for future in done:
                     ids=pending.pop(future)
                     try:
-                        consume(*future.result())
+                        result=future.result()
                     except (OSError,ValueError) as exc:
-                        # Keep scanning independent batches; remove unavailable
-                        # tokens immediately rather than serving stale books.
-                        consume({},ids,[{"token_id":t,"error":str(exc)[:200]} for t in ids])
+                        result=({},ids,[{"token_id":t,"error":str(exc)[:200]} for t in ids])
+                    submit_next()
+                    # Never mislabel an analysis callback exception as HTTP failure.
+                    consume(*result)
     return books,sorted(set(missing)),errors
 
 

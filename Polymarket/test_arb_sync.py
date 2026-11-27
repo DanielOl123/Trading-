@@ -63,3 +63,38 @@ class ArbSyncTests(unittest.TestCase):
                 self.assertIn("Показано: 0/10",(Path(d)/"01_arbitrage.txt").read_text(encoding="utf-8-sig"))
             finally:
                 r.close()
+
+
+    def test_completed_cycle_accounts_for_every_structure_even_old_books(self):
+        import tempfile
+        from pathlib import Path
+        from datetime import datetime,timezone,timedelta
+        from realtime import Research
+        now=datetime.now(timezone.utc)
+        markets={str(i):{"id":str(i),"question":"Test "+str(i),"closed":False,"acceptingOrders":True,
+                         "endDate":(now+timedelta(hours=1)).isoformat(),"clobTokenIds":[str(i*2),str(i*2+1)],
+                         "outcomes":["YES","NO"],"feesEnabled":False} for i in (1,2)}
+        data={"date":now.date().isoformat(),"markets":markets,"events":{},"event_market_ids":{}}
+        stamp=(now-timedelta(seconds=35)).isoformat()
+        books={k:{"requested_at":stamp,"received_at":stamp,"book":{"min_order_size":"5",
+                     "asks":[{"price":".60","size":"100"}],"bids":[{"price":".40","size":"100"}]}} for k in ("2","3","4")}
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d))
+            try:
+                r.configure(data);r.reset_stats()
+                r.update(books)
+                r.finish_coverage()
+                diag=r.diagnostics()
+                self.assertEqual(diag["assessed"],4)
+                self.assertEqual(diag["checked"],2)
+                self.assertEqual(diag["not_yet_assessed"],0)
+                self.assertEqual(sum(diag["reasons"].values()),4)
+                self.assertTrue(diag["complete"])
+                self.assertEqual(diag["currently_valid_basic"],0)
+            finally:
+                r.close()
+
+    def test_callback_error_is_not_a_network_failure(self):
+        with patch("collector.fetch",side_effect=lambda u,p:[{"asset_id":x["token_id"]} for x in p]):
+            with self.assertRaisesRegex(ValueError,"analysis failed"):
+                get_books(["1"],on_batch=lambda b,m:(_ for _ in ()).throw(ValueError("analysis failed")))

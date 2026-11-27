@@ -1,5 +1,7 @@
 """Conservative scenario optimization. Research only; never places orders."""
 from collections import defaultdict
+from functools import lru_cache
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal as D, ROUND_DOWN
 from itertools import product
@@ -134,15 +136,37 @@ def instruments(group, data, books, mode, budget, pairs=None):
     return actions
 
 
-def solve(actions, nstates, budget):
+@lru_cache(maxsize=1)
+def solver_health():
+    """Probe the actual interpreter and native HiGHS backend once per run."""
+    info={"python":sys.executable,"python_version":sys.version.split()[0]}
+    try:
+        import numpy as np
+        import scipy
+        from scipy.optimize import linprog
+        info.update(numpy=np.__version__,scipy=scipy.__version__)
+        probe=linprog([-1.0],bounds=[(0.0,1.0)],method="highs",options={"time_limit":5.0})
+        if not probe.success or abs(float(probe.x[0])-1.0)>1e-6:
+            raise RuntimeError(f"HiGHS self-test: {probe.message}")
+        info["ok"]=True
+    except Exception as exc:
+        info.update(ok=False,error=f"{type(exc).__name__}: {exc}")
+    return info
+
+
+def solve(actions, nstates, budget, diagnostic=None):
     """Maximize worst-case net profit at a configurable capital cap. LP relaxation
     then exact Decimal verification, with aggregate minimum order constraints
     enforced by dropping undersized actions and resolving."""
     import numpy as np
     from scipy.optimize import linprog
     from scipy.sparse import csr_matrix
-    if not actions or not nstates:
+    diagnostic=diagnostic if diagnostic is not None else {}
+    def reject(reason,**details):
+        diagnostic.update(reason=reason,**details)
         return None
+    if not actions or not nstates:
+        return reject("нет торговых инструментов/сценариев")
     n=len(actions)
     cap=[float(a["cap"]) for a in actions]
     constraints=[cap+[0.0]]
@@ -167,8 +191,10 @@ def solve(actions, nstates, budget):
     for _ in range(5):
         res=linprog([0.0]*n+[-1.0],A_ub=csr_matrix(constraints),b_ub=np.asarray(rhs),
                     bounds=bounds,method="highs",options={"time_limit":5.0})
-        if not res.success or res.x[-1]<=1e-7:
-            return None
+        if not res.success:
+            return reject("решатель не завершил модель",solver_code=int(res.status),solver_message=str(res.message))
+        if res.x[-1]<=1e-7:
+            return reject("нет положительного LP-решения",upper_bound=float(res.x[-1]))
         q=[min(a["limit"],max(ZERO,D(str(v)))).quantize(UNIT,rounding=ROUND_DOWN) for a,v in zip(actions,res.x)]
         totals=defaultdict(lambda:ZERO);mins={};indices=defaultdict(list)
         for i,a in enumerate(actions):
@@ -186,16 +212,17 @@ def solve(actions, nstates, budget):
         # split was rounded down more; explicit verification is authoritative.
         for (mid,t),ix in sales.items():
             if sum(q[i] for i in ix)>q[split[mid]]:
-                return None
+                return reject("округление нарушило обеспечение")
         capital=sum(a["cap"]*v for a,v in zip(actions,q))
         revenue=sum(a["revenue"]*v for a,v in zip(actions,q))
         payouts=[sum(a["pay"][j]*v for a,v in zip(actions,q)) for j in range(nstates)]
         profit=min(payouts)+revenue-capital
         if capital<=0 or capital>budget or profit<=0 or min(payouts)<0:
-            return None
+            return reject("проверка Decimal не подтвердила прибыль",profit=str(profit),capital=str(capital))
+        diagnostic.update(reason="положительное решение")
         return dict(actions=[dict(a,quantity=v) for a,v in zip(actions,q) if v],
                     capital=capital,revenue=revenue,payouts=payouts,profit=profit,roi=profit/capital*100)
-    return None
+    return reject("минимальный размер ордера не достигнут")
 
 
 def write_report(data,out,refresh=False,budgets=(D(10),D(100),D(1000))):

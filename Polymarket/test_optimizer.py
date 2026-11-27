@@ -1,6 +1,6 @@
 import unittest
 from decimal import Decimal as D
-from optimizer import solve
+from optimizer import solve, solver_health
 
 class OptimizerTests(unittest.TestCase):
     def test_mixed_cover(self):
@@ -22,3 +22,19 @@ class OptimizerTests(unittest.TestCase):
         r=solve([split,s1,s2],2,D(10))
         self.assertEqual(r["capital"],D(10))
         self.assertEqual(r["profit"],D(2))
+
+
+    def test_native_solver_health(self):
+        status=solver_health()
+        self.assertTrue(status["ok"],status)
+
+    def test_group_can_use_available_tokens_and_keep_all_states(self):
+        from realtime import solve_group
+        data={"markets":{"1":{"question":"A","feesEnabled":False},"2":{"question":"B","feesEnabled":False}}}
+        g={"ids":["1","2"],"states":[(1,0),(0,1)],"review":"","label":"Two exclusive outcomes"}
+        def b(p):
+            return {"book":{"min_order_size":"5","asks":[{"price":p,"size":"100"}],"bids":[]}}
+        result=solve_group(g,data,{"11":b(".40"),"21":b(".40")},{"1":("11","12"),"2":("21","22")})
+        self.assertIsNotNone(result)
+        self.assertEqual(set(result["tokens"]),{"11","21"})
+        self.assertGreater(result["profit"],0)

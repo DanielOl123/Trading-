@@ -2,6 +2,7 @@
 import json
 import time
 import threading
+import traceback
 from queue import Queue, Empty
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
@@ -10,7 +11,7 @@ from decimal import Decimal as D, ROUND_DOWN
 from pathlib import Path
 from collector import ZONE, token_ids, get_books, cache_markets, tradable_tokens, utc_now
 from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
-from optimizer import groups, market_pairs, instruments, solve
+from optimizer import groups, market_pairs, instruments, solve, solver_health
 from dynamics import database, ingest, series_metrics
 from late_entry import eligible, stability, warnings
 from report_layout import FILES, OLD_PUBLIC, technical_dir
@@ -83,6 +84,14 @@ def basket(spec,books,markets,budget=BUDGET):
         edge=payout-c if direction=="Buy" else sum(ps)-sum(fs)-payout
         if c<=0 or edge<=0:
             break
+        # An untradeable sub-cent fragment must not hide deeper liquidity.
+        tiny=[j for j,v in enumerate(left) if v<STEP]
+        if tiny:
+            for j in tiny:
+                ix[j]+=1
+                if ix[j]<len(ladders[j]):
+                    left[j]=ladders[j][ix[j]][1]
+            continue
         q=quantity(min(min(left),(budget-cap)/c))
         if q<=0:
             break
@@ -188,27 +197,41 @@ def swing_plan(m,t,name,b,history,now):
                 review="Условный сценарий движения цены, не арбитраж; при падении до нуля возможна потеря всего капитала.")
 
 
-def solve_group(g,data,books,pairs):
-    if not g["ids"] or len(g["ids"])>40 or len(g["states"])>1024:
+def solve_group(g,data,books,pairs,diagnostic=None):
+    diagnostic=diagnostic if diagnostic is not None else {}
+    def reject(reason):
+        diagnostic["reason"]=reason
         return None
+    if not g["ids"] or not g["states"]:
+        return reject("группа требует ручной проверки")
+    if len(g["ids"])>40 or len(g["states"])>1024:
+        return reject("превышен размер модели")
     tokens=tuple(t for m in g["ids"] for t in pairs.get(m,()))
-    if not tokens or any(t not in books for t in tokens):
-        return None
+    if not tokens or not any(t in books for t in tokens):
+        return reject("нет стаканов группы")
+    # Keep every payout state, but allow available instruments only. A
+    # missing unused token must not eliminate a valid mixed-outcome hedge.
     actions=instruments(g,data,books,"Taker",BUDGET,pairs)
     if len(actions)>6000:
-        return None
-    r=solve(actions,len(g["states"]),BUDGET)
-    if not r:
+        return reject("превышен лимит торговых уровней")
+    if not any(a["side"]!="Split" for a in actions):
+        return reject("нет исполнимых инструментов/комиссий")
+    result=solve(actions,len(g["states"]),BUDGET,diagnostic)
+    if not result:
         return None
     lines=[]
-    for a in r["actions"]:
+    used_tokens=tuple(dict.fromkeys(a["token"] for a in result["actions"] if a["token"]))
+    used_markets=tuple(dict.fromkeys(a["mid"] for a in result["actions"]))
+    if not used_tokens:
+        return reject("нет рыночных сделок в решении")
+    for a in result["actions"]:
         m=data["markets"][a["mid"]]
         verb={"Buy":"Купить","Sell":"Продать","Split":"Создать через Split"}[a["side"]]
         lines.append(f"  {verb} {a['quantity']} × {a['name']} по {price(a['price'])} | {m.get('question')} | {link(m)}")
-    lines.append(f"  Проверено {len(g['states'])} сценариев; минимальная выплата {money(min(r['payouts']))}; поступления от продаж {money(r['revenue'])}.")
-    return dict(profit=r["profit"],capital=r["capital"],fees=sum(a["fee"]*a["quantity"] for a in r["actions"]),
-                roi=r["roi"],lines=lines,title="Мульти-исходы — "+str(g["label"]),
-                ids=tuple(g["ids"]),tokens=tokens,review=g["review"])
+    lines.append(f"  Проверено {len(g['states'])} сценариев; минимальная выплата {money(min(result['payouts']))}; поступления от продаж {money(result['revenue'])}.")
+    return dict(profit=result["profit"],capital=result["capital"],fees=sum(a["fee"]*a["quantity"] for a in result["actions"]),
+                roi=result["roi"],lines=lines,title="Мульти-исходы — "+str(g["label"]),
+                ids=used_markets,tokens=used_tokens,review=g["review"])
 
 
 class Research:
@@ -231,6 +254,9 @@ class Research:
         self.multi_results=Queue();self.multi_stats=Counter()
         self.checked=set();self.candidates=set();self.verified=set();self.gone=set()
         self.verification_log=deque(maxlen=200)
+        self.outcomes={};self.cycle_received=set();self.cycle_active=False;self.cycle_complete=False;self.cycle_number=0
+        self.deferred={};self.multi_status={};self.multi_errors={};self.solver_info=None
+        self.multi_run=0;self.multi_finished=False
         self.status="Первичная загрузка"
         self.last_count=0
         self._load_history()
@@ -264,6 +290,9 @@ class Research:
         retained=dict(self.books) if same_day else {}
         self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
         self.confirmed.clear();self.near.clear();self.multi_stats.clear()
+        self.outcomes.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear();self.arb_stats.clear();self.deferred.clear()
+        self.cycle_received.clear();self.cycle_active=False;self.cycle_complete=False
+        self.multi_status.clear();self.multi_errors.clear();self.multi_finished=False
         self.reverse.clear();self.by_token.clear();self.volatility.clear()
         now=now_utc();markets=data["markets"]
         self.specs=list(specs(data,now))
@@ -282,18 +311,60 @@ class Research:
         self.update({t:w for t,w in retained.items() if t in self.by_token and fresh(w,now)})
         self.publish(force=True)
 
+    def assess(self,i,final=False):
+        s=self.specs[i];markets=self.data["markets"]
+        ts=[t for _,t,_ in s[1]]
+        now=now_utc()
+        if not all(active(markets[mid],now) for mid,_,_ in s[1]):
+            self.outcomes[i]="рынок закрыт/истёк";self.near.pop(i,None);return
+        if not all(t in self.books and (not self.cycle_active or t in self.cycle_received) for t in ts):
+            if final:
+                self.outcomes[i]="нет стаканов в текущем проходе"
+            return
+        # The screening observation is allowed to be old; it cannot appear
+        # in TXT without a new joint request. This prevents local CPU lag
+        # from silently dropping potential arbitrage from the scan.
+        self.checked.add(i)
+        value,reason=edge(s,self.books,markets)
+        if value is not None and value>=D("-.01"):
+            self.near[i]=value
+        else:
+            self.near.pop(i,None)
+        if value is None or value<=0:
+            self.outcomes[i]=reason
+            return
+        plan=basket(s,self.books,markets)
+        if not plan:
+            self.outcomes[i]="недостаточная глубина/минимальный ордер"
+            return
+        self.outcomes[i]="положительный кандидат"
+        self.candidates.add(i)
+        self.schedule_verify(i,s)
+
     def update(self,received,missing=()):
         if not self.data:
             return
-        now=now_utc();dirty=set()
+        dirty=set()
         markets=self.data["markets"]
         for t in missing:
             self.books.pop(t,None);self.late.pop(t,None);self.mm.pop(t,None);self.volatility.pop(t,None)
+            self.cycle_received.discard(t)
             dirty.update(self.reverse.get(t,()))
         for t,w in received.items():
-            old=self.books.get(t)
             self.books[t]=w
+            if self.cycle_active:
+                self.cycle_received.add(t)
             dirty.update(self.reverse.get(t,()))
+        # Arbitrage first: expensive historical analysis cannot prevent a
+        # prompt candidate recheck after receiving the relevant books.
+        for i in dirty:
+            self.assess(i)
+        self.harvest_verify()
+        self.harvest()
+        # Publish freshly verified opportunities before optional history work.
+        self.publish()
+        now=now_utc()
+        for t,w in received.items():
             self.late.pop(t,None);self.mm.pop(t,None);self.volatility.pop(t,None)
             if t not in self.by_token or not fresh(w,now):
                 continue
@@ -314,38 +385,19 @@ class Research:
                     plan=fn(m,t,n,b,series,now)
                     if plan:
                         plan["ids"]=(mid,);store[t]=plan
-        for i in dirty:
-            self.basic.pop(i,None)
-            s=self.specs[i]
-            ts=[t for _,t,_ in s[1]]
-            if not all(t in self.books and fresh(self.books[t],now) for t in ts):
-                self.arb_stats["нет свежих стаканов"]+=1
-                continue
-            if not all(active(markets[mid],now) for mid,_,_ in s[1]):
-                self.arb_stats["рынок закрыт/истёк"]+=1
-                continue
-            self.checked.add(i)
-            value,reason=edge(s,self.books,markets)
-            if value is not None and value>=D("-.01"):
-                self.near[i]=value
-            else:
-                self.near.pop(i,None)
-            if value is None or value<=0:
-                self.arb_stats[reason]+=1
-                continue
-            plan=basket(s,self.books,markets)
-            if not plan:
-                self.arb_stats["недостаточная глубина/минимальный ордер"]+=1
-                continue
-            self.candidates.add(i)
-            self.schedule_verify(i,s)
         self.harvest_verify()
         self.harvest()
         self.publish()
 
+    def finish_coverage(self):
+        for i in range(len(self.specs)):
+            if i not in self.outcomes:
+                self.assess(i,final=True)
+        self.cycle_active=False;self.cycle_complete=True
+
     def schedule_verify(self,i,spec):
         key=(self.generation,i)
-        if key in self.verifying:
+        if key in self.verifying or key in self.deferred:
             return
         tokens=list(dict.fromkeys(t for _,t,_ in spec[1]))
         if len(tokens)>100:
@@ -353,12 +405,19 @@ class Research:
             return
         # Bound outstanding work so a burst cannot queue stale opportunities.
         if len(self.verifying)>=16:
-            self.arb_stats["очередь перепроверки занята"]+=1
+            self.deferred[key]=spec
+            self.arb_stats["перепроверка поставлена в очередь"]+=1
             return
         self.verifying[key]=self.verify_pool.submit(get_books,tokens,workers=1)
         self.arb_stats["запрошена перепроверка"]+=1
 
     def harvest_verify(self,wait=False):
+        while True:
+            self._harvest_verify_batch(wait)
+            if not wait or not (self.verifying or self.deferred):
+                break
+
+    def _harvest_verify_batch(self,wait=False):
         for key,future in list(self.verifying.items()):
             if not wait and not future.done():
                 continue
@@ -368,8 +427,8 @@ class Research:
                 continue
             try:
                 books,missing,errors=future.result()
-            except (OSError,ValueError,RuntimeError):
-                self.arb_stats["ошибка перепроверки"]+=1
+            except Exception as exc:
+                self.arb_stats["ошибка перепроверки: "+type(exc).__name__+": "+str(exc)[:180]]+=1
                 self.confirmed.pop(i,None)
                 continue
             s=self.specs[i];tokens=[t for _,t,_ in s[1]]
@@ -392,12 +451,16 @@ class Research:
             # an updated book invalidates the prices or 30 seconds elapse.
             self.confirmed[i]=(r,books)
             self.arb_stats["подтверждена совместным запросом"]+=1
+        while self.deferred and len(self.verifying)<16:
+            key=next(iter(self.deferred));spec=self.deferred.pop(key)
+            if key[0]==self.generation:
+                self.schedule_verify(key[1],spec)
 
     def confirmed_valid(self,r,books,now):
         if not all(active(self.data["markets"][m],now) for m in r["ids"]):
             return False
         for t in r["tokens"]:
-            w=books[t]
+            w=books.get(t,{})
             if not fresh(w,now):
                 return False
             latest=self.books.get(t)
@@ -410,14 +473,21 @@ class Research:
 
     def reset_stats(self):
         self.arb_stats.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear()
-        self.verification_log.clear()
+        self.verification_log.clear();self.outcomes.clear();self.cycle_received.clear()
+        self.cycle_number+=1;self.cycle_active=True;self.cycle_complete=False
 
     def diagnostics(self):
-        return dict(structures=len(self.specs),checked=len(self.checked),
+        now=now_utc()
+        return dict(cycle=self.cycle_number,complete=self.cycle_complete,structures=len(self.specs),
+                    assessed=len(self.outcomes),checked=len(self.checked),
+                    not_yet_assessed=len(self.specs)-len(self.outcomes),
                     candidates=len(self.candidates),confirmed=len(self.verified),
-                    disappeared=len(self.gone),currently_valid_basic=sum(self.confirmed_valid(r,b,now_utc()) for r,b in self.confirmed.values()),
-                    currently_valid_multi=sum(self.confirmed_valid(r,b,now_utc()) for r,b in self.multi.values()),
-                    reasons=dict(self.arb_stats),multi=dict(self.multi_stats))
+                    disappeared=len(self.gone),currently_valid_basic=sum(self.confirmed_valid(r,b,now) for r,b in self.confirmed.values()),
+                    currently_valid_multi=sum(self.confirmed_valid(r,b,now) for r,b in self.multi.values()),
+                    reasons=dict(Counter(self.outcomes.values())),verification_events=dict(self.arb_stats),
+                    multi=dict(Counter(self.multi_status.values())),
+                    multi_progress={"run":self.multi_run,"total":len(self.groups),"assessed":len(self.multi_status),"finished":self.multi_finished},
+                    solver=self.solver_info,multi_errors=list(self.multi_errors.values())[:10])
 
     def batches(self):
         now=now_utc()
@@ -438,50 +508,67 @@ class Research:
     def start_optimizer(self):
         if self.future is not None or not self.data:
             return
+        if self.solver_info is None:
+            self.solver_info=solver_health()
+            if not self.solver_info["ok"]:
+                print("ОПТИМИЗАТОР НЕДОСТУПЕН: "+self.solver_info["error"],flush=True)
+                print("Исправление окружения: "+self.solver_info["python"]+" -m pip install -r Polymarket/requirements.txt",flush=True)
+        if not self.solver_info["ok"]:
+            return
         data=self.data;books=dict(self.books);pairs=dict(self.pairs)
         gs=list(self.groups);gen=self.generation
+        self.multi_run+=1;self.multi_status.clear();self.multi_errors.clear();self.multi_finished=False
         def work():
             for idx,g in enumerate(gs):
-                if self.stop.is_set():
+                if self.stop.is_set() or self.generation!=gen:
                     break
+                def result(r=None,books=None,reason="",details=None):
+                    self.multi_results.put((gen,idx,r,books,reason,details))
                 if not g["ids"]:
-                    self.multi_results.put((gen,idx,None,None,"группа требует ручной проверки"))
+                    result(reason="группа требует ручной проверки")
                     continue
                 try:
-                    initial=solve_group(g,data,books,pairs)
+                    detail={}
+                    initial=solve_group(g,data,books,pairs,detail)
                     if not initial:
-                        self.multi_results.put((gen,idx,None,None,"нет решения/недостаточные данные"))
+                        result(reason=detail.get("reason","нет решения"),details=detail if detail.get("solver_code") else None)
                         continue
                     tokens=list(dict.fromkeys(initial["tokens"]))
                     if len(tokens)>100:
-                        self.multi_results.put((gen,idx,None,None,"больше 100 токенов"))
+                        result(reason="больше 100 токенов")
                         continue
                     fresh_books,missing,errors=get_books(tokens,workers=1)
                     if missing or errors or not same_request(fresh_books,tokens):
-                        self.multi_results.put((gen,idx,None,None,"неполная совместная перепроверка"))
+                        result(reason="неполная совместная перепроверка",details={"missing":missing,"errors":errors[:3]})
                         continue
-                    verified=solve_group(g,data,fresh_books,pairs)
+                    detail={}
+                    verified=solve_group(g,data,fresh_books,pairs,detail)
                     if not verified:
-                        self.multi_results.put((gen,idx,None,None,"исчезла при перепроверке"))
+                        result(reason="исчезла при перепроверке: "+detail.get("reason","нет решения"))
                         continue
                     verified["lines"].append("  Все части оптимизированной связки перепроверены одним запросом в "+stamp(fresh_books[tokens[0]]["received_at"]).astimezone(ZONE).strftime("%H:%M:%S")+" DE.")
-                    self.multi_results.put((gen,idx,verified,fresh_books,"подтверждена совместным запросом"))
-                except (ArithmeticError,ValueError,RuntimeError,ImportError,OSError) as exc:
-                    self.multi_results.put((gen,idx,None,None,"ошибка оптимизации/запроса"))
+                    result(verified,fresh_books,"подтверждена совместным запросом")
+                except Exception as exc:
+                    result(reason="ошибка оптимизации/запроса",details={"type":type(exc).__name__,"message":str(exc),"traceback":traceback.format_exc(limit=5)})
         self.future=self.pool.submit(work)
 
     def harvest(self,wait=False):
         if self.future is not None and (wait or self.future.done()):
             self.future.result()
-            self.future=None
+            self.future=None;self.multi_finished=True
         while True:
             try:
-                gen,idx,r,books,reason=self.multi_results.get_nowait()
+                gen,idx,r,books,reason,details=self.multi_results.get_nowait()
             except Empty:
                 break
             if gen!=self.generation:
                 continue
-            self.multi_stats[reason]+=1
+            self.multi_status[idx]=reason
+            if details:
+                entry={"group":self.groups[idx]["label"],"reason":reason,**details}
+                self.multi_errors[idx]=entry
+                if reason=="ошибка оптимизации/запроса" and sum(v==reason for v in self.multi_status.values())==1:
+                    print("ОШИБКА АРБИТРАЖА: "+entry.get("type","")+": "+entry.get("message",""),flush=True)
             if r:
                 self.multi[idx]=(r,books)
             else:
@@ -601,6 +688,7 @@ class Research:
             c.commit()
         finally:
             c.close()
+        (self.tech/"arbitrage_diagnostics.json").write_text(json.dumps(self.diagnostics(),ensure_ascii=False,indent=2),encoding="utf-8")
         (self.tech/"summary.json").write_text(json.dumps({"date":d["date"],"finished_at":d["finished_at"],
              "books":len(self.books),"signals":self.last_count,"mode":"Taker only","arbitrage":self.diagnostics()},ensure_ascii=False),encoding="utf-8")
         # Keep the existing workflow history path available for compatibility.
@@ -617,29 +705,35 @@ def scan_cycle(r,timer,wait_optimizer=False):
     batches=r.batches()
     ordered=[t for b in batches for t in b]
     r.reset_stats()
+    r.status=f"Цикл #{r.cycle_number}: сканирование 0/{len(ordered)}"
+    r.publish(force=True)
     timer.begin(len(ordered))
     received_count=missing_count=0
     started=utc_now()
     def on_batch(books,missing):
         nonlocal received_count,missing_count
         received_count+=len(books);missing_count+=len(missing)
+        r.status=f"Цикл #{r.cycle_number}: сканирование {received_count+missing_count}/{len(ordered)} (получено {received_count})"
         r.update(books,missing)
         timer.progress(received_count+missing_count,received_count)
     try:
         books,missing,errors=get_books(ordered,on_batch=on_batch,batches=batches)
+        r.finish_coverage()
         r.harvest_verify(wait=True)
         r.harvest();r.start_optimizer()
         if wait_optimizer:
             r.harvest(wait=True)
-        r.status=f"Сканирование: {len(books)}/{len(ordered)} стаканов"
+        r.status=f"Цикл #{r.cycle_number} завершён: {len(books)}/{len(ordered)} стаканов"
         r.publish(force=True)
         diag=r.diagnostics()
         timer.finish(len(books),len(missing),r.last_count,success=not errors)
-        print(f"  Арбитраж: проверено {diag['checked']}/{diag['structures']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']} | актуально сейчас {diag['currently_valid_basic']+diag['currently_valid_multi']}",flush=True)
-        print("  Причины (события проверок): "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
+        print(f"  Арбитраж: учтено {diag['assessed']}/{diag['structures']}, цены проверены {diag['checked']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']} | актуально сейчас {diag['currently_valid_basic']+diag['currently_valid_multi']}",flush=True)
+        print("  Причины (уникальные комбинации): "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
+        print("  Перепроверки: "+json.dumps(diag["verification_events"],ensure_ascii=False),flush=True)
         print("  Мульти-исходы: "+json.dumps(diag["multi"],ensure_ascii=False),flush=True)
         return books,missing,errors,started
     except BaseException:
+        r.cycle_active=False;r.cycle_complete=False
         timer.finish(received_count,missing_count,0,success=False)
         raise
 
