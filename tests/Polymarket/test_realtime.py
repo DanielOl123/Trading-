@@ -11,9 +11,10 @@ class RealtimeTests(unittest.TestCase):
         markets={"m":{"feesEnabled":True,"feeSchedule":{"rate":".05","exponent":1},"question":"Test","slug":"test"}}
         books={t:{"book":{"asks":[{"price":p,"size":"1000"}],"min_order_size":"5"}} for t,p in [("1",".49"),("2",".43")]}
         spec=("Полный набор",[("m","1","YES"),("m","2","NO")],D(1),"Buy","")
-        r=basket(spec,books,markets)
+        r=basket(spec,books,markets,D(100))
         self.assertIsNotNone(r)
         self.assertLessEqual(r["capital"],D(100))
+        self.assertEqual(basket(spec,books,markets)["capital"],D("944.75"))
         self.assertGreater(r["fees"],0)
         self.assertGreater(r["profit"],0)
         books["2"]["book"]["asks"][0]["price"]=".60"
