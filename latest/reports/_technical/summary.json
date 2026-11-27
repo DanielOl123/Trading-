@@ -1,0 +1,29 @@
+{
+  "Taker": 0,
+  "Maker": 2180,
+  "review": 173,
+  "market_count": 18590,
+  "candidate_structures_checked": 20856,
+  "initial_positive": 2353,
+  "market_making": 14561,
+  "refresh_requested": true,
+  "missing_books": 13011,
+  "groups_checked": 197,
+  "optimizer_scenarios": 392,
+  "optimizer_skipped": 0,
+  "optimizer_manual": 4,
+  "sqlite_quotes": 15061,
+  "history_tokens": 15139,
+  "dynamic_markets": 14561,
+  "late_watch": 172,
+  "lag_watch": 0,
+  "paper_replay_tokens": 14795,
+  "resolved_replay": 2,
+  "arb_replay_previous": 0,
+  "arb_replay_registered": 1094,
+  "arb_replay_status": {},
+  "strategy_reports": {
+    "01_intra_market.txt": 2231,
+    "02_combinatorial.txt": 122
+  }
+}
