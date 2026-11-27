@@ -1,0 +1,54 @@
+name: Polymarket daily snapshot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Polymarket/main.py'
+      - '.github/workflows/polymarket-snapshot.yml'
+permissions:
+  contents: write
+concurrency:
+  group: polymarket-snapshot
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate collector
+        run: python -m unittest discover -s Polymarket -p 'test_snapshot.py'
+      - name: Collect full JSON
+        run: python Polymarket/main.py --output "$RUNNER_TEMP/polymarket-data"
+      - name: Upload full JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: polymarket-daily-snapshot
+          path: ${{ runner.temp }}/polymarket-data/snapshot.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Publish readable data branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="$RUNNER_TEMP/market-data-branch"
+          if git ls-remote --exit-code --heads origin market-data >/dev/null; then
+            git fetch origin market-data
+            git worktree add --detach "$target" FETCH_HEAD
+          else
+            git worktree add --detach "$target" HEAD
+            git -C "$target" switch --orphan snapshot-publish
+          fi
+          rm -rf "$target/latest"
+          mkdir -p "$target/latest"
+          cp -a "$RUNNER_TEMP/polymarket-data/." "$target/latest/"
+          rm "$target/latest/snapshot.json"
+          git -C "$target" config user.name "github-actions[bot]"
+          git -C "$target" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$target" add -A
+          git -C "$target" commit -m "Polymarket snapshot $(date -u +%FT%TZ)"
+          git -C "$target" push origin HEAD:refs/heads/market-data

@@ -3,7 +3,7 @@ from datetime import date, timezone
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from main import eligible_pair, implication_pairs, market_on_day, scan
+from legacy_scanner import eligible_pair, implication_pairs, market_on_day, scan
 
 
 def market(i, question, description, volume=5001, end="2026-11-27T23:30:00Z"):

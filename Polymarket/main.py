@@ -1,413 +1,253 @@
+"""Read-only daily Polymarket snapshot; no volume, margin or outcome filters."""
 import argparse
 import gzip
 import json
-import re
-import sys
 import time
-from collections import defaultdict
-from datetime import date, datetime, timezone
-from itertools import combinations
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from datetime import date, datetime, time as wall_time, timedelta, timezone
 from decimal import Decimal
-from io import TextIOWrapper
+from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from zoneinfo import ZoneInfo
 
-GAMMA = "https://gamma-api.polymarket.com/events/keyset"
+GAMMA = "https://gamma-api.polymarket.com"
 CLOB = "https://clob.polymarket.com/books"
-MIN_VOLUME = Decimal("5000")
-MIN_EDGE = Decimal("0.005")
-SCAN_INTERVAL = 30
-TIMEZONE = "Europe/Berlin"
+ZONE = ZoneInfo("Europe/Berlin")
 
 
-def fetch_json(url, payload=None):
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def fetch(url, payload=None):
     headers = {"Accept": "application/json", "Accept-Encoding": "gzip",
-               "User-Agent": "polymarket-quotes/1.0"}
+               "User-Agent": "daily-market-research/1.0"}
     body = None
     if payload is not None:
         headers["Content-Type"] = "application/json"
         body = json.dumps(payload).encode()
-    with urlopen(Request(url, data=body, headers=headers), timeout=20) as response:
-        data = response.read()
-        if response.headers.get("Content-Encoding") == "gzip":
-            data = gzip.decompress(data)
-    return json.loads(data)
+    for attempt in range(5):
+        try:
+            with urlopen(Request(url, data=body, headers=headers), timeout=45) as res:
+                raw = res.read()
+                if res.headers.get("Content-Encoding") == "gzip":
+                    raw = gzip.decompress(raw)
+                return json.loads(raw)
+        except HTTPError as exc:
+            if exc.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+            delay = exc.headers.get("Retry-After", "")
+            time.sleep(min(60, int(delay)) if delay.isdigit() else 2 ** attempt)
+        except (URLError, TimeoutError):
+            if attempt == 4:
+                raise
+            time.sleep(2 ** attempt)
 
 
-def load_events(slug, limit):
-    params = {"closed": "false", "limit": 100}
-    if slug:
-        params["slug"] = slug
-    events = []
-    cursors = set()
+def pages(kind, params):
+    params = dict(params, limit=100)
+    seen = set()
     while True:
-        if limit is not None:
-            params["limit"] = min(100, limit - len(events))
-        page = fetch_json(f"{GAMMA}?{urlencode(params)}")
-        if not isinstance(page, dict) or not isinstance(page.get("events"), list):
-            raise ValueError("Gamma вернула неожиданный ответ")
-        events.extend(page["events"])
-        cursor = page.get("next_cursor")
-        if not cursor or (limit is not None and len(events) >= limit):
-            return [event for event in events
-                    if event.get("active") is True and event.get("archived") is not True]
-        if cursor in cursors:
-            raise ValueError("Gamma повторила курсор, обход событий не завершён")
-        cursors.add(cursor)
+        response = fetch(f"{GAMMA}/{kind}/keyset?{urlencode(params, doseq=True)}")
+        rows = response.get(kind)
+        if not isinstance(rows, list):
+            raise ValueError(f"Unexpected {kind} response")
+        yield from rows
+        cursor = response.get("next_cursor")
+        if not cursor:
+            return
+        if cursor in seen:
+            raise RuntimeError(f"Repeated {kind} cursor")
+        seen.add(cursor)
         params["after_cursor"] = cursor
 
 
-def trading_volume(market):
-    try:
-        raw_volume = market.get("volumeNum")
-        if raw_volume is None:
-            raw_volume = market.get("volume")
-        volume = Decimal(str(raw_volume if raw_volume is not None else "0"))
-        return volume if volume.is_finite() else Decimal(0)
-    except ArithmeticError:
-        return Decimal(0)
-
-
-def decode_list(value):
-    if isinstance(value, str):
-        try:
-            return json.loads(value)
-        except ValueError:
-            return value
-    return value
-
-
-def expiry(market, event):
-    """Use the market endDate, or the event endDate if absent."""
-    raw = market.get("endDate") or event.get("endDate")
+def local_day(raw):
     if not isinstance(raw, str):
         return None
     try:
         if len(raw) == 10:
             return date.fromisoformat(raw)
-        value = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-        return value.astimezone(timezone.utc) if value.tzinfo is not None else None
+        stamp = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return stamp.astimezone(ZONE).date() if stamp.tzinfo else None
     except ValueError:
         return None
 
 
-def market_on_day(market, event, today, zone):
-    end = expiry(market, event)
-    if isinstance(end, datetime):
-        return end.astimezone(zone).date() == today
-    return end == today
+def token_ids(market):
+    raw = market.get("clobTokenIds")
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return []
+    return [str(t) for t in raw if str(t).isdigit()] if isinstance(raw, list) else []
 
 
-def eligible_pair(market, event, today, zone):
-    return binary_tokens(market) if market_on_day(market, event, today, zone) else None
+def event_meta(event):
+    return {k: v for k, v in event.items() if k != "markets"}
 
 
-def binary_tokens(market):
-    if (market.get("closed") is not False or market.get("acceptingOrders") is not True
-            or market.get("archived") is True or trading_volume(market) <= MIN_VOLUME):
-        return None
-    outcomes = decode_list(market.get("outcomes"))
-    tokens = decode_list(market.get("clobTokenIds"))
-    if not isinstance(outcomes, list) or not isinstance(tokens, list):
-        return None
-    if len(outcomes) != 2 or len(tokens) != 2 or not all(
-        isinstance(token, str) and token.isdecimal() for token in tokens
-    ) or tokens[0] == tokens[1]:
-        return None
-    mapping = dict(zip((str(outcome).lower() for outcome in outcomes), tokens))
-    if mapping.keys() == {"yes", "no"}:
-        return mapping["yes"], mapping["no"]
-    return None
-
-
-def best_level(book, side):
-    levels = []
-    for row in book.get(side, []):
-        price, size = Decimal(row["price"]), Decimal(row["size"])
-        if price.is_finite() and size.is_finite() and 0 < price < 1 and size > 0:
-            levels.append((price, size))
-    if not levels:
-        return None
-    best_price = (min if side == "asks" else max)(price for price, _ in levels)
-    return best_price, sum(size for price, size in levels if price == best_price)
-
-
-def negative_risk_group(event, markets):
-    group_id = event.get("negRiskMarketID")
-    return (
-        event.get("negRisk") is True
-        and event.get("negRiskAugmented") is False
-        and bool(group_id)
-        and len(markets) >= 2
-        and len(markets) == len(event["markets"])
-        and all(market.get("negRisk") is True and market.get("negRiskMarketID") == group_id
-                for market, _ in markets)
-        and len({token for _, pair in markets for token in pair}) == 2 * len(markets)
-    )
-
-
-def candidate(label, legs, books, levels, payout, min_edge):
-    if any((token, side) not in levels for _, token, side in legs):
-        return None
-    prices_and_sizes = [levels[token, side] for _, token, side in legs]
-    quantity = min(size for _, size in prices_and_sizes)
-    minimums = [Decimal(books[token].get("min_order_size") or "0") for _, token, _ in legs]
-    if any(not minimum.is_finite() or minimum < 0 for minimum in minimums):
-        return None
-    if quantity < max(minimums):
-        return None
-    total = sum(price for price, _ in prices_and_sizes)
-    edge = Decimal(payout) - total
-    if edge > 0 and edge >= min_edge:
-        details = [(name, side, price) for (name, _, side), (price, _) in zip(legs, prices_and_sizes)]
-        return edge, quantity, label, details
-    return None
-
-
-def cents(price):
-    value = format(price * 100, "f")
-    if "." in value:
-        value = value.rstrip("0").rstrip(".")
-    return value.replace(".", ",") + "¢"
-
-
-def purchase_summary(yes_price, no_price):
-    total = yes_price + no_price
-    difference = 1 - total
-    if difference > 0:
-        result = f"прибыль {cents(difference)} на комплект"
-    elif difference < 0:
-        result = f"убыток {cents(-difference)} на комплект"
-    else:
-        result = "без прибыли"
-    return f"YES {cents(yes_price)} + NO {cents(no_price)} = {cents(total)} → {result}"
-
-
-THRESHOLD = re.compile(
-    r"(?P<op>\b(?:above|below|over|under|greater than|less than|more than|"
-    r"at least|at most|higher than|lower than|exceed|reach)\s+)"
-    r"(?P<number>\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[kmb]?)"
-    r"(?!\w|[.,]\d)", re.IGNORECASE,
-)
-WIN_MARGIN = re.compile(r"^(will .+? win) by (?:more than|at least) (\d+(?:\.\d+)?) points\?$")
-
-
-def normalized(value):
-    return " ".join(str(value or "").casefold().split())
-
-
-def threshold_spec(market, event):
-    """Conservative text matching, not a proof of contract settlement."""
-    question = normalized(market.get("question"))
-    matches = list(THRESHOLD.finditer(question))
-    if len(matches) != 1:
-        return None
-    match = matches[0]
-    raw = match.group("number")
-    number = raw.lstrip("$").replace(",", "")
-    factor = {"k": 1000, "m": 1000000, "b": 1000000000}.get(number[-1], 1)
-    if factor != 1:
-        number = number[:-1]
-    value = Decimal(number) * factor
-    op = match.group("op").strip()
-    direction = -1 if op in {"below", "under", "less than", "at most", "lower than"} else 1
-    description = normalized(market.get("description"))
-    end = expiry(market, event)
-    if not description or end is None:
-        return None
-    # Require the full rules to match after masking the exact threshold.
-    rule_pattern = r"(?<![\w$.,])" + re.escape(raw) + r"(?!\w|[.,]\d)"
-    rules, count = re.subn(rule_pattern, "<threshold>", description)
-    if not count:
-        return None
-    question_key = question[:match.start("number")] + "<threshold>" + question[match.end("number"):]
-    key = (question_key, rules, normalized(market.get("resolutionSource")), end, raw.startswith("$"))
-    return key, value, direction
-
-
-def implication_pairs(entries):
-    """Yield (broader YES, narrower NO) candidates; all require manual rule review."""
-    thresholds = defaultdict(list)
-    winners = defaultdict(list)
-    margins = []
-    for market, pair, event in entries:
-        spec = threshold_spec(market, event)
-        if spec is not None:
-            key, value, direction = spec
-            thresholds[key].append((value, direction, market, pair))
-        question = normalized(market.get("question"))
-        end = expiry(market, event)
-        if not event.get("id") or end is None or not normalized(market.get("description")):
+def collect_markets(today):
+    start = datetime.combine(today, wall_time.min, ZONE)
+    stop = datetime.combine(today + timedelta(days=1), wall_time.min, ZONE)
+    window = {"end_date_min": (start - timedelta(days=1)).astimezone(timezone.utc).isoformat(),
+              "end_date_max": (stop + timedelta(days=1)).astimezone(timezone.utc).isoformat()}
+    markets, events, group_members, sources = {}, {}, {}, {}
+    for status in ("false", "true"):
+        count = 0
+        for market in pages("markets", dict(window, closed=status, include_tag="true")):
+            count += 1
+            related = market.get("events") or []
+            if local_day(market.get("endDate")) == today or (not market.get("endDate") and any(
+                    local_day(e.get("endDate")) == today for e in related if isinstance(e, dict))):
+                markets[str(market["id"])] = market
+                for event in related:
+                    if isinstance(event, dict) and event.get("id") is not None:
+                        events[str(event["id"])] = event_meta(event)
+        sources[f"markets_closed_{status}_window"] = count
+    for event in pages("events", dict(window, closed="any")):
+        eid = str(event["id"])
+        nested = event.get("markets") or []
+        selected = [m for m in nested if local_day(m.get("endDate") or event.get("endDate")) == today]
+        if not selected:
             continue
-        scope = (str(event["id"]), end, normalized(market.get("resolutionSource")))
-        winners[scope, question].append((market, pair))
-        match = WIN_MARGIN.fullmatch(question)
-        if match and Decimal(match.group(2)) > 0:
-            margins.append((scope, match.group(1) + "?", market, pair))
-
-    seen = set()
-    for group in thresholds.values():
-        for left, right in combinations(group, 2):
-            if left[0] == right[0]:
-                continue
-            low, high = sorted((left, right), key=lambda row: row[0])
-            broad, narrow = (low, high) if low[1] == 1 else (high, low)
-            key = broad[3][0], narrow[3][1]
-            if broad[3] != narrow[3] and key not in seen:
-                seen.add(key)
-                yield broad[2], broad[3], narrow[2], narrow[3]
-    for scope, question, narrow_market, narrow_pair in margins:
-        for broad_market, broad_pair in winners.get((scope, question), []):
-            key = broad_pair[0], narrow_pair[1]
-            if broad_pair != narrow_pair and key not in seen:
-                seen.add(key)
-                yield broad_market, broad_pair, narrow_market, narrow_pair
+        events[eid] = event_meta(event)
+        group_members[eid] = [str(m["id"]) for m in nested]
+        for market in selected:
+            mid = str(market["id"])
+            merged = {**market, **markets.get(mid, {})}
+            related = {str(e["id"]): event_meta(e) for e in
+                       (merged.get("events") or []) if isinstance(e, dict) and e.get("id") is not None}
+            related[eid] = event_meta(event)
+            merged["events"] = list(related.values())
+            markets[mid] = merged
+    missing_events = {str(e["id"]) for m in markets.values() for e in (m.get("events") or [])
+                      if isinstance(e, dict) and e.get("id") is not None} - group_members.keys()
+    ids = sorted(missing_events)
+    for offset in range(0, len(ids), 50):
+        for event in pages("events", {"id": ids[offset:offset+50], "closed": "any"}):
+            eid = str(event["id"])
+            events[eid] = event_meta(event)
+            group_members[eid] = [str(m["id"]) for m in event.get("markets") or []]
+    return markets, events, group_members, sources
 
 
-def scan(events, books, min_edge, today, zone):
-    levels = {}
-    for token, book in books.items():
-        level = best_level(book, "asks")
-        if level is not None:
-            levels[token, "asks"] = level
+def get_books(tokens):
+    books, missing, errors = {}, [], []
+    def batch(ids):
+        stamp = utc_now()
+        try:
+            rows = fetch(CLOB, [{"token_id": t} for t in ids])
+        except HTTPError as exc:
+            if exc.code in (400, 404, 422):
+                if len(ids) > 1:
+                    n = len(ids) // 2
+                    batch(ids[:n])
+                    batch(ids[n:])
+                else:
+                    missing.append(ids[0])
+                    errors.append({"token_id": ids[0], "http_status": exc.code})
+                return
+            raise
+        if not isinstance(rows, list):
+            raise ValueError("Unexpected CLOB response")
+        wanted = set(ids)
+        for book in rows:
+            token = str(book.get("asset_id"))
+            if token in wanted:
+                books[token] = {"requested_at": stamp, "received_at": utc_now(), "book": book}
+        missing.extend(t for t in ids if t not in books)
+    for offset in range(0, len(tokens), 100):
+        batch(tokens[offset:offset+100])
+    return books, sorted(set(missing)), errors
 
-    opportunities = []
-    market_count = 0
-    seen_pairs = set()
-    entries = []
 
-    def add(label, legs, payout, volume, summary=None):
-        opportunity = candidate(label, legs, books, levels, payout, min_edge * payout)
-        if opportunity is not None:
-            opportunities.append((volume, summary, opportunity))
+def quote(book, side):
+    rows = []
+    for row in book.get(side, []):
+        try:
+            price, size = Decimal(str(row["price"])), Decimal(str(row["size"]))
+            if price.is_finite() and size.is_finite() and 0 <= price <= 1 and size > 0:
+                rows.append((price, size))
+        except (ArithmeticError, KeyError, TypeError):
+            continue
+    if not rows:
+        return None
+    price = (min if side == "asks" else max)(p for p, _ in rows)
+    return {"price": str(price), "size": str(sum(s for p, s in rows if p == price))}
 
-    for event in events:
-        markets = []
-        for market in event.get("markets") or []:
-            pair = eligible_pair(market, event, today, zone)
-            if pair is None:
-                continue
-            markets.append((market, pair))
-            if pair in seen_pairs:
-                continue
-            seen_pairs.add(pair)
-            market_count += 1
-            entries.append((market, pair, event))
-            yes, no = pair
-            title = market.get("question") or market["id"]
-            yes_ask = levels.get((yes, "asks"))
-            no_ask = levels.get((no, "asks"))
-            if yes_ask is not None and no_ask is not None:
-                add(title, [("YES", yes, "asks"), ("NO", no, "asks")], 1,
-                    trading_volume(market), purchase_summary(yes_ask[0], no_ask[0]))
 
-        if negative_risk_group(event, markets):
-            title = event.get("title") or event["id"]
-            for index, name, payout in ((0, "YES", 1), (1, "NO", len(markets) - 1)):
-                legs = [(f"{name} · {market.get('question') or market['id']}", pair[index], "asks")
-                        for market, pair in markets]
-                add(f"Комбинаторная · покупка всех {name} · {title}", legs, payout,
-                    min(trading_volume(market) for market, _ in markets))
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
+                    encoding="utf-8")
 
-    for broad, broad_pair, narrow, narrow_pair in implication_pairs(entries):
-        broad_title = broad.get("question") or broad["id"]
-        narrow_title = narrow.get("question") or narrow["id"]
-        add("Комбинаторная · ПРЕДВАРИТЕЛЬНО (проверить правила расчёта)",
-            [(f"YES · {broad_title}", broad_pair[0], "asks"),
-             (f"NO · {narrow_title}", narrow_pair[1], "asks")],
-            1, min(trading_volume(broad), trading_volume(narrow)))
 
-    print(f"\nПроверено событий: {len(events)}, бинарных рынков: {market_count}, "
-          f"стаканов: {len(books)}, найдено связок: {len(opportunities)}.")
-    return sorted(opportunities, key=lambda row: (row[0], row[2][0]), reverse=True)
+def export(out):
+    started = utc_now()
+    today = datetime.now(ZONE).date()
+    markets, events, memberships, sources = collect_markets(today)
+    tokens = sorted({t for m in markets.values() for t in token_ids(m)})
+    print(f"{today}: {len(markets)} markets, {len(tokens)} tokens", flush=True)
+    books, missing, errors = get_books(tokens)
+    if datetime.now(ZONE).date() != today:
+        raise RuntimeError("Local date changed during collection; retry.")
+    full = {"schema": 1, "date": today.isoformat(), "timezone": str(ZONE),
+            "started_at": started, "finished_at": utc_now(), "sources": sources,
+            "markets": markets, "events": events, "event_market_ids": memberships,
+            "books": books, "missing_books": missing, "book_errors": errors}
+    write_json(out / "snapshot.json", full)
+    index = []
+    for mid, market in sorted(markets.items()):
+        related = [str(e["id"]) for e in market.get("events") or []
+                   if isinstance(e, dict) and e.get("id") is not None]
+        ids = token_ids(market)
+        filename = f"markets/{mid}.json"
+        if not mid.isdecimal():
+            raise ValueError(f"Unexpected market id: {mid}")
+        write_json(out / filename, {"market": market, "event_ids": related,
+                                    "event_market_ids": {e: memberships.get(e) for e in related},
+                                    "books": {t: books.get(t) for t in ids}})
+        item = {k: market.get(k) for k in ("id", "question", "slug", "endDate", "closed",
+                "active", "acceptingOrders", "outcomes", "volumeNum", "volume24hr",
+                "liquidityNum", "negRisk", "negRiskMarketID", "sportsMarketType",
+                "line", "gameId", "feesEnabled", "feeSchedule")}
+        item.update({"event_ids": related, "path": filename, "quotes": [
+            {"token_id": t, "bid": quote(books[t]["book"], "bids"),
+             "ask": quote(books[t]["book"], "asks"),
+             "timestamp": books[t]["book"].get("timestamp"),
+             "min_order_size": books[t]["book"].get("min_order_size"),
+             "received_at": books[t]["received_at"]}
+            if t in books else {"token_id": t, "missing": True} for t in ids]})
+        index.append(item)
+    chunks = []
+    for offset in range(0, len(index), 25):
+        filename = f"index/{offset//25:04d}.json"
+        write_json(out / filename, index[offset:offset+25])
+        chunks.append(filename)
+    for eid in sorted(events):
+        if eid.isdecimal():
+            write_json(out / f"events/{eid}.json",
+                       {"event": events[eid], "market_ids": memberships.get(eid)})
+    manifest = {k: full[k] for k in ("schema", "date", "timezone", "started_at",
+                                     "finished_at", "sources")}
+    manifest.update({"market_count": len(markets), "token_count": len(tokens),
+                     "book_count": len(books), "missing_book_count": len(missing),
+                     "index_files": chunks, "full_snapshot_artifact": "snapshot.json",
+                     "market_date_rule": "market.endDate; event.endDate fallback; Europe/Berlin",
+                     "snapshot_not_history": True})
+    write_json(out / "manifest.json", manifest)
+    print(json.dumps(manifest, ensure_ascii=False), flush=True)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Снимок котировок и арбитражных связок Polymarket")
-    parser.add_argument("--events", type=int, help="Ограничить число событий для быстрой проверки")
-    parser.add_argument("--slug", help="Проверить одно событие по slug из ссылки Polymarket")
-    parser.add_argument("--min-edge", type=Decimal, default=MIN_EDGE,
-                        help="Минимальная доля от выплаты, например 0.005 для 0.5%%")
-    parser.add_argument("--interval", type=int, default=SCAN_INTERVAL,
-                        help="Пауза между сканированиями в секундах (по умолчанию 30)")
-    parser.add_argument("--once", action="store_true", help="Выполнить один проход")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=Path("polymarket-data"))
     args = parser.parse_args()
-    if args.interval < 1:
-        parser.error("--interval должен быть положительным")
-    if args.events is not None and args.events < 1:
-        parser.error("--events должен быть положительным")
-    if not args.min_edge.is_finite() or not MIN_EDGE <= args.min_edge <= 1:
-        parser.error("--min-edge должен быть в диапазоне от 0.005 до 1")
-
-    try:
-        zone = ZoneInfo(TIMEZONE)
-    except ZoneInfoNotFoundError:
-        print("Не найдена база часовых поясов. Установите: python -m pip install tzdata",
-              file=sys.stderr)
-        return 1
-
-    try:
-        while True:
-            status = run_scan(args, zone)
-            if args.once:
-                return status
-            print(f"\nСледующее сканирование через {args.interval} с. Ctrl+C для остановки.",
-                  flush=True)
-            time.sleep(args.interval)
-    except KeyboardInterrupt:
-        print("\nСканирование остановлено.")
-        return 0
-
-
-def run_scan(args, zone):
-    today = datetime.now(zone).date()
-    try:
-        print(f"\nДата рынков: {today:%d.%m.%Y} ({TIMEZONE})", flush=True)
-        print("Загружаю открытые события Polymarket…", flush=True)
-        events = load_events(args.slug, 1 if args.slug else args.events)
-        tokens = list(dict.fromkeys(token for event in events for market in event.get("markets") or []
-                                    for token in (eligible_pair(market, event, today, zone) or ())))
-        print(f"Активных событий: {len(events)}. Запрашиваю стаканы для {len(tokens)} токенов…",
-              flush=True)
-        books = {}
-        started = datetime.now(timezone.utc)
-        batch_size = 100
-        for start in range(0, len(tokens), batch_size):
-            batch = tokens[start:start + batch_size]
-            requested = set(batch)
-            response = fetch_json(CLOB, [{"token_id": token} for token in batch])
-            if not isinstance(response, list):
-                raise ValueError("CLOB вернул неожиданный ответ")
-            books.update((book["asset_id"], book) for book in response if book.get("asset_id") in requested)
-        finished = datetime.now(timezone.utc)
-        print(f"Запросы стаканов UTC: {started:%H:%M:%S}–{finished:%H:%M:%S}")
-        if len(books) != len(tokens):
-            print(f"Стаканов без ответа: {len(tokens) - len(books)} из {len(tokens)}.")
-        if datetime.now(zone).date() != today:
-            print("Дата изменилась во время сканирования; снимок пропущен.")
-            return 0
-        opportunities = scan(events, books, args.min_edge, today, zone)
-    except (OSError, ValueError, ArithmeticError, KeyError) as exc:
-        print(f"Ошибка получения или обработки котировок: {exc}", file=sys.stderr)
-        return 1
-
-    print(f"\nПокупка · запас от {args.min_edge * 100:g}% выплаты · до комиссий")
-    if not opportunities:
-        print("Связок, проходящих оба фильтра, нет.")
-    for volume, summary, (edge, quantity, label, details) in opportunities:
-        if summary is not None:
-            print(f"  {label} · {summary} · объём {volume:,.2f} USD · до {quantity:f} комплектов")
-            continue
-        print(f"  {label} · потенциальная валовая маржа {cents(edge)} на комплект · до {quantity:f} комплектов "
-              f"· минимальный объём рынка в корзине {volume:,.2f} USD")
-        for name, _, price in details:
-            print(f"    {name} @ {cents(price)}")
-    return 0
+    export(args.output)
 
 
 if __name__ == "__main__":
-    for stream in (sys.stdout, sys.stderr):
-        if isinstance(stream, TextIOWrapper):
-            stream.reconfigure(encoding="utf-8")
-    raise SystemExit(main())
+    main()
