@@ -583,7 +583,7 @@ class Research:
         values=[num(self.data["markets"][m].get("volume24hr")) for m in r["ids"]]
         return min(values) if values and all(v is not None and v>=0 for v in values) else None
 
-    def top_rows(self,rows):
+    def top_rows(self,rows,by_expiry=False):
         # One entry per market (or complete multi-market basket), choosing
         # the most profitable current variant within that same market set.
         # Rank by rolling 24-hour volume; unknown volume is ranked last.
@@ -596,14 +596,20 @@ class Research:
             old=unique.get(key)
             if old is None or (r["profit"],r["roi"],r["title"])>(old["profit"],old["roi"],old["title"]):
                 unique[key]=r
-        return sorted(unique.values(),key=lambda r:(
-            self.volume24(r) is None,
-            -(self.volume24(r) or ZERO),
-            tuple(sorted(set(r["ids"]))),r["title"]))[:REPORT_LIMIT]
+        def sort_key(r):
+            volume_key=(self.volume24(r) is None,-(self.volume24(r) or ZERO))
+            stable_key=(tuple(sorted(set(r["ids"]))),r["title"])
+            if by_expiry:
+                expiries=[end(markets[m]) for m in r["ids"]]
+                expiry=min(x.timestamp() for x in expiries) if expiries and all(expiries) else float("inf")
+                return (expiry,*volume_key,*stable_key)
+            return (*volume_key,*stable_key)
+        return sorted(unique.values(),key=sort_key)[:REPORT_LIMIT]
 
-    def render(self,title,rows,now,extra=""):
+    def render(self,title,rows,now,extra="",by_expiry=False):
+        ranking=("по ближайшему плановому окончанию (endDate), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
-               f"Taker. TOP-{REPORT_LIMIT} по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков). Показано: {len(rows)}/{REPORT_LIMIT}. До 100 USD капитала на сценарий.",
+               f"Taker. TOP-{REPORT_LIMIT} {ranking}. Показано: {len(rows)}/{REPORT_LIMIT}. До 100 USD капитала на сценарий.",
                "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход.",
                f"Котировки старше {MAX_AGE} секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.",extra]
         for i,r in enumerate(rows,1):
@@ -654,14 +660,14 @@ class Research:
                     unique[k]=r
             arb=self.top_rows(list(unique.values()))
             mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
-            late=self.top_rows([r for r in self.late.values() if self.valid(r,now)])
+            late=self.top_rows([r for r in self.late.values() if self.valid(r,now)],by_expiry=True)
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
                                "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки.\n"+
                                "Диагностика цикла: "+json.dumps(self.diagnostics(),ensure_ascii=False)),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
-                               "Отбор: рыночная оценка 95–99,9%, 0–120 мин до endDate. Прибыль только при выплате 1 USD; это не вероятность выигрыша."))
+                               "Отбор: рыночная оценка 95–99,9%, 0–120 мин до endDate. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
             self.last_count=len(arb)+len(mm)+len(late)
         else:
             texts=tuple(f"{n}\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n" for n in FILES)

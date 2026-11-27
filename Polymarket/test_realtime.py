@@ -69,3 +69,21 @@ class RealtimeTests(unittest.TestCase):
                 self.assertIsNone(r.volume24(rows[1]))
             finally:
                 r.close()
+
+
+    def test_late_entry_earliest_expiry_before_volume_and_limit(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d))
+            try:
+                now=datetime.now(timezone.utc)
+                r.data={"markets":{str(i):{"endDate":(now+timedelta(minutes=i)).isoformat(),
+                                           "volume24hr":i*100} for i in range(1,13)}}
+                rows=[{"ids":(str(i),),"profit":D(1),"roi":D(1),"title":str(i)}
+                      for i in range(1,13)]
+                self.assertEqual([x["title"] for x in r.top_rows(rows,by_expiry=True)],
+                                 [str(i) for i in range(1,11)])
+                self.assertEqual(r.top_rows(rows)[0]["title"],"12")
+                r.data["markets"]["2"]["endDate"]=r.data["markets"]["1"]["endDate"]
+                self.assertEqual(r.top_rows(rows,by_expiry=True)[0]["title"],"2")
+            finally:
+                r.close()
