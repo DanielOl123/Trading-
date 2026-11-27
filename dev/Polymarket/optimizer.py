@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from collector import token_ids, get_books, ZONE
 from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
-from legacy_scanner import implication_pairs
+from legacy_scanner import implication_pairs, threshold_spec
 
 ZERO=D(0)
 UNIT=D("0.01")
@@ -58,10 +58,32 @@ def groups(data, now):
     # Construct logical components, retaining every truth assignment satisfying all
     # inferred implications. These are hypotheses, never confirmed arbitrage.
     entries=[(markets[m],p,e) for m,p in pairs.items() for e in (markets[m].get("events") or [{}])]
+    # A monotonic ladder has n+1 possible settlement patterns, not 2**n.
+    ladders=defaultdict(dict)
+    for m,_,e in entries:
+        spec=threshold_spec(m,e)
+        if spec is not None:
+            key,value,direction=spec
+            ladders[key][str(m["id"])]=(value,direction)
+    covered=set()
+    for key,ladder in ladders.items():
+        ids=sorted(ladder,key=lambda m:(ladder[m][0],m))
+        if not 2<=len(ids)<=40:
+            continue
+        values=sorted({v for v,_ in ladder.values()})
+        direction=ladder[ids[0]][1]
+        if len(values)<2 or any(d!=direction for _,d in ladder.values()):
+            continue
+        states=[]
+        for cut in range(len(values)+1):
+            states.append(tuple(int((values.index(ladder[m][0])<cut) if direction==1 else (values.index(ladder[m][0])>=cut)) for m in ids))
+        yield dict(label="Лестница порогов: "+str(markets[ids[0]].get("question","")),ids=ids,states=states,
+                   review="Вложенность порогов по совпадающим правилам и источнику; вручную проверить расчёт и отмену.",event=None)
+        covered.update((x,y) for x in ids for y in ids)
     edges=set()
     for a,_,b,_ in implication_pairs(entries):
         x,y=str(a["id"]),str(b["id"])
-        if x!=y and x in pairs and y in pairs:
+        if x!=y and x in pairs and y in pairs and (x,y) not in covered:
             edges.add((x,y))  # narrow y implies broad x
     # Exact same rules and source: bidirectional implication hypothesis.
     same=defaultdict(list)

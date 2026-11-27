@@ -220,7 +220,14 @@ def threshold_spec(market, event):
     rule_pattern = r"(?<![\w$.,])" + re.escape(raw) + r"(?!\w|[.,]\d)"
     rules, count = re.subn(rule_pattern, "<threshold>", description)
     if not count:
-        return None
+        # Some official price ladders use identical settlement text and
+        # explicitly reference the price specified in the title instead.
+        title_threshold = re.search(
+            r"\b(?:price|threshold|value|number|amount|level)\s+(?:specified|stated|given|indicated)\s+in\s+the\s+(?:market\s+)?(?:title|question)\b",
+            description)
+        if not title_threshold or not normalized(market.get("resolutionSource")):
+            return None
+        rules=description
     question_key = question[:match.start("number")] + "<threshold>" + question[match.end("number"):]
     key = (question_key, rules, normalized(market.get("resolutionSource")), end, raw.startswith("$"))
     return key, value, direction

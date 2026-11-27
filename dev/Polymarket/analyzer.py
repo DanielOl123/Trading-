@@ -149,14 +149,25 @@ def specs(data,now):
     for eid,e in data["events"].items():
         ids=data["event_market_ids"].get(eid) or []
         gid=e.get("negRiskMarketID")
-        if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids) or any(m not in yn for m in ids):
+        if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids):
             continue
-        if any(markets[m].get("negRisk") is not True or markets[m].get("negRiskMarketID")!=gid for m in ids):
+        valid=[m for m in ids if m in yn and markets[m].get("negRisk") is True and markets[m].get("negRiskMarketID")==gid]
+        if len(valid)<2:
             continue
-        for ix,n,p in [(0,"YES",O),(1,"NO",D(len(ids)-1))]:
-            legs=[(m,yn[m][ix],n) for m in ids]
+        # YES needs a complete group; a subset of k NO pays at least k-1
+        # if at most one underlying outcome can resolve YES.
+        if len(valid)==len(ids):
+            legs=[(m,yn[m][0],"YES") for m in valid]
             if len({t for _,t,_ in legs})==len(legs):
-                yield ("Negative Risk: все "+n,legs,p,"Buy","")
+                yield ("Negative Risk: все YES",legs,O,"Buy","")
+        review="" if len(valid)==len(ids) else "Неполная группа; предполагается не более одного победителя, проверь правила."
+        subsets=[valid]
+        if len(valid)>2:
+            subsets.extend(combinations(valid,2))
+        for subset in subsets:
+            legs=[(m,yn[m][1],"NO") for m in subset]
+            if len({t for _,t,_ in legs})==len(legs):
+                yield ("Negative Risk: все NO" if len(subset)==len(ids) else "Negative Risk: NO-набор",legs,D(len(subset)-1),"Buy",review)
     entries=[(markets[m],p,e) for m,p in yn.items() for e in (markets[m].get("events") or [{}])]
     seen=set()
     for a,ap,b,bp in implication_pairs(entries):

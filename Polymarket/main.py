@@ -188,14 +188,25 @@ def specs(data,now):
     for eid,e in data["events"].items():
         ids=data["event_market_ids"].get(eid) or []
         gid=e.get("negRiskMarketID")
-        if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids) or any(m not in yn for m in ids):
+        if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids):
             continue
-        if any(markets[m].get("negRisk") is not True or markets[m].get("negRiskMarketID")!=gid for m in ids):
+        valid=[m for m in ids if m in yn and markets[m].get("negRisk") is True and markets[m].get("negRiskMarketID")==gid]
+        if len(valid)<2:
             continue
-        for ix,n,p in [(0,"YES",O),(1,"NO",D(len(ids)-1))]:
-            legs=[(m,yn[m][ix],n) for m in ids]
+        # YES needs a complete group; a subset of k NO pays at least k-1
+        # if at most one underlying outcome can resolve YES.
+        if len(valid)==len(ids):
+            legs=[(m,yn[m][0],"YES") for m in valid]
             if len({t for _,t,_ in legs})==len(legs):
-                yield ("Negative Risk: все "+n,legs,p,"Buy","")
+                yield ("Negative Risk: все YES",legs,O,"Buy","")
+        review="" if len(valid)==len(ids) else "Неполная группа; предполагается не более одного победителя, проверь правила."
+        subsets=[valid]
+        if len(valid)>2:
+            subsets.extend(combinations(valid,2))
+        for subset in subsets:
+            legs=[(m,yn[m][1],"NO") for m in subset]
+            if len({t for _,t,_ in legs})==len(legs):
+                yield ("Negative Risk: все NO" if len(subset)==len(ids) else "Negative Risk: NO-набор",legs,D(len(subset)-1),"Buy",review)
     entries=[(markets[m],p,e) for m,p in yn.items() for e in (markets[m].get("events") or [{}])]
     seen=set()
     for a,ap,b,bp in implication_pairs(entries):
@@ -1663,7 +1674,14 @@ def threshold_spec(market, event):
     rule_pattern = r"(?<![\w$.,])" + re.escape(raw) + r"(?!\w|[.,]\d)"
     rules, count = re.subn(rule_pattern, "<threshold>", description)
     if not count:
-        return None
+        # Some official price ladders use identical settlement text and
+        # explicitly reference the price specified in the title instead.
+        title_threshold = re.search(
+            r"\b(?:price|threshold|value|number|amount|level)\s+(?:specified|stated|given|indicated)\s+in\s+the\s+(?:market\s+)?(?:title|question)\b",
+            description)
+        if not title_threshold or not normalized(market.get("resolutionSource")):
+            return None
+        rules=description
     question_key = question[:match.start("number")] + "<threshold>" + question[match.end("number"):]
     key = (question_key, rules, normalized(market.get("resolutionSource")), end, raw.startswith("$"))
     return key, value, direction
@@ -2022,7 +2040,7 @@ import json
 from pathlib import Path
 from collector import token_ids, get_books, ZONE
 from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
-from legacy_scanner import implication_pairs
+from legacy_scanner import implication_pairs, threshold_spec
 
 ZERO=D(0)
 UNIT=D("0.01")
@@ -2070,10 +2088,32 @@ def groups(data, now):
     # Construct logical components, retaining every truth assignment satisfying all
     # inferred implications. These are hypotheses, never confirmed arbitrage.
     entries=[(markets[m],p,e) for m,p in pairs.items() for e in (markets[m].get("events") or [{}])]
+    # A monotonic ladder has n+1 possible settlement patterns, not 2**n.
+    ladders=defaultdict(dict)
+    for m,_,e in entries:
+        spec=threshold_spec(m,e)
+        if spec is not None:
+            key,value,direction=spec
+            ladders[key][str(m["id"])]=(value,direction)
+    covered=set()
+    for key,ladder in ladders.items():
+        ids=sorted(ladder,key=lambda m:(ladder[m][0],m))
+        if not 2<=len(ids)<=40:
+            continue
+        values=sorted({v for v,_ in ladder.values()})
+        direction=ladder[ids[0]][1]
+        if len(values)<2 or any(d!=direction for _,d in ladder.values()):
+            continue
+        states=[]
+        for cut in range(len(values)+1):
+            states.append(tuple(int((values.index(ladder[m][0])<cut) if direction==1 else (values.index(ladder[m][0])>=cut)) for m in ids))
+        yield dict(label="Лестница порогов: "+str(markets[ids[0]].get("question","")),ids=ids,states=states,
+                   review="Вложенность порогов по совпадающим правилам и источнику; вручную проверить расчёт и отмену.",event=None)
+        covered.update((x,y) for x in ids for y in ids)
     edges=set()
     for a,_,b,_ in implication_pairs(entries):
         x,y=str(a["id"]),str(b["id"])
-        if x!=y and x in pairs and y in pairs:
+        if x!=y and x in pairs and y in pairs and (x,y) not in covered:
             edges.add((x,y))  # narrow y implies broad x
     # Exact same rules and source: bidirectional implication hypothesis.
     same=defaultdict(list)
@@ -2522,9 +2562,9 @@ def active(m,now):
     return m.get("closed") is False and m.get("acceptingOrders") is True and m.get("archived") is not True and (e is None or e>now)
 
 
-def fingerprint(wrapper):
+def fingerprint(wrapper,sides=("asks","bids")):
     b=wrapper.get("book",{})
-    return json.dumps([b.get("asks"),b.get("bids"),b.get("min_order_size"),b.get("tick_size")],sort_keys=True,separators=(",",":"))
+    return (tuple((side,tuple(levels(b,side))) for side in sides),num(b.get("min_order_size")),num(b.get("tick_size")))
 
 
 def basket(spec,books,markets,budget=BUDGET):
@@ -2577,6 +2617,7 @@ def basket(spec,books,markets,budget=BUDGET):
         for p,q in order.items():
             lines.append(f"  {verb} {q} × {name} по {price(p)} | {markets[mid].get('question')} | {link(markets[mid])}")
     return dict(profit=profit,capital=cap,fees=fees,roi=profit/cap*100,lines=lines,
+                sides={t:(side,) for _,t,_ in legs},
                 title=kind+" — "+" / ".join(dict.fromkeys(str(markets[m].get("question")) for m,_,_ in legs)),
                 ids=tuple(dict.fromkeys(m for m,_,_ in legs)),tokens=tuple(t for _,t,_ in legs),review=review)
 
@@ -2687,6 +2728,10 @@ def solve_group(g,data,books,pairs,diagnostic=None):
     lines=[]
     used_tokens=tuple(dict.fromkeys(a["token"] for a in result["actions"] if a["token"]))
     used_markets=tuple(dict.fromkeys(a["mid"] for a in result["actions"]))
+    sides=defaultdict(set)
+    for a in result["actions"]:
+        if a["token"]:
+            sides[a["token"]].add("asks" if a["side"]=="Buy" else "bids")
     if not used_tokens:
         return reject("нет рыночных сделок в решении")
     for a in result["actions"]:
@@ -2696,7 +2741,7 @@ def solve_group(g,data,books,pairs,diagnostic=None):
     lines.append(f"  Проверено {len(g['states'])} сценариев; минимальная выплата {money(min(result['payouts']))}; поступления от продаж {money(result['revenue'])}.")
     return dict(profit=result["profit"],capital=result["capital"],fees=sum(a["fee"]*a["quantity"] for a in result["actions"]),
                 roi=result["roi"],lines=lines,title="Мульти-исходы — "+str(g["label"]),
-                ids=used_markets,tokens=used_tokens,review=g["review"])
+                ids=used_markets,tokens=used_tokens,review=g["review"],sides={t:tuple(sorted(v)) for t,v in sides.items()})
 
 
 class Research:
@@ -2722,6 +2767,7 @@ class Research:
         self.outcomes={};self.cycle_received=set();self.cycle_active=False;self.cycle_complete=False;self.cycle_number=0
         self.deferred={};self.multi_status={};self.multi_errors={};self.solver_info=None
         self.multi_run=0;self.multi_finished=False
+        self.priority_cursor=0;self.priority_books={}
         self.status="Первичная загрузка"
         self.last_count=0
         self._load_history()
@@ -2754,7 +2800,7 @@ class Research:
             return
         retained=dict(self.books) if same_day else {}
         self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
-        self.confirmed.clear();self.near.clear();self.multi_stats.clear()
+        self.confirmed.clear();self.near.clear();self.multi_stats.clear();self.priority_books.clear()
         self.outcomes.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear();self.arb_stats.clear();self.deferred.clear()
         self.cycle_received.clear();self.cycle_active=False;self.cycle_complete=False
         self.multi_status.clear();self.multi_errors.clear();self.multi_finished=False
@@ -2929,7 +2975,7 @@ class Research:
             if not fresh(w,now):
                 return False
             latest=self.books.get(t)
-            if latest and stamp(latest.get("requested_at")) and stamp(w.get("requested_at")) and stamp(latest["requested_at"])>stamp(w["requested_at"]) and fingerprint(latest)!=fingerprint(w):
+            if latest and stamp(latest.get("requested_at")) and stamp(w.get("requested_at")) and stamp(latest["requested_at"])>stamp(w["requested_at"]) and fingerprint(latest,r.get("sides",{}).get(t,("asks","bids")))!=fingerprint(w,r.get("sides",{}).get(t,("asks","bids"))):
                 return False
             # An explicitly missing token is not safe to display.
             if t not in self.books:
@@ -2938,7 +2984,7 @@ class Research:
 
     def reset_stats(self):
         self.arb_stats.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear()
-        self.verification_log.clear();self.outcomes.clear();self.cycle_received.clear()
+        self.verification_log.clear();self.outcomes.clear();self.cycle_received.clear();self.priority_books.clear()
         self.cycle_number+=1;self.cycle_active=True;self.cycle_complete=False
 
     def diagnostics(self):
@@ -2949,6 +2995,10 @@ class Research:
                     candidates=len(self.candidates),confirmed=len(self.verified),
                     disappeared=len(self.gone),currently_valid_basic=sum(self.confirmed_valid(r,b,now) for r,b in self.confirmed.values()),
                     currently_valid_multi=sum(self.confirmed_valid(r,b,now) for r,b in self.multi.values()),
+                    families=dict(Counter(s[0] for s in self.specs)),
+                    checked_families=dict(Counter(self.specs[i][0] for i in self.checked)),
+                    candidate_families=dict(Counter(self.specs[i][0] for i in self.candidates)),
+                    priority_books=len(self.priority_books),
                     reasons=dict(Counter(self.outcomes.values())),verification_events=dict(self.arb_stats),
                     multi=dict(Counter(self.multi_status.values())),
                     multi_progress={"run":self.multi_run,"total":len(self.groups),"assessed":len(self.multi_status),"finished":self.multi_finished},
@@ -2969,6 +3019,42 @@ class Research:
                 related.append(mids)
         related.extend(g["ids"] for g in self.groups if g["ids"])
         return pack_batches(markets,priority,related=related)
+
+    def refresh_near(self,max_tokens=200):
+        """Rotating extra joint observation, without reducing the full scan."""
+        if not self.near or not self.data:
+            return
+        now=now_utc();markets=self.data["markets"]
+        ranked=sorted(self.near,key=lambda i:(-self.near[i],i))
+        start=self.priority_cursor%len(ranked)
+        ranked=ranked[start:]+ranked[:start]
+        selected=set();batches=[];current=[]
+        inspected=0
+        for i in ranked:
+            inspected+=1
+            legs=self.specs[i][1]
+            if not all(active(markets[mid],now) for mid,_,_ in legs):
+                continue
+            tokens=list(dict.fromkeys(t for _,t,_ in legs))
+            if len(tokens)>100 or set(tokens)<=selected:
+                continue
+            if len(selected|set(tokens))>max_tokens:
+                break
+            if len(set(current)|set(tokens))>100:
+                batches.append(current);current=[]
+            current=list(dict.fromkeys(current+tokens));selected.update(tokens)
+        if current:
+            batches.append(current)
+        self.priority_cursor+=max(1,inspected)
+        for batch in batches:
+            try:
+                books,missing,errors=get_books(batch,workers=1)
+            except (OSError,ValueError,RuntimeError) as exc:
+                self.arb_stats["ошибка приоритетного запроса: "+type(exc).__name__]+=1
+                continue
+            self.priority_books.update(books)
+            self.update(books,missing)
+        self.harvest_verify(wait=True)
 
     def start_optimizer(self):
         if self.future is not None or not self.data:
@@ -3191,6 +3277,7 @@ def scan_cycle(r,timer,wait_optimizer=False):
         books,missing,errors=get_books(ordered,on_batch=on_batch,batches=batches)
         r.finish_coverage()
         r.harvest_verify(wait=True)
+        r.refresh_near()
         r.harvest();r.start_optimizer()
         if wait_optimizer:
             r.harvest(wait=True)
@@ -3226,7 +3313,7 @@ def snapshot_reports(data,out,compact=False):
                   "timings":{},"arbitrage":r.diagnostics(),
                   "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()],
                   "verified_multi_books":[{"group":i,"books":b} for i,(_,b) in r.multi.items()],
-                  "verification_log":list(r.verification_log)}
+                  "verification_log":list(r.verification_log),"priority_books":r.priority_books}
         save_snapshot(Path(out).parent,snapshot,compact)
     finally:
         r.close()
