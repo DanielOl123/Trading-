@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from decimal import Decimal as D, InvalidOperation
 from itertools import combinations
 from pathlib import Path
-from main import ZONE, token_ids, get_books
+from collector import ZONE, token_ids, get_books
 from legacy_scanner import implication_pairs, normalized
 
 Z, O = D(0), D(1)

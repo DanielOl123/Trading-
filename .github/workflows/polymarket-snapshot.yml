@@ -22,8 +22,6 @@ jobs:
           python-version: '3.12'
       - name: Validate collector and analyzer
         run: python -m unittest discover -s Polymarket -p 'test_*.py'
-      - name: Collect full JSON
-        run: python Polymarket/main.py --output "$RUNNER_TEMP/polymarket-data"
       - name: Load previous sampled prices
         shell: bash
         run: |
@@ -31,8 +29,8 @@ jobs:
             git fetch --depth=1 origin market-data
             git show FETCH_HEAD:latest/reports/history.json > "$RUNNER_TEMP/history.json" || rm -f "$RUNNER_TEMP/history.json"
           fi
-      - name: Analyze and recheck signals
-        run: python Polymarket/analyzer.py --snapshot "$RUNNER_TEMP/polymarket-data/snapshot.json" --output "$RUNNER_TEMP/polymarket-data/reports" --history "$RUNNER_TEMP/history.json" --refresh
+      - name: Run complete research pipeline
+        run: python Polymarket/main.py --once --output "$RUNNER_TEMP/polymarket-data" --history "$RUNNER_TEMP/history.json"
       - name: Upload readable reports
         uses: actions/upload-artifact@v4
         with:
