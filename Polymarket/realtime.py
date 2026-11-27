@@ -14,6 +14,8 @@ from dynamics import database, ingest, series_metrics
 from late_entry import eligible, stability, warnings
 from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
+from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
+from collector import collect_markets
 
 ZERO=D(0)
 BUDGET=D(100)
@@ -234,7 +236,24 @@ class Research:
             c.close()
 
     def configure(self,data):
-        self.data=data;self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
+        old=self.data
+        # Price-only metadata (volume etc.) may change every request. Rebuild
+        # logical structures only if a relevant market or group changes.
+        def signature(m):
+            return tuple(str(m.get(k)) for k in ("question","description","resolutionSource","endDate","closed",
+                "acceptingOrders","archived","outcomes","clobTokenIds","negRisk","negRiskMarketID","feesEnabled",
+                "feeSchedule","sportsMarketType","gameId","line","groupItemTitle","slug"))+(
+                tuple((str(e.get("id")),str(e.get("endDate")),str(e.get("slug"))) for e in m.get("events") or []),)
+        same_day=old is not None and old["date"]==data["date"]
+        same=same_day and old["markets"].keys()==data["markets"].keys() and old["event_market_ids"]==data["event_market_ids"] and all(
+            signature(m)==signature(old["markets"][mid]) for mid,m in data["markets"].items()) and all(
+            tuple(e.get(k) for k in ("negRisk","negRiskAugmented","negRiskMarketID","title"))==
+            tuple(old["events"].get(eid,{}).get(k) for k in ("negRisk","negRiskAugmented","negRiskMarketID","title")) for eid,e in data["events"].items())
+        self.data=data
+        if same:
+            return
+        retained=dict(self.books) if same_day else {}
+        self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
         self.reverse.clear();self.by_token.clear();self.volatility.clear()
         now=now_utc();markets=data["markets"]
         self.specs=list(specs(data,now))
@@ -246,9 +265,11 @@ class Research:
                 for t,n in zip(token_ids(m),names(m)):
                     self.by_token[t]=(mid,n)
         self.groups=list(groups(data,now));self.pairs=market_pairs(data,now)
-        # Existing futures are ignored if their metadata generation changed.
         self.generation=getattr(self,"generation",0)+1
         self.status="Сканирование текущих котировок"
+        # Preserve only current books for still-active tokens; recompute with
+        # new fees/rules without manufacturing newer timestamps.
+        self.update({t:w for t,w in retained.items() if t in self.by_token and fresh(w,now)})
         self.publish(force=True)
 
     def update(self,received,missing=()):
@@ -453,30 +474,52 @@ def snapshot_reports(data,out):
 def loop(output,interval=0,ttl=METADATA_TTL):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     r=Research(output/"reports")
-    metadata=ThreadPoolExecutor(max_workers=1)
-    pending=None;last_meta=0;last_save=0;meta_started=None
-    timer=CycleTimer()
-    def load():
+    metadata=ThreadPoolExecutor(max_workers=3)
+    pending={};last={"fast":0,"head":0,"full":0};last_save=0
+    timer=CycleTimer();cache=output/"market-cache.json.gz"
+    initial=time.monotonic()
+    def load(kind,today):
+        started=utc_now()
+        raw=recent_markets(today) if kind=="head" else collect_markets(today,fast=kind=="fast")
+        return {**pack(today,raw,kind),"started_at":started}
+    def apply():
         today=now_utc().astimezone(ZONE).date()
-        markets,events,ids,sources,hit,age=cache_markets(today,output/"market-cache.json.gz",ttl)
-        return dict(date=today.isoformat(),markets=markets,events=events,event_market_ids=ids,
-                    sources=sources,started_at=utc_now(),finished_at=utc_now(),metadata_cache_hit=hit)
+        # Apply finished wide results first; newest probe last.
+        for kind in ("full","fast","head"):
+            if kind not in pending or not pending[kind][0].done():
+                continue
+            future,started=pending.pop(kind)
+            last[kind]=time.monotonic()
+            try:
+                new=future.result()
+                if new["date"]!=today.isoformat():
+                    continue
+                if kind=="full" and r.data and r.data["date"]==new["date"]:
+                    # Full scans can overlap many fast scans. Keep already
+                    # observed active data when the full scan started earlier.
+                    newer={mid:m for mid,m in r.data["markets"].items() if mid not in new["markets"] or
+                           (new["markets"][mid].get("closed") is not True and r.data.get("finished_at","")>new["started_at"])}
+                    new["markets"].update(newer)
+                r.configure(merge(r.data,new))
+                print(f"[{local_time():%H:%M:%S}] Gamma {kind}: {len(new['markets']):,} рынков | {duration(time.monotonic()-started)}",flush=True)
+                if kind in ("fast","full"):
+                    save_cache(r.data,cache)
+            except Exception as exc:
+                print(f"[{local_time():%H:%M:%S}] Gamma {kind}: ошибка {exc}; повтор в следующем проходе.",flush=True)
     try:
         r.publish(force=True)
+        cached=load_cache(now_utc().astimezone(ZONE).date(),cache) if ttl else None
+        if cached:
+            r.configure(cached)
         while True:
-            if pending is None and ((r.data is None and time.monotonic()-last_meta>=2) or (r.data is not None and (time.monotonic()-last_meta>=max(1,ttl) or r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat()))):
-                meta_started=time.monotonic()
-                print(f"[{local_time():%H:%M:%S}] Метаданные: загрузка началась в фоне; ориентир при полном запросе ~2–3 мин, при действующем кэше быстрее.",flush=True)
-                pending=metadata.submit(load)
-            if pending and pending.done():
-                try:
-                    r.configure(pending.result());last_meta=time.monotonic()
-                    print(f"[{local_time():%H:%M:%S}] Метаданные: {len(r.data['markets']):,} рынков | фактически {duration(last_meta-meta_started)} (включая ожидание обработки результата).",flush=True)
-                except Exception as exc:
-                    r.status=f"Ошибка обновления метаданных: {exc}";r.publish(force=True)
-                    last_meta=time.monotonic()
-                    print(f"[{local_time():%H:%M:%S}] Метаданные: ошибка спустя {duration(last_meta-meta_started)} | {exc}",flush=True)
-                pending=None
+            today=now_utc().astimezone(ZONE).date()
+            now=time.monotonic()
+            for kind,period in (("fast",FAST_SECONDS),("head",HEAD_SECONDS),("full",FULL_SECONDS)):
+                if kind=="full" and not last[kind] and now-initial<30 and not last["fast"]:
+                    continue
+                if kind not in pending and (not last[kind] or now-last[kind]>=period):
+                    pending[kind]=(metadata.submit(load,kind,today),now)
+            apply()
             if r.data is None:
                 time.sleep(1);continue
             if r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat():

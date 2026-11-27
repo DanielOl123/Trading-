@@ -20,8 +20,8 @@ GAMMA_WORKERS = 6
 CACHE_SECONDS = 180
 _LOCAL = threading.local()
 _LOCK = threading.Lock()
-_REQUESTS = {"gamma": deque(), "books": deque()}
-_RATE = {"gamma": 15, "books": 20}  # conservative local caps, requests/second
+_REQUESTS = {k:deque() for k in ("markets","events","books")}
+_RATE = {"markets":24,"events":35,"books":20}  # below documented limits; shared per process
 
 try:
     ZONE = ZoneInfo("Europe/Berlin")
@@ -61,7 +61,7 @@ def session():
 
 def fetch(url,payload=None):
     import requests
-    kind="books" if url==CLOB else "gamma"
+    kind="books" if url==CLOB else "events" if "/events/" in url else "markets"
     for attempt in range(5):
         throttle(kind)
         try:
@@ -83,7 +83,8 @@ def fetch(url,payload=None):
 
 
 def pages(kind, params):
-    params = dict(params, limit=100)
+    params = dict(params)
+    params.setdefault("limit",500 if kind=="events" else 100)
     seen = set()
     while True:
         response = fetch(f"{GAMMA}/{kind}/keyset?{urlencode(params, doseq=True)}")
@@ -126,17 +127,25 @@ def event_meta(event):
     return {k: v for k, v in event.items() if k != "markets"}
 
 
-def collect_markets(today):
+def collect_markets(today,fast=False):
     start=datetime.combine(today,wall_time.min,ZONE)
     stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE)
     # Preserve the original broad window and exact local-day check. Do not
     # silently lose markets with date-only or event-fallback timestamps.
-    window={"end_date_min":(start-timedelta(days=1)).astimezone(timezone.utc).isoformat(),
-            "end_date_max":(stop+timedelta(days=1)).astimezone(timezone.utc).isoformat()}
+    # Fast lane covers the local calendar day. Full reconciliation retains
+    # the original three-day window and closed market metadata.
+    low=start if fast else start-timedelta(days=1)
+    high=stop if fast else stop+timedelta(days=1)
+    low=low.astimezone(timezone.utc);high=high.astimezone(timezone.utc)
+    windows=[]
+    for i in range(6 if fast else 12):
+        n=6 if fast else 12
+        a=low+(high-low)*i/n;b=low+(high-low)*(i+1)/n
+        windows.append({"end_date_min":a.isoformat(),"end_date_max":b.isoformat()})
     markets,events,group_members,sources={},{},{},{}
-    def market_stream(status):
+    def market_stream(status,window):
         count=0;selected={};related_events={}
-        for m in pages("markets",dict(window,closed=status,include_tag="true")):
+        for m in pages("markets",dict(window,closed=status,include_tag="false" if fast else "true")):
             count+=1
             related=m.get("events") or []
             if local_day(m.get("endDate"))==today or (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
@@ -145,21 +154,24 @@ def collect_markets(today):
                     if isinstance(e,dict) and e.get("id") is not None:
                         related_events[str(e["id"])]=event_meta(e)
         return count,selected,related_events
-    def event_stream():
+    def event_stream(window):
         found=[]
-        for e in pages("events",dict(window,closed="any")):
+        for e in pages("events",dict(window,closed="false" if fast else "any")):
             nested=e.get("markets") or []
             if any(local_day(m.get("endDate") or e.get("endDate"))==today for m in nested):
                 found.append(e)
         return found
-    with ThreadPoolExecutor(max_workers=3) as pool:
-        jobs={s:pool.submit(market_stream,s) for s in ("false","true")}
-        events_job=pool.submit(event_stream)
-        for status in ("false","true"):
-            count,ms,es=jobs[status].result()
+    # Independent cursor chains; cursor pages within one chain remain serial.
+    with ThreadPoolExecutor(max_workers=12 if fast else 16) as pool:
+        statuses=("false",) if fast else ("false","true")
+        jobs=[(s,pool.submit(market_stream,s,w)) for s in statuses for w in windows]
+        event_jobs=[pool.submit(event_stream,w) for w in windows]
+        for status,job in jobs:
+            count,ms,es=job.result()
             markets.update(ms);events.update(es)
-            sources[f"markets_closed_{status}_window"]=count
-        all_events=events_job.result()
+            key=f"markets_closed_{status}_window"
+            sources[key]=sources.get(key,0)+count
+        all_events=[e for job in event_jobs for e in job.result()]
     for e in all_events:
         eid=str(e["id"]);nested=e.get("markets") or []
         selected=[m for m in nested if local_day(m.get("endDate") or e.get("endDate"))==today]
