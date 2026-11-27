@@ -2884,6 +2884,167 @@ def report(data,out,rows,db_path):
     finally:
         c.close()
 ''',
+    'probability': r'''"""Independent late-entry evidence. No private APIs, orders or downloaded code."""
+import calendar
+import json
+import re
+import time
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal as D
+from functools import lru_cache
+from math import sqrt
+from urllib.request import urlopen
+from zoneinfo import ZoneInfo
+from late_entry import is_game, game_state
+
+URL="https://data-api.binance.vision/api/v3/klines"
+ASSETS={"bitcoin":"BTC","ethereum":"ETH"}
+ET=ZoneInfo("America/New_York")
+
+def norm(value):
+    return " ".join(str(value or "").split()).casefold()
+
+def category(m):
+    if is_game(m):
+        return "sport"
+    tags=[str(t.get("slug") or t.get("label") or "") for e in m.get("events") or [] for t in e.get("tags") or [] if isinstance(t,dict)]
+    text=norm(" ".join([str(m.get("question") or ""),str(m.get("category") or ""),*tags]))
+    for cat,words in (("crypto",r"\b(bitcoin|btc|ethereum|eth|solana|crypto|xrp|dogecoin)\b"),
+                      ("weather",r"\b(weather|temperature|rain|snow|hurricane|storm)\b"),
+                      ("economy",r"\b(inflation|gdp|cpi|unemployment|fed|interest rate|jobs)\b"),
+                      ("politics",r"\b(election|president|vote|politics|parliament|senate)\b"),
+                      ("finance",r"\b(stocks|stock|nasdaq|s&p|finance|shares|gold|oil)\b"),
+                      ("science",r"\b(science|space|earthquake|launch)\b"),
+                      ("entertainment",r"\b(movie|box office|music|oscars|entertainment)\b")):
+        if re.search(words,text):
+            return cat
+    return "other"
+
+def close_contract(m,now,expiry):
+    """Only the fully recognized Binance noon ET close rule, including source and fallback."""
+    q=norm(m.get("question"))
+    hit=re.fullmatch(r"(?:will )?(bitcoin|ethereum) (?:be )?above \$?([0-9][0-9,.]*)(k)? on ([a-z]+) (\d{1,2})(?:,? (\d{4}))?\?",q)
+    if not hit or not expiry:
+        return None
+    asset,amount,k,month,day,year=hit.groups()
+    sym=ASSETS[asset];pair=sym+"/USDT";src="https://www.binance.com/en/trade/"+sym+"_USDT"
+    rule=(f'This market will resolve to "Yes" if the Binance 1 minute candle for {pair} 12:00 in the ET timezone (noon) on the date specified in the title has a final "Close" price higher than the price specified in the title. Otherwise, this market will resolve to "No". '
+          f'The resolution source for this market is Binance, specifically the {pair} "Close" prices currently available at {src} with "1m" and "Candles" selected on the top bar. '
+          f'Please note that this market is about the price according to Binance {pair}, not according to other sources or spot markets. '
+          'Price precision is determined by the number of decimal places in the source.')
+    if norm(m.get("description"))!=norm(rule) or norm(m.get("resolutionSource")).rstrip("/")!=norm(src):
+        return None
+    try:
+        # Use the actual deadline to disambiguate year; reject contradictory dates.
+        month_index=[x.casefold() for x in calendar.month_name].index(month)
+        local=expiry.astimezone(ET)
+        target=datetime(int(year or local.year),month_index,int(day),12,tzinfo=ET).astimezone(timezone.utc)
+        strike=D(amount.replace(",",""))*(1000 if k else 1)
+        if not strike.is_finite() or strike<=0 or not target<=expiry<=target+timedelta(hours=12):
+            return None
+    except (ValueError,ArithmeticError):
+        return None
+    return sym+"USDT",strike,int(target.timestamp()*1000)
+
+@lru_cache(maxsize=32)
+def candles(symbol,minute):
+    """One bounded public data request per asset/minute; reject gaps and partial bars."""
+    if symbol not in {"BTCUSDT","ETHUSDT"}:
+        return ()
+    try:
+        with urlopen(URL+"?symbol="+symbol+"&interval=1m&limit=1000",timeout=3) as response:
+            rows=json.loads(response.read(400000))
+        cutoff=minute*60000
+        out=[]
+        for r in rows:
+            start,finish=int(r[0]),int(r[6])
+            if start%60000 or finish!=start+59999:
+                return ()
+            if finish>=cutoff:
+                continue
+            close=D(str(r[4]))
+            if not close.is_finite() or close<=0:
+                return ()
+            out.append((start,close))
+        if not out or out[-1][0]!=cutoff-60000 or any(b[0]-a[0]!=60000 for a,b in zip(out,out[1:])):
+            return ()
+        return tuple(out)
+    except Exception:
+        return ()
+
+def wilson_lower(wins,n):
+    if n<=0:
+        return 0.
+    z=1.96;p=wins/n
+    return (p+z*z/(2*n)-z*sqrt((p*(1-p)+z*z/(4*n))/n))/(1+z*z/n)
+
+def historical_estimate(rows,horizon,strike,yes):
+    """Disjoint historical returns, chronological split. Exploratory, not live-calibrated."""
+    if horizon<1 or horizon>120 or len(rows)<2*horizon+1:
+        return None
+    close=rows[-1][1]
+    threshold=strike/close
+    outcomes=[]
+    # No overlapping return windows and no use of market quotes.
+    for i in range(0,len(rows)-horizon,horizon):
+        ratio=rows[i+horizon][1]/rows[i][1]
+        outcomes.append(int((ratio>threshold)==yes))
+    cut=len(outcomes)//2
+    train,test=outcomes[:cut],outcomes[cut:]
+    if min(len(train),len(test))<100:
+        return None
+    p1=sum(train)/len(train);p2=sum(test)/len(test)
+    lower=min(wilson_lower(sum(train),len(train)),wilson_lower(sum(test),len(test)))
+    return p1,p2,lower,len(train),len(test)
+
+def crypto_close(m,name,now,expiry):
+    spec=close_contract(m,now,expiry)
+    if not spec or norm(name) not in {"yes","no"}:
+        return None
+    symbol,strike,target=spec
+    minute=int(now.timestamp()//60)
+    # After the settlement candle is closed, no price forecast is needed.
+    rows=candles(symbol,minute)
+    src=URL+"?symbol="+symbol+"&interval=1m"
+    if not rows:
+        return {"category":"crypto","reason":"Binance недоступен или свечи неполные","source":src,"facts":[]}
+    yes=norm(name)=="yes"
+    target_close=next((v for t,v in rows if t==target),None)
+    if target_close is not None and now.timestamp()*1000>=target+60000:
+        won=(target_close>strike)==yes
+        return {"category":"crypto","source":src,"facts":[f"Закрытая расчётная свеча {symbol}: {target_close}; порог {strike}; UTC {datetime.fromtimestamp(target/1000,timezone.utc).isoformat()}"],
+                "probability":D(1) if won else D(0),"validated":True,"kind":"fact",
+                "reason":"Условие проверено по точно распознанному правилу; официальная выплата ещё не гарантирована."}
+    last,close=rows[-1]
+    if last>=target:
+        return {"category":"crypto","source":src,"facts":[],"reason":"Расчётная свеча отсутствует; прогноз запрещён."}
+    horizon=(target-last)//60000
+    facts=[f"Последняя закрытая свеча {symbol}: {close}; порог {strike}; до расчётной свечи {horizon} мин."]
+    estimate=historical_estimate(rows,horizon,strike,yes)
+    if estimate:
+        p1,p2,lower,n1,n2=estimate
+        facts.append(f"Экспериментальная частота исторических исходов: train {p1:.2%} (n={n1}), holdout {p2:.2%} (n={n2}), нижняя оценка {lower:.2%}. Это не калиброванная вероятность.")
+    return {"category":"crypto","source":src,"facts":facts,"reason":"Статистическая модель ещё не валидирована на независимых реальных событиях; AUTO запрещён.","validated":False}
+
+# Adapters can be added here after independent validation of their data and rules.
+PROVIDERS=(crypto_close,)
+
+def evaluate(m,name,now,expiry):
+    for provider in PROVIDERS:
+        try:
+            result=provider(m,name,now,expiry)
+        except Exception:
+            continue
+        if result is not None:
+            return result
+    cat=category(m)
+    e=game_state(m) if cat=="sport" else {}
+    facts=[]
+    if e:
+        facts.append("Gamma: счёт "+str(e.get("score") or "неизвестен")+"; период "+str(e.get("period") or "неизвестен")+"; таймер "+str(e.get("elapsed") or "неизвестен"))
+    return {"category":cat,"source":str(m.get("resolutionSource") or "не указан"),"facts":facts,
+            "reason":"Нет подтверждённого независимого адаптера для этих правил/исхода.","validated":False}
+''',
     'realtime': r'''"""Continuously refreshed, read-only Taker and Maker research. No trading actions."""
 import json
 import time
@@ -2900,6 +3061,7 @@ from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
 from optimizer import groups, market_pairs, instruments, solve, solver_health
 from dynamics import database, ingest, series_metrics
 from late_entry import eligible, stability, warnings, market_open, late_window, is_game, game_state
+from probability import evaluate
 from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
 from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
@@ -3016,26 +3178,34 @@ def late_plan(m,t,name,b,history,now):
     f=fee(m,ask)
     if f is None or minimum is None or minimum<=0 or ask+f>=1:
         return None
-    q=quantity(min(a[0][1],BUDGET/(ask+f)))
+    q=quantity(a[0][1])
     if q<minimum:
         return None
-    capital=q*(ask+f);profit=q-capital
+    capital=q*(ask+f);payout_profit=q-capital
     h=stability(history,now.timestamp(),900)
     warn=warnings(m,bid,ask,minimum,a[0][1],h,0)
-    if status:
-        warn=[w for w in warn if not w.startswith("спортивное событие:")]
-        warn.append("Игровой таймер не равен времени до закрытия торгов: возможны остановки, добавленное время, овертайм и раннее закрытие.")
-    lines=[f"  Купить {q} × {name} по {price(ask)} | {link(m)}",
-           f"  Рыночная оценка до комиссий {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; {label}: {minutes:.1f} мин.",
-           f"  При проигрыше убыток {money(capital)}. Исход и фактическое окончание не подтверждены."]
+    evidence=evaluate(m,name,now,end(m))
+    lines=[f"  Купить {q} × {name} по {price(ask)} | {link(m)} — цена/объём, не сигнал исполнения.",
+           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; {label}: {minutes:.1f} мин.",
+           f"  Если выплата 1 USD: прибыль {money(payout_profit)}; если 0: убыток {money(capital)}. Комиссия {money(q*f)}.",
+           f"  Категория: {evidence['category']}; источник: {evidence['source']}",
+           "  Правила (оригинал): "+str(m.get("description") or "не предоставлены")]
     if status:
         lines.append("  Статус матча: "+status)
+    lines.extend("  "+x for x in evidence["facts"])
     if h:
-        lines.append(f"  История 15 мин: {h['n']} замеров; минимум {h['minimum']*100:.2f}¢; падение от пика {h['drawdown']*100:.2f} п.п.")
-    else:
-        lines.append("  Недостаточно истории для оценки устойчивости цены.")
-    return dict(profit=profit,capital=capital,fees=q*f,roi=profit/capital*100,lines=lines,
-                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),review="; ".join(warn),late_minutes=minutes)
+        lines.append(f"  История цены: {h['n']} замеров; падение от пика {h['drawdown']*100:.2f} п.п.")
+    prob=evidence.get("probability") if evidence.get("validated") else None
+    common=dict(lines=lines,title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),late_minutes=minutes,
+                review="; ".join([evidence["reason"],*warn]),late_category=evidence["category"])
+    if prob is None:
+        return dict(**common,profit=None,capital=None,fees=None,roi=None,manual_only=True)
+    edge=prob-ask-f
+    if edge<=0:
+        return None
+    lines.append(f"  Независимый расчёт: {prob:.2%} по подтверждённому условию; матожидание на акцию {price(edge)}; риск спора/отмены и исполнения сохраняется.")
+    return dict(**common,profit=q*edge,capital=capital,fees=q*f,roi=q*edge/capital*100,
+                probability=prob,expected_edge=edge,late_qty=q,late_ask=ask,evidence_kind=evidence["kind"])
 
 
 # Research filters, not empirically calibrated optimal thresholds.
@@ -3663,6 +3833,17 @@ class Research:
             return (*volume_key,*stable_key)
         return sorted(unique.values(),key=sort_key)[:REPORT_LIMIT]
 
+    def top_late(self,rows):
+        # AUTO by expected edge per share; MANUAL by nearest end, then volume.
+        def score(r):
+            return (bool(r.get("manual_only")),-r.get("expected_edge",ZERO),r.get("late_minutes",float("inf")),
+                    self.volume24(r) is None,-(self.volume24(r) or ZERO),r["title"])
+        unique={}
+        for r in sorted(rows,key=score):
+            if r["ids"]:
+                unique.setdefault(tuple(r["ids"]),r)
+        return list(unique.values())[:REPORT_LIMIT]
+
     def manual_candidate(self,row,kind,index,books,now):
         """A profitable hypothetical model is a lead, not a reported profit."""
         markets=self.data["markets"]
@@ -3687,9 +3868,12 @@ class Research:
     def render(self,title,rows,now,extra="",by_expiry=False):
         ranking=("по ближайшему окончанию (для спорта — оставшееся игровое время, не время закрытия торгов), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
         maker=title.startswith("2.")
+        late=title.startswith("3.")
+        if late:
+            ranking="сначала AUTO по матожиданию на акцию, затем MANUAL по ближайшему окончанию"
         if maker:
             ranking="по чистому спреду заявок; при равенстве — по объёму 24 ч"
-        capital_note="Без фиксированного лимита капитала; объём — ориентир по глубине." if title.startswith(("1.","2.")) else "До 100 USD капитала на сценарий."
+        capital_note="Без фиксированного лимита капитала; объём — ориентир по глубине."
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
                f"{'Maker Post-Only' if maker else 'Taker'}. TOP-{REPORT_LIMIT} {ranking}. Показано: {len(rows)}/{REPORT_LIMIT}. {capital_note}",
                ("Maker-комиссия 0 по текущим правилам Polymarket; ребейты и внешние расходы исключены. Исполнение не гарантировано." if maker else "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход."),
@@ -3702,11 +3886,11 @@ class Research:
             et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
             if r.get("manual_only"):
                 lines.append(f"\n{i}. [MANUAL — РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] {r['title']}")
-                lines.append(f"  Объём за 24 ч {vol_text}; выплата, капитал, комиссии и ROI не установлены.")
+                lines.append(f"  Объём за 24 ч {vol_text}; независимая вероятность и матожидание не установлены." if late else f"  Объём за 24 ч {vol_text}; выплата, капитал, комиссии и ROI не установлены.")
                 lines.extend(r["lines"]);lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
                 continue
-            prefix="[AUTO — АВТОМАТИЧЕСКАЯ ПРОВЕРКА] " if title.startswith("1.") else ""
-            lines.append(f"\n{i}. {prefix}{r['title']} | {'потенциальная прибыль' if maker else 'прибыль'} {money(r['profit'])} | ROI {r['roi']:+.3f}%")
+            prefix="[AUTO — АВТОМАТИЧЕСКАЯ ПРОВЕРКА] " if title.startswith(("1.","3.")) else ""
+            lines.append(f"\n{i}. {prefix}{r['title']} | {'матожидание' if late else 'потенциальная прибыль' if maker else 'прибыль'} {money(r['profit'])} | ROI {r['roi']:+.3f}%")
             timing=f"endDate {et} DE"
             if any(is_game(m[x]) for x in mids):
                 timing="спортивный рынок: endDate может быть началом матча"
@@ -3829,7 +4013,7 @@ class Research:
                 manual=sorted(manual_unique.values(),key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
                 arb=(confirmed+manual)[:REPORT_LIMIT]
                 mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)],by_spread=True)
-                late=self.top_rows([r for r in self.late.values() if self.valid(r,now)],by_expiry=True)
+                late=self.top_late([r for r in self.late.values() if self.valid(r,now)])
             else:
                 arb,mm,late=rows_override
             diag=diag if diag is not None else self.diagnostics(now)
@@ -3840,7 +4024,7 @@ class Research:
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Maker Post-Only",mm,now,
                                "Фильтры: рыночный спред ≥5¢, объём 24 ч ≥10000 USD, обе стороны стакана ≥100 акций, диапазон mid за 15 мин ≤5 п.п., до endDate ≥60 мин, без спортивных рынков. Покупка Bid+тик, продажа Ask−тик; только рекомендации.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
-                               "Отбор: рыночная оценка 90–98% включительно (середина Bid/Ask, до комиссий); обычные рынки 0–120 мин до endDate; спорт — только подтверждённая заключительная фаза всего матча по Gamma. Прибыль только при выплате 1 USD; это не вероятность выигрыша.",by_expiry=True))
+                               "Все категории: рыночная оценка 90–98% только фильтр, обычные рынки 0–120 мин до endDate; спорт — распознанная заключительная фаза. AUTO — только независимая проверка и положительное матожидание после комиссии. MANUAL — правила, факты, цена, порог безубыточности и условные выплаты без придуманной вероятности. Экспериментальные модели не допускаются к AUTO.",by_expiry=True))
             self.last_count=len(arb)+len(mm)+len(late)
         else:
             texts=tuple(f"{n}\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n" for n in FILES)
@@ -4218,7 +4402,7 @@ class WatchList:
         r=self.r;now=now_utc()
         # Re-sort the surviving rows only; no replacement from the full scan.
         arb=sorted(rows[0],key=lambda x:(bool(x.get("manual_only")),bool(x["review"]),r.volume24(x) is None,-(r.volume24(x) or ZERO),x["title"]))
-        mm=r.top_rows(rows[1],by_spread=True);late=r.top_rows(rows[2],by_expiry=True)
+        mm=r.top_rows(rows[1],by_spread=True);late=r.top_late(rows[2])
         diag={**self.original_diag,"watch":{"round":self.rounds,"initial":self.initial,
                     "remaining":len(self.entries),"visible":len(arb)+len(mm)+len(late),
                     "removed":self.removed,"metadata_unavailable":len(self.unavailable)}}
