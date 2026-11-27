@@ -1,40 +1,50 @@
 {
   "Taker": 0,
-  "Maker": 2156,
-  "review": 185,
-  "market_count": 18598,
-  "candidate_structures_checked": 20760,
-  "initial_positive": 2341,
-  "market_making": 14525,
+  "Maker": 2189,
+  "review": 133,
+  "market_count": 18600,
+  "candidate_structures_checked": 20736,
+  "initial_positive": 2322,
+  "market_making": 14484,
   "refresh_requested": true,
-  "missing_books": 13123,
+  "missing_books": 83,
   "groups_checked": 197,
-  "optimizer_scenarios": 390,
+  "optimizer_scenarios": 376,
   "optimizer_skipped": 0,
   "optimizer_manual": 4,
-  "sqlite_quotes": 14999,
-  "history_tokens": 15201,
-  "dynamic_markets": 14525,
-  "late_watch": 76,
+  "sqlite_quotes": 14939,
+  "history_tokens": 15219,
+  "dynamic_markets": 14484,
+  "late_watch": 75,
   "late_with_stability": 0,
   "late_without_technical_warnings": 0,
-  "paper_replay_tokens": 15000,
+  "paper_replay_tokens": 15043,
   "resolved_replay": 6,
-  "arb_replay_previous": 1094,
-  "arb_replay_registered": 1080,
+  "arb_replay_previous": 2174,
+  "arb_replay_registered": 1107,
   "arb_replay_status": {
-    "окно наблюдения ещё открыто": 1088,
-    "неполные данные": 6
+    "окно наблюдения ещё открыто": 1080,
+    "часть цен наблюдалась": 48,
+    "цены не наблюдались": 1039,
+    "неполные данные": 6,
+    "все лимиты пересечены (не факт исполнения)": 1
   },
   "strategy_reports": {
-    "intra_market": 2218,
-    "combinatorial": 123
+    "intra_market": 2200,
+    "combinatorial": 122
   },
   "coverage": {
-    "requested_tokens": 37196,
-    "received_books": 24073,
-    "book_coverage_pct": 64.72,
+    "requested_tokens": 23668,
+    "received_books": 23585,
+    "intentionally_skipped": 13532,
+    "book_coverage_pct": 99.65,
     "late_stability_coverage_pct": 0.0,
     "late_technical_pass_pct": 0.0
-  }
+  },
+  "timings": {
+    "metadata_seconds": 170.252,
+    "books_seconds": 11.651,
+    "analysis_seconds": 48.207
+  },
+  "metadata_cache_hit": false
 }

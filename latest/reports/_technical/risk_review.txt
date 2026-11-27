@@ -60,7 +60,7 @@ Canucks vs. Flyers: O/U 5.5 | Maker | 2 частей | минимум 5 кажд
 Canucks vs. Flyers: O/U 5.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-van-phi-2026-11-27
 Canucks vs. Flyers: O/U 6.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-van-phi-2026-11-27
 Canucks vs. Flyers: O/U 6.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-van-phi-2026-11-27
-Avalanche vs. Wild | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
+Avalanche vs. Wild | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
 Avalanche vs. Wild | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
 Avalanche vs. Wild: O/U 4.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
 Avalanche vs. Wild: O/U 4.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
@@ -104,18 +104,20 @@ Spread: Broncos (-5.5) | Maker | 2 частей | минимум 5 каждой 
 Spread: Broncos (-5.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Broncos (-6.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Broncos (-6.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+Spread: Broncos (-7.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+Spread: Broncos (-7.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Broncos (-9.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.2000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Broncos (-9.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Broncos (-10.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Broncos (-10.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Steelers (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Spread: Steelers (-3.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+1H Spread: Broncos (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+1H Spread: Broncos (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 1H Spread: Broncos (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 1H Spread: Broncos (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
-1H Spread: Broncos (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
-1H Spread: Broncos (-3.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
-1H Spread: Broncos (-4.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
-1H Spread: Broncos (-4.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+1H Spread: Steelers (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+1H Spread: Steelers (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Broncos vs. Steelers: O/U 30.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Broncos vs. Steelers: O/U 30.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Broncos vs. Steelers: O/U 34.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
@@ -124,9 +126,9 @@ Broncos vs. Steelers: O/U 36.5 | Maker | 2 частей | минимум 5 ка�
 Broncos vs. Steelers: O/U 36.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Broncos vs. Steelers: O/U 38.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
 Broncos vs. Steelers: O/U 38.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
-Broncos vs. Steelers: 1H O/U 19.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
-Broncos vs. Steelers: 1H O/U 19.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
-Villanova Wildcats vs. Kansas Jayhawks | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
+Steelers Team Total: O/U 16.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+Steelers Team Total: O/U 16.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nfl-den-pit-2026-11-27
+Villanova Wildcats vs. Kansas Jayhawks | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.2000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
 Villanova Wildcats vs. Kansas Jayhawks | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
 Radford Highlanders vs. American Eagles | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-radf-amercn-2026-11-27
 Radford Highlanders vs. American Eagles | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-radf-amercn-2026-11-27
@@ -134,11 +136,9 @@ Maine Black Bears vs. Le Moyne Dolphins | Maker | 2 частей | миниму�
 Maine Black Bears vs. Le Moyne Dolphins | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-maine-lemyn-2026-11-27
 Xavier Musketeers vs. Virginia Cavaliers | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Xavier Musketeers vs. Virginia Cavaliers | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
-Navy Midshipmen vs. Fairfield Stags | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-navy-fair-2026-11-27
-Navy Midshipmen vs. Fairfield Stags | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-navy-fair-2026-11-27
 Colgate Raiders vs. Hofstra Pride | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-colg-hofst-2026-11-27
 Colgate Raiders vs. Hofstra Pride | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-colg-hofst-2026-11-27
-Marquette Golden Eagles vs. Texas A&M Aggies | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
+Marquette Golden Eagles vs. Texas A&M Aggies | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
 Marquette Golden Eagles vs. Texas A&M Aggies | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
 Hampton Pirates vs. Massachusetts-Lowell River Hawks | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-hamp-maslow-2026-11-27
 Hampton Pirates vs. Massachusetts-Lowell River Hawks | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-hamp-maslow-2026-11-27
@@ -178,6 +178,8 @@ Spread: Mississippi State (-2.5) | Maker | 2 частей | минимум 5 к�
 Spread: Mississippi State (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
 Spread: Ole Miss (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
 Spread: Ole Miss (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
+Spread: Ole Miss (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
+Spread: Ole Miss (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
 Spread: Ole Miss (-16.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
 Spread: Ole Miss (-16.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
 Spread: Ole Miss (-17.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-mspst-miss-2026-11-27
@@ -242,7 +244,7 @@ Spread: UTSA (-7.5) | Maker | 2 частей | минимум 5 каждой | �
 Spread: UTSA (-7.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
 Spread: UTSA (-20.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
 Spread: UTSA (-20.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
-Tulsa vs. UTSA: O/U 55.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
+Tulsa vs. UTSA: O/U 55.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
 Tulsa vs. UTSA: O/U 55.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
 Tulsa vs. UTSA: O/U 57.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
 Tulsa vs. UTSA: O/U 57.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
@@ -250,7 +252,7 @@ Tulsa vs. UTSA: O/U 59.5 | Maker | 2 частей | минимум 5 каждо�
 Tulsa vs. UTSA: O/U 59.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-tulsa-utsa-2026-11-27
 Temple vs. Memphis | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
 Temple vs. Memphis | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
-Spread: Memphis (-17.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
+Spread: Memphis (-17.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
 Spread: Memphis (-17.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
 Spread: Memphis (-20.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
 Spread: Memphis (-20.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
@@ -518,6 +520,8 @@ Nottingham Forest FC vs. Chelsea FC: O/U 6.5 | Maker | 2 частей | мини
 Nottingham Forest FC vs. Chelsea FC: O/U 6.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Nottingham Forest FC vs. Chelsea FC: Both Teams to Score | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Nottingham Forest FC vs. Chelsea FC: Both Teams to Score | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
+Nottingham Forest FC vs. Chelsea FC: Both Teams to Score in First Half | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
+Nottingham Forest FC vs. Chelsea FC: Both Teams to Score in First Half | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Nottingham Forest FC vs. Chelsea FC: 1st Half O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Nottingham Forest FC vs. Chelsea FC: 1st Half O/U 0.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Nottingham Forest FC vs. Chelsea FC: 1st Half O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
@@ -530,6 +534,8 @@ Nottingham Forest FC vs. Chelsea FC: Nottingham Forest FC O/U 3.5 | Maker | 2 ч
 Nottingham Forest FC vs. Chelsea FC: Nottingham Forest FC O/U 3.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Nottingham Forest FC vs. Chelsea FC: Chelsea FC O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Nottingham Forest FC vs. Chelsea FC: Chelsea FC O/U 0.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
+Nottingham Forest FC vs. Chelsea FC: Chelsea FC O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
+Nottingham Forest FC vs. Chelsea FC: Chelsea FC O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/epl-not-che-2026-11-27-more-markets
 Real Racing Club leading at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/lal-lev-rrc-2026-11-27-halftime-result
 Real Racing Club leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/lal-lev-rrc-2026-11-27-halftime-result
 Exact Score: Levante UD 1 - 0 Real Racing Club? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/lal-lev-rrc-2026-11-27-exact-score
@@ -646,12 +652,12 @@ CS Marítimo vs. CD Nacional: Both Teams to Score | Maker | 2 частей | м�
 CS Marítimo vs. CD Nacional: Both Teams to Score | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/por-csm-nac-2026-11-27-more-markets
 CS Marítimo vs. CD Nacional: 1st Half O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/por-csm-nac-2026-11-27-more-markets
 CS Marítimo vs. CD Nacional: 1st Half O/U 0.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/por-csm-nac-2026-11-27-more-markets
-Will the price of Bitcoin be between $52,000 and $54,000 on November 27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9900 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/bitcoin-price-on-november-27-2026
-Will the price of Bitcoin be between $52,000 and $54,000 on November 27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bitcoin-price-on-november-27-2026
-Will the price of Ethereum be above $1,900 on November 27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9700 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/ethereum-above-on-november-27-2026
+Will the price of Ethereum be above $1,900 on November 27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9750 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/ethereum-above-on-november-27-2026
 Will the price of Ethereum be above $1,900 on November 27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ethereum-above-on-november-27-2026
-Will the price of Bitcoin be above $54,000 on November 27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9750 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/bitcoin-above-on-november-27-2026
+Will the price of Bitcoin be above $54,000 on November 27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9800 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/bitcoin-above-on-november-27-2026
 Will the price of Bitcoin be above $54,000 on November 27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bitcoin-above-on-november-27-2026
+Will the price of Bitcoin be above $64,000 on November 27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9800 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/bitcoin-above-on-november-27-2026
+Will the price of Bitcoin be above $64,000 on November 27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bitcoin-above-on-november-27-2026
 Will the price of Solana be above $60 on November 27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9850 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/solana-above-on-november-27-2026
 Will the price of Solana be above $60 on November 27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/solana-above-on-november-27-2026
 Will NK Istra 1961 win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/hr1-ist-var-2026-11-27
@@ -664,7 +670,6 @@ Will VfL Bochum win on 2026-11-27? | Maker | 2 частей | минимум 5 �
 Will VfL Bochum win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bl2-boc-svd-2026-11-27
 Will VfL Bochum vs. SV Darmstadt 98 end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bl2-boc-svd-2026-11-27
 Will VfL Bochum vs. SV Darmstadt 98 end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bl2-boc-svd-2026-11-27
-Will SV Darmstadt 98 win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bl2-boc-svd-2026-11-27
 Will 1. FC Heidenheim win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bl2-hei-fcn-2026-11-27
 Will 1. FC Heidenheim win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bl2-hei-fcn-2026-11-27
 Will 1. FC Heidenheim vs. 1. FC Nürnberg end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bl2-hei-fcn-2026-11-27
@@ -711,8 +716,6 @@ Exact Score: 1. FC Heidenheim 3 - 1 1. FC Nürnberg? | Maker | 2 частей | 
 Exact Score: 1. FC Heidenheim 3 - 1 1. FC Nürnberg? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bl2-hei-fcn-2026-11-27-exact-score
 Will Cavese 1919 vs. Scafatese Calcio 1922 end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/serc-cav-scc-2026-11-27
 Will Cavese 1919 vs. Scafatese Calcio 1922 end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/serc-cav-scc-2026-11-27
-Will Calcio Foggia vs. Casertana FC end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/serc-caf-cfc-2026-11-27
-Will Calcio Foggia vs. Casertana FC end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/serc-caf-cfc-2026-11-27
 Will Casertana FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/serc-caf-cfc-2026-11-27
 Will Casertana FC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/serc-caf-cfc-2026-11-27
 Will Scunthorpe United FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/enl-scu-wea-2026-11-27
@@ -871,8 +874,16 @@ Sariyer SK vs. Istanbulspor AS: O/U 1.5 | Maker | 2 частей | миниму�
 Sariyer SK vs. Istanbulspor AS: O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-sar-ias-2026-11-27-more-markets
 Sariyer SK vs. Istanbulspor AS: O/U 2.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/tur2-sar-ias-2026-11-27-more-markets
 Sariyer SK vs. Istanbulspor AS: O/U 2.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-sar-ias-2026-11-27-more-markets
+Spread: VVV Venlo (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
+Spread: VVV Venlo (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
 VVV Venlo vs. RKC Waalwijk: O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
 VVV Venlo vs. RKC Waalwijk: O/U 0.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
+VVV Venlo vs. RKC Waalwijk: O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
+VVV Venlo vs. RKC Waalwijk: O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
+VVV Venlo vs. RKC Waalwijk: O/U 3.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
+VVV Venlo vs. RKC Waalwijk: O/U 3.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
+VVV Venlo vs. RKC Waalwijk: O/U 4.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
+VVV Venlo vs. RKC Waalwijk: O/U 4.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-more-markets
 Spread: NAC Breda (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-bre-dbo-2026-11-27-more-markets
 Spread: NAC Breda (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-bre-dbo-2026-11-27-more-markets
 Spread: FC Den Bosch (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-bre-dbo-2026-11-27-more-markets
@@ -897,10 +908,6 @@ Sariyer SK vs. Istanbulspor AS: Draw at halftime? | Maker | 2 частей | м�
 Sariyer SK vs. Istanbulspor AS: Draw at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-sar-ias-2026-11-27-halftime-result
 NAC Breda leading at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-bre-dbo-2026-11-27-halftime-result
 NAC Breda leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-bre-dbo-2026-11-27-halftime-result
-Exact Score: VVV Venlo 3 - 4 RKC Waalwijk? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9900 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-exact-score
-Exact Score: VVV Venlo 3 - 4 RKC Waalwijk? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-exact-score
-Exact Score: VVV Venlo 4 - 4 RKC Waalwijk? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9900 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-exact-score
-Exact Score: VVV Venlo 4 - 4 RKC Waalwijk? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-ven-waa-2026-11-27-exact-score
 Will Oud-Heverlee Leuven win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel1-ohl-kor-2026-11-27
 Will Oud-Heverlee Leuven win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bel1-ohl-kor-2026-11-27
 Will KV Kortrijk win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel1-ohl-kor-2026-11-27
@@ -949,6 +956,8 @@ Spread: Debreceni VSC (-2.5) | Maker | 2 частей | минимум 5 каж�
 Spread: Debreceni VSC (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/hun-gyo-deb-2026-11-27-more-markets
 WKW ETO FC Gyor vs. Debreceni VSC: O/U 3.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/hun-gyo-deb-2026-11-27-more-markets
 WKW ETO FC Gyor vs. Debreceni VSC: O/U 3.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/hun-gyo-deb-2026-11-27-more-markets
+WKW ETO FC Gyor vs. Debreceni VSC: 1st Half O/U 2.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/hun-gyo-deb-2026-11-27-more-markets
+WKW ETO FC Gyor vs. Debreceni VSC: 1st Half O/U 2.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/hun-gyo-deb-2026-11-27-more-markets
 Will FC Lokomotiv 1929 Sofia win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27
 Will FC Lokomotiv 1929 Sofia win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27
 Will FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27
@@ -965,8 +974,6 @@ FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: O/U 4.5 | Maker | 2 частей |
 FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: O/U 4.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-more-markets
 FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: Both Teams to Score | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-more-markets
 FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: Both Teams to Score | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-more-markets
-FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: 1st Half O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-more-markets
-FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: 1st Half O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-more-markets
 FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: Draw at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-halftime-result
 FC Lokomotiv 1929 Sofia vs. PFC Slavia Sofia: Draw at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-halftime-result
 Exact Score: FC Lokomotiv 1929 Sofia 0 - 1 PFC Slavia Sofia? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bul-lso-sla-2026-11-27-exact-score
@@ -995,8 +1002,12 @@ Umraniyespor vs. Manisa Futbol Kulubu: Draw at halftime? | Maker | 2 часте�
 Umraniyespor vs. Manisa Futbol Kulubu: Draw at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-halftime-result
 Manisa Futbol Kulubu leading at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-halftime-result
 Manisa Futbol Kulubu leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-halftime-result
+Exact Score: Umraniyespor 0 - 0 Manisa Futbol Kulubu? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
+Exact Score: Umraniyespor 0 - 0 Manisa Futbol Kulubu? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
 Exact Score: Umraniyespor 0 - 1 Manisa Futbol Kulubu? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
 Exact Score: Umraniyespor 0 - 1 Manisa Futbol Kulubu? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
+Exact Score: Umraniyespor 1 - 0 Manisa Futbol Kulubu? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
+Exact Score: Umraniyespor 1 - 0 Manisa Futbol Kulubu? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
 Exact Score: Umraniyespor 1 - 2 Manisa Futbol Kulubu? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
 Exact Score: Umraniyespor 1 - 2 Manisa Futbol Kulubu? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur2-umr-man-2026-11-27-exact-score
 Spread: Memphis (-18.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
@@ -1005,14 +1016,10 @@ Spread: Memphis (-19.5) | Maker | 2 частей | минимум 5 каждой
 Spread: Memphis (-19.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
 Spread: Memphis (-21.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
 Spread: Memphis (-21.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
-Spread: Memphis (-38.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
-Spread: Memphis (-38.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cfb-templ-mphs-2026-11-27
 Will Royal Francs Borains win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27
 Will Royal Francs Borains win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27
 Will Royal Francs Borains vs. KAS Eupen end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27
 Will Royal Francs Borains vs. KAS Eupen end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27
-Spread: Royal Francs Borains (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27-more-markets
-Spread: Royal Francs Borains (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27-more-markets
 Spread: KAS Eupen (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27-more-markets
 Spread: KAS Eupen (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27-more-markets
 Royal Francs Borains vs. KAS Eupen: O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27-more-markets
@@ -1139,7 +1146,7 @@ Will SK Artis Brno vs. 1. FC Slovácko end in a draw? | Maker | 2 частей |
 Will SK Artis Brno vs. 1. FC Slovácko end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cze1-art-fcs-2026-11-27
 Will 1. FC Slovácko win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cze1-art-fcs-2026-11-27
 Will 1. FC Slovácko win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cze1-art-fcs-2026-11-27
-Will RKS Rakow Czestochowa win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-cze-pgl-2026-11-27
+Will RKS Rakow Czestochowa win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-cze-pgl-2026-11-27
 Will RKS Rakow Czestochowa win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/pol-cze-pgl-2026-11-27
 Will RKS Rakow Czestochowa vs. GKS Piast Gliwice end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-cze-pgl-2026-11-27
 Will RKS Rakow Czestochowa vs. GKS Piast Gliwice end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/pol-cze-pgl-2026-11-27
@@ -1223,8 +1230,6 @@ Sønderjyske Fodbold leading at halftime? | Maker | 2 частей | миним�
 Sønderjyske Fodbold leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-halftime-result
 Exact Score: Sønderjyske Fodbold 0 - 0 Brøndby IF? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-exact-score
 Exact Score: Sønderjyske Fodbold 0 - 0 Brøndby IF? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-exact-score
-Exact Score: Sønderjyske Fodbold 0 - 1 Brøndby IF? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-exact-score
-Exact Score: Sønderjyske Fodbold 0 - 1 Brøndby IF? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-exact-score
 Exact Score: Sønderjyske Fodbold 0 - 2 Brøndby IF? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-exact-score
 Exact Score: Sønderjyske Fodbold 0 - 2 Brøndby IF? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-exact-score
 Exact Score: Sønderjyske Fodbold 1 - 1 Brøndby IF? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-exact-score
@@ -1241,7 +1246,7 @@ Will CD Leganés vs. CE Sabadell FC end in a draw? | Maker | 2 частей | м
 Will CD Leganés vs. CE Sabadell FC end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27
 Will CE Sabadell FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27
 Will CE Sabadell FC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27
-Will Club ABB win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bol1-abb-tom-2026-11-27
+Will Club ABB win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bol1-abb-tom-2026-11-27
 Will Club ABB win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bol1-abb-tom-2026-11-27
 Will FC Groningen win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27
 Will FC Groningen win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27
@@ -1249,8 +1254,8 @@ Will FC Groningen vs. Willem II Tilburg end in a draw? | Maker | 2 частей 
 Will FC Groningen vs. Willem II Tilburg end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27
 Will Willem II Tilburg win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27
 Will Willem II Tilburg win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27
-Spread: CD Leganés (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-more-markets
-Spread: CD Leganés (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-more-markets
+Spread: CE Sabadell FC (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-more-markets
+Spread: CE Sabadell FC (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-more-markets
 CD Leganés vs. CE Sabadell FC: O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-more-markets
 CD Leganés vs. CE Sabadell FC: O/U 0.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-more-markets
 CD Leganés vs. CE Sabadell FC: O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-more-markets
@@ -1283,6 +1288,8 @@ CD Leganés vs. CE Sabadell FC: Draw at halftime? | Maker | 2 частей | м�
 CD Leganés vs. CE Sabadell FC: Draw at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-halftime-result
 CE Sabadell FC leading at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-halftime-result
 CE Sabadell FC leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-halftime-result
+Exact Score: CD Leganés 0 - 0 CE Sabadell FC? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-exact-score
+Exact Score: CD Leganés 0 - 0 CE Sabadell FC? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-exact-score
 Exact Score: CD Leganés 1 - 0 CE Sabadell FC? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-exact-score
 Exact Score: CD Leganés 1 - 0 CE Sabadell FC? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-exact-score
 Exact Score: CD Leganés 1 - 1 CE Sabadell FC? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-exact-score
@@ -1293,15 +1300,13 @@ Exact Score: CD Leganés 2 - 1 CE Sabadell FC? | Maker | 2 частей | мин
 Exact Score: CD Leganés 2 - 1 CE Sabadell FC? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27-exact-score
 FC Groningen leading at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
 FC Groningen leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
-FC Groningen vs. Willem II Tilburg: Draw at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
-FC Groningen vs. Willem II Tilburg: Draw at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
 Willem II Tilburg leading at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
 Willem II Tilburg leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
 Exact Score: FC Groningen 1 - 0 Willem II Tilburg? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-exact-score
 Exact Score: FC Groningen 1 - 0 Willem II Tilburg? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-exact-score
 Exact Score: FC Groningen 1 - 1 Willem II Tilburg? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-exact-score
 Exact Score: FC Groningen 1 - 1 Willem II Tilburg? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-exact-score
-Exact Score: FC Groningen 2 - 0 Willem II Tilburg? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-exact-score
+Exact Score: FC Groningen 2 - 0 Willem II Tilburg? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-exact-score
 Exact Score: FC Groningen 2 - 0 Willem II Tilburg? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-exact-score
 Will Gornik Zabrze win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27
 Will Gornik Zabrze win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27
@@ -1353,8 +1358,6 @@ Exact Score: Gornik Zabrze 0 - 0 Wisla Plock? | Maker | 2 частей | мин�
 Exact Score: Gornik Zabrze 0 - 0 Wisla Plock? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
 Exact Score: Gornik Zabrze 1 - 1 Wisla Plock? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
 Exact Score: Gornik Zabrze 1 - 1 Wisla Plock? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
-Exact Score: Gornik Zabrze 2 - 0 Wisla Plock? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
-Exact Score: Gornik Zabrze 2 - 0 Wisla Plock? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
 Exact Score: Gornik Zabrze 2 - 1 Wisla Plock? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
 Exact Score: Gornik Zabrze 2 - 1 Wisla Plock? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
 Exact Score: Gornik Zabrze 3 - 0 Wisla Plock? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/pol-gor-plo-2026-11-27-exact-score
@@ -1409,6 +1412,8 @@ MVV Maastricht vs. Jong PSV Eindhoven: O/U 5.5 | Maker | 2 частей | мин
 MVV Maastricht vs. Jong PSV Eindhoven: O/U 5.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-maa-psv-2026-11-27-more-markets
 Jong AZ Alkmaar vs. TOP Oss: O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-az-oss-2026-11-27-more-markets
 Jong AZ Alkmaar vs. TOP Oss: O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-az-oss-2026-11-27-more-markets
+Jong AZ Alkmaar vs. TOP Oss: Both Teams to Score | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-az-oss-2026-11-27-more-markets
+Jong AZ Alkmaar vs. TOP Oss: Both Teams to Score | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-az-oss-2026-11-27-more-markets
 Spread: Heracles Almelo (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-aja-her-2026-11-27-more-markets
 Spread: Heracles Almelo (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-aja-her-2026-11-27-more-markets
 Spread: Heracles Almelo (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-aja-her-2026-11-27-more-markets
@@ -1431,24 +1436,26 @@ Jong Ajax Amsterdam vs. Heracles Almelo: Draw at halftime? | Maker | 2 част�
 Jong Ajax Amsterdam vs. Heracles Almelo: Draw at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-aja-her-2026-11-27-halftime-result
 Exact Score: MVV Maastricht 1 - 0 Jong PSV Eindhoven? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ned2-maa-psv-2026-11-27-exact-score
 Exact Score: MVV Maastricht 1 - 0 Jong PSV Eindhoven? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ned2-maa-psv-2026-11-27-exact-score
-Will Lusail SC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
+Will Lusail SC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
 Will Lusail SC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
 Will Lusail SC vs. Al Arabi Doha SC end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
 Will Lusail SC vs. Al Arabi Doha SC end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
-Will Al Arabi Doha SC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
+Will Al Arabi Doha SC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
 Will Al Arabi Doha SC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
-Lusail SC vs. Al Arabi Doha SC: O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
+Spread: Al Arabi Doha SC (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
+Spread: Al Arabi Doha SC (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
+Spread: Al Arabi Doha SC (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
+Spread: Al Arabi Doha SC (-3.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
+Lusail SC vs. Al Arabi Doha SC: O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Lusail SC vs. Al Arabi Doha SC: O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
-Lusail SC vs. Al Arabi Doha SC: O/U 3.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
-Lusail SC vs. Al Arabi Doha SC: O/U 3.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Lusail SC vs. Al Arabi Doha SC: O/U 4.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Lusail SC vs. Al Arabi Doha SC: O/U 4.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Lusail SC vs. Al Arabi Doha SC: O/U 5.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Lusail SC vs. Al Arabi Doha SC: O/U 5.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Lusail SC vs. Al Arabi Doha SC: O/U 6.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Lusail SC vs. Al Arabi Doha SC: O/U 6.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
-Lusail SC vs. Al Arabi Doha SC: Al Arabi Doha SC O/U 2.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
-Lusail SC vs. Al Arabi Doha SC: Al Arabi Doha SC O/U 2.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
+Lusail SC vs. Al Arabi Doha SC: 1st Half O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
+Lusail SC vs. Al Arabi Doha SC: 1st Half O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-more-markets
 Exact Score: Lusail SC 0 - 2 Al Arabi Doha SC? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-exact-score
 Exact Score: Lusail SC 0 - 2 Al Arabi Doha SC? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-exact-score
 Exact Score: Lusail SC 1 - 2 Al Arabi Doha SC? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27-exact-score
@@ -1481,6 +1488,8 @@ FC Petrolul Ploieşti vs. FC Argeș Pitești: 1st Half O/U 0.5 | Maker | 2 ча�
 FC Petrolul Ploieşti vs. FC Argeș Pitești: 1st Half O/U 0.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/rou1-fpp-fap-2026-11-27-more-markets
 Spread: Sepsi OSK (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/rou1-fuc-sep-2026-11-27-more-markets
 Spread: Sepsi OSK (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/rou1-fuc-sep-2026-11-27-more-markets
+Spread: FC Universitatea Cluj (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.0500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/rou1-fuc-sep-2026-11-27-more-markets
+Spread: FC Universitatea Cluj (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/rou1-fuc-sep-2026-11-27-more-markets
 Spread: FC Universitatea Cluj (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/rou1-fuc-sep-2026-11-27-more-markets
 Spread: FC Universitatea Cluj (-3.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/rou1-fuc-sep-2026-11-27-more-markets
 FC Universitatea Cluj vs. Sepsi OSK: O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/rou1-fuc-sep-2026-11-27-more-markets
@@ -1537,13 +1546,14 @@ Spread: Çaykur Rizespor (-3.5) | Maker | продажа полного набо
 Çaykur Rizespor vs. Kasımpaşa SK: Both Teams to Score | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/tur-riz-kas-2026-11-27-more-markets
 ELH: Třinec vs. Dynamo Pardubice | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cehl-tri-dyn-2026-11-27
 ELH: Třinec vs. Dynamo Pardubice | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cehl-tri-dyn-2026-11-27
-ELH: Plzeň vs. Kometa Brno | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cehl-plz-kom-2026-11-27
-ELH: Plzeň vs. Kometa Brno | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cehl-plz-kom-2026-11-27
 KHL: SKA St. Petersburg vs. Barys Astana | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/khl-ska-bar-2026-11-27
+KHL: SKA St. Petersburg vs. Barys Astana | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/khl-ska-bar-2026-11-27
 Will FK IMT Novi Beograd win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/srb-imt-mac-2026-11-27
 Will FK IMT Novi Beograd win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/srb-imt-mac-2026-11-27
 Will FK IMT Novi Beograd vs. FK Macva Sabac end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/srb-imt-mac-2026-11-27
 Will FK IMT Novi Beograd vs. FK Macva Sabac end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/srb-imt-mac-2026-11-27
+Will FK Macva Sabac win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/srb-imt-mac-2026-11-27
+Will FK Macva Sabac win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/srb-imt-mac-2026-11-27
 Spread: Sønderjyske Fodbold (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-more-markets
 Spread: Sønderjyske Fodbold (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-more-markets
 Spread: Brøndby IF (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/den-sjs-bro-2026-11-27-more-markets
@@ -1572,6 +1582,8 @@ NL: Rapperswil-Jona Lakers vs. ZSC Lions | Maker | 2 частей | миниму
 NL: Rapperswil-Jona Lakers vs. ZSC Lions | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/snhl-rap-zsc-2026-11-27
 NL: Lausanne vs. Bern | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/snhl-lau-ber-2026-11-27
 NL: Lausanne vs. Bern | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/snhl-lau-ber-2026-11-27
+NL: SCL Tigers vs. Geneve-Servette | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/snhl-scl-gen-2026-11-27
+NL: SCL Tigers vs. Geneve-Servette | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/snhl-scl-gen-2026-11-27
 Will Athletic Bilbao B vs. Cultural Leonesa end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es3-ath-leo-2026-11-27
 Will Athletic Bilbao B vs. Cultural Leonesa end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es3-ath-leo-2026-11-27
 Athletic Bilbao B vs. Cultural Leonesa: O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es3-ath-leo-2026-11-27-more-markets
@@ -1584,6 +1596,8 @@ Will CD Cuenca vs. Manta FC end in a draw? | Maker | 2 частей | миним
 Will CD Cuenca vs. Manta FC end in a draw? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27
 Will Manta FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27
 Will Manta FC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27
+Spread: CD Cuenca (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.2000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27-more-markets
+Spread: CD Cuenca (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27-more-markets
 Spread: CD Cuenca (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27-more-markets
 Spread: CD Cuenca (-3.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27-more-markets
 CD Cuenca vs. Manta FC: O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27-more-markets
@@ -1640,12 +1654,12 @@ Delfin SC vs. Orense SC: Draw at halftime? | Maker | 2 частей | миним
 Delfin SC vs. Orense SC: Draw at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ecu1-dsc-ore-2026-11-27-halftime-result
 Orense SC leading at halftime? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ecu1-dsc-ore-2026-11-27-halftime-result
 Orense SC leading at halftime? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ecu1-dsc-ore-2026-11-27-halftime-result
-Exact Score: Delfin SC 0 - 1 Orense SC? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ecu1-dsc-ore-2026-11-27-exact-score
-Exact Score: Delfin SC 0 - 1 Orense SC? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ecu1-dsc-ore-2026-11-27-exact-score
 Exact Score: Hercules de Alicante CF 0 - 0 Antequera CF? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es3-her-ant-2026-11-27-exact-score
 Exact Score: Hercules de Alicante CF 0 - 0 Antequera CF? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es3-her-ant-2026-11-27-exact-score
 Exact Score: Hercules de Alicante CF 0 - 1 Antequera CF? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es3-her-ant-2026-11-27-exact-score
 Exact Score: Hercules de Alicante CF 0 - 1 Antequera CF? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/es3-her-ant-2026-11-27-exact-score
+Counter-Strike: Walczaki vs maybe (BO3) - CCT Europe Closed Qualifier: Series #16 Group D | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cs2-wal2-maybe-2026-11-27
+Counter-Strike: Walczaki vs maybe (BO3) - CCT Europe Closed Qualifier: Series #16 Group D | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cs2-wal2-maybe-2026-11-27
 Will Neftchi Baku PFC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27
 Will Neftchi Baku PFC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27
 Will Neftchi Baku PFC vs. Zira FK end in a draw? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27
@@ -1662,20 +1676,12 @@ DEL: Grizzlys Wolfsburg vs. Nürnberg Ice Tigers | Maker | 2 частей | ми
 DEL: Grizzlys Wolfsburg vs. Nürnberg Ice Tigers | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/dehl-gri-nur-2026-11-27
 DEL: Kölner Haie vs. Straubing Tigers | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/dehl-koe-str-2026-11-27
 DEL: Kölner Haie vs. Straubing Tigers | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/dehl-koe-str-2026-11-27
-Spread: Neftchi Baku PFC (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Spread: Neftchi Baku PFC (-3.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
 Neftchi Baku PFC vs. Zira FK: O/U 0.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
 Neftchi Baku PFC vs. Zira FK: O/U 0.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
+Neftchi Baku PFC vs. Zira FK: O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
+Neftchi Baku PFC vs. Zira FK: O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
 Neftchi Baku PFC vs. Zira FK: O/U 2.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
 Neftchi Baku PFC vs. Zira FK: O/U 2.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: O/U 3.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: O/U 3.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: O/U 4.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: O/U 4.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: O/U 5.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: O/U 5.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: 1st Half O/U 1.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.2000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
-Neftchi Baku PFC vs. Zira FK: 1st Half O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27-more-markets
 Will Stellenbosch FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/saf1-stb-gal-2026-11-27
 Will Stellenbosch FC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/saf1-stb-gal-2026-11-27
 Will TS Galaxy FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/saf1-stb-gal-2026-11-27
@@ -1710,6 +1716,8 @@ Jong KRC Genk vs. RSC Anderlecht Futures: O/U 6.5 | Maker | 2 частей | м�
 Jong KRC Genk vs. RSC Anderlecht Futures: O/U 6.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bel2-gen-rsc-2026-11-27-more-markets
 Jong KRC Genk vs. RSC Anderlecht Futures: Both Teams to Score | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel2-gen-rsc-2026-11-27-more-markets
 Jong KRC Genk vs. RSC Anderlecht Futures: Both Teams to Score | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bel2-gen-rsc-2026-11-27-more-markets
+Counter-Strike: Prestige vs SINQU (BO3) - Elisa Open Suomi Playoffs | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cs2-pre-sinqu-2026-11-27
+Counter-Strike: Prestige vs SINQU (BO3) - Elisa Open Suomi Playoffs | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cs2-pre-sinqu-2026-11-27
 Spread: Stars (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-dal-stl-2026-11-27
 Spread: Stars (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-dal-stl-2026-11-27
 Spread: Blues (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-dal-stl-2026-11-27
@@ -1736,8 +1744,6 @@ Spread: Utah (-2.5) | Maker | 2 частей | минимум 5 каждой | �
 Spread: Utah (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-utah-nsh-2026-11-27
 Utah vs. Predators: O/U 8.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-utah-nsh-2026-11-27
 Utah vs. Predators: O/U 8.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-utah-nsh-2026-11-27
-Spread: Flyers (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-van-phi-2026-11-27
-Spread: Flyers (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-van-phi-2026-11-27
 Canucks vs. Flyers: O/U 8.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.0500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-van-phi-2026-11-27
 Canucks vs. Flyers: O/U 8.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-van-phi-2026-11-27
 Spread: Panthers (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-fla-wsh-2026-11-27
@@ -1766,7 +1772,7 @@ Spread: Kings (-1.5) | Maker | 2 частей | минимум 5 каждой | 
 Spread: Kings (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-lak-ana-2026-11-27
 Spread: Wild (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
 Spread: Wild (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
-Spread: Avalanche (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
+Spread: Avalanche (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
 Spread: Avalanche (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
 Spread: Avalanche (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.2000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
 Spread: Avalanche (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nhl-col-min-2026-11-27
@@ -1782,31 +1788,29 @@ Counter-Strike: Rune Eaters vs LPH Gaming (BO3) - Exort Fiesta Playoffs | Maker 
 Counter-Strike: Rune Eaters vs LPH Gaming (BO3) - Exort Fiesta Playoffs | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cs2-run2-lph-2026-11-27
 Will US Amal Tiznit win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/mar1-tiz-mat-2026-11-27
 Will US Amal Tiznit win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/mar1-tiz-mat-2026-11-27
-Will Moghreb Athletic Tétouan win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/mar1-tiz-mat-2026-11-27
-Will Moghreb Athletic Tétouan win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/mar1-tiz-mat-2026-11-27
 Wake Forest Demon Deacons vs. Memphis Tigers | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-wake-mphs-2026-11-27
 Wake Forest Demon Deacons vs. Memphis Tigers | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-wake-mphs-2026-11-27
-Bitcoin Up or Down - November 27, 8:00AM-12:00PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-4h-1795784400
+BNB Up or Down - November 27, 8:00AM-12:00PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.8200 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/bnb-updown-4h-1795784400
 BNB Up or Down - November 27, 8:00AM-12:00PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/bnb-updown-4h-1795784400
-Bitcoin Up or Down - November 27, 9:45AM-10:00AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9250 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/btc-updown-15m-1795790700
-Solana Up or Down - November 27, 9:55AM-10:00AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/sol-updown-5m-1795791300
-Solana Up or Down - November 27, 9:55AM-10:00AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/sol-updown-5m-1795791300
-Bitcoin Up or Down - November 27, 9:50AM-9:55AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795791000
-Ethereum Up or Down - November 27, 9:50AM-9:55AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/eth-updown-5m-1795791000
+XRP Up or Down - November 27, 9:45AM-10:00AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.9900 USD | общий капитал под риском до 4.9950 USD | https://polymarket.com/event/xrp-updown-15m-1795790700
+XRP Up or Down - November 27, 9:45AM-10:00AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/xrp-updown-15m-1795790700
 Will Glentoran FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nirl1-gle-lar-2026-11-27
 Will Glentoran FC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nirl1-gle-lar-2026-11-27
 Will Larne FC win on 2026-11-27? | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/nirl1-gle-lar-2026-11-27
 Will Larne FC win on 2026-11-27? | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/nirl1-gle-lar-2026-11-27
-Bitcoin Up or Down - November 27, 9:55AM-10:00AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795791300
-Bitcoin Up or Down - November 27, 9:55AM-10:00AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795791300
-Ethereum Up or Down - November 27, 9:55AM-10:00AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/eth-updown-5m-1795791300
-Ethereum Up or Down - November 27, 9:55AM-10:00AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/eth-updown-5m-1795791300
-Counter-Strike: M80 vs 100 Thieves (BO3) - PGL Major Singapore Stage 1 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cs2-m80-100t-2026-11-27
-Bitcoin Up or Down - November 27, 10:00AM-10:05AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795791600
+Solana Up or Down - November 27, 10:00AM-10:05AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/sol-updown-5m-1795791600
+Solana Up or Down - November 27, 10:00AM-10:05AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/sol-updown-5m-1795791600
+XRP Up or Down - November 27, 10:00AM-10:05AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/xrp-updown-5m-1795791600
+XRP Up or Down - November 27, 10:00AM-10:05AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/xrp-updown-5m-1795791600
+Ethereum Up or Down - November 27, 10:00AM-10:15AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/eth-updown-15m-1795791600
+Ethereum Up or Down - November 27, 10:00AM-10:15AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/eth-updown-15m-1795791600
+Bitcoin Up or Down - November 27, 10:00AM-10:05AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795791600
 Bitcoin Up or Down - November 27, 10:00AM-10:05AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795791600
-Bitcoin Up or Down - November 27, 10:00AM-10:15AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-15m-1795791600
+Ethereum Up or Down - November 27, 10:00AM-10:05AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/eth-updown-5m-1795791600
+Ethereum Up or Down - November 27, 10:00AM-10:05AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/eth-updown-5m-1795791600
+Bitcoin Up or Down - November 27, 10:00AM-10:15AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-15m-1795791600
 Bitcoin Up or Down - November 27, 10:00AM-10:15AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-15m-1795791600
-Bitcoin Up or Down - November 27, 10:00AM-11:00AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-1h-1795791600
+Bitcoin Up or Down - November 27, 10:00AM-11:00AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-1h-1795791600
 Bitcoin Up or Down - November 27, 10:00AM-11:00AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-1h-1795791600
 Ethereum Up or Down - November 27, 10:05AM-10:10AM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/eth-updown-5m-1795791900
 Ethereum Up or Down - November 27, 10:05AM-10:10AM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/eth-updown-5m-1795791900
@@ -1906,6 +1910,7 @@ Bitcoin Up or Down - November 27, 1:10PM-1:15PM ET | Maker | 2 частей | м
 Bitcoin Up or Down - November 27, 1:10PM-1:15PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795803000
 Dota 2: GamerLegion vs 1win - Game 2 Winner | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/dota2-gl-1win-2026-11-27
 Dota 2: GamerLegion vs 1win - Game 2 Winner | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/dota2-gl-1win-2026-11-27
+Dota 2: GamerLegion vs 1win (BO3) - BLAST Slam Playoffs | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/dota2-gl-1win-2026-11-27
 Dota 2: GamerLegion vs 1win (BO3) - BLAST Slam Playoffs | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/dota2-gl-1win-2026-11-27
 Bitcoin Up or Down - November 27, 1:20PM-1:25PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795803600
 Bitcoin Up or Down - November 27, 1:20PM-1:25PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795803600
@@ -1925,8 +1930,6 @@ Bitcoin Up or Down - November 27, 2:00PM-2:05PM ET | Maker | 2 частей | м
 Bitcoin Up or Down - November 27, 2:00PM-2:05PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795806000
 XRP Up or Down - November 27, 2:00PM-3:00PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/xrp-updown-1h-1795806000
 XRP Up or Down - November 27, 2:00PM-3:00PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/xrp-updown-1h-1795806000
-Spread: FC Groningen (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
-Spread: FC Groningen (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
 Spread: FC Groningen (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.3000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
 Spread: FC Groningen (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
 Spread: FC Groningen (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-more-markets
@@ -2003,10 +2006,10 @@ Southampton FC vs. Middlesbrough FC: Middlesbrough FC O/U 1.5 | Maker | 2 час
 Southampton FC vs. Middlesbrough FC: Middlesbrough FC O/U 1.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/elc-sot-mid-2026-11-27-more-markets
 Bitcoin Up or Down - November 27, 3:35PM-3:40PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795811700
 Bitcoin Up or Down - November 27, 3:35PM-3:40PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795811700
+Spread: Kansas Jayhawks (-12.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
+Spread: Kansas Jayhawks (-12.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
 Spread: Kansas Jayhawks (-10.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
 Spread: Kansas Jayhawks (-10.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
-Spread: Kansas Jayhawks (-8.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
-Spread: Kansas Jayhawks (-8.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
 Bitcoin Up or Down - November 27, 3:40PM-3:45PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795812000
 Bitcoin Up or Down - November 27, 3:40PM-3:45PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795812000
 Bitcoin Up or Down - November 27, 3:45PM-3:50PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795812300
@@ -2029,9 +2032,9 @@ Bitcoin Up or Down - November 27, 4:20PM-4:25PM ET | Maker | 2 частей | м
 Bitcoin Up or Down - November 27, 4:20PM-4:25PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795814400
 Spread: Memphis Tigers (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-wake-mphs-2026-11-27
 Spread: Memphis Tigers (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-wake-mphs-2026-11-27
-Spread: Texas A&M Aggies (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
+Spread: Texas A&M Aggies (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
 Spread: Texas A&M Aggies (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
-Spread: Marquette Golden Eagles (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
+Spread: Marquette Golden Eagles (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
 Spread: Marquette Golden Eagles (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
 Marquette Golden Eagles vs. Texas A&M Aggies: O/U 157.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
 Marquette Golden Eagles vs. Texas A&M Aggies: O/U 157.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
@@ -2041,17 +2044,24 @@ Spread: Virginia Cavaliers (-8.5) | Maker | 2 частей | минимум 5 к
 Spread: Virginia Cavaliers (-8.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Spread: Virginia Cavaliers (-6.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Spread: Virginia Cavaliers (-6.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+Xavier Musketeers vs. Virginia Cavaliers: O/U 156.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Xavier Musketeers vs. Virginia Cavaliers: O/U 156.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Xavier Musketeers vs. Virginia Cavaliers: O/U 154.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Xavier Musketeers vs. Virginia Cavaliers: O/U 154.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+Xavier Musketeers vs. Virginia Cavaliers: O/U 152.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+Xavier Musketeers vs. Virginia Cavaliers: O/U 152.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Bitcoin Up or Down - November 27, 4:25PM-4:30PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795814700
 Bitcoin Up or Down - November 27, 4:25PM-4:30PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795814700
 Bitcoin Up or Down - November 27, 4:30PM-4:45PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-15m-1795815000
 Bitcoin Up or Down - November 27, 4:30PM-4:45PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-15m-1795815000
 Bitcoin Up or Down - November 27, 4:35PM-4:40PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795815300
 Bitcoin Up or Down - November 27, 4:35PM-4:40PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795815300
-Liberty Flames vs. St. Thomas (MN) Tommies: O/U 147.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-librty-stmn-2026-11-27
+Drake Bulldogs vs. Boise State Broncos: O/U 154.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-drake-boise-2026-11-27
+Drake Bulldogs vs. Boise State Broncos: O/U 154.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-drake-boise-2026-11-27
+Liberty Flames vs. St. Thomas (MN) Tommies: O/U 147.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-librty-stmn-2026-11-27
 Liberty Flames vs. St. Thomas (MN) Tommies: O/U 147.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-librty-stmn-2026-11-27
+Liberty Flames vs. St. Thomas (MN) Tommies: O/U 145.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-librty-stmn-2026-11-27
+Liberty Flames vs. St. Thomas (MN) Tommies: O/U 145.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-librty-stmn-2026-11-27
 Bitcoin Up or Down - November 27, 4:40PM-4:45PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795815600
 Bitcoin Up or Down - November 27, 4:40PM-4:45PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795815600
 Bitcoin Up or Down - November 27, 4:45PM-4:50PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795815900
@@ -2080,8 +2090,6 @@ Bitcoin Up or Down - November 27, 5:30PM-5:35PM ET | Maker | 2 частей | м
 Bitcoin Up or Down - November 27, 5:30PM-5:35PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795818600
 Bitcoin Up or Down - November 27, 5:35PM-5:40PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795818900
 Bitcoin Up or Down - November 27, 5:35PM-5:40PM ET | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/btc-updown-5m-1795818900
-Counter-Strike: Nordic Partners Gaming  vs XMETA - Map 1 Winner | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cs2-npg-xmeta-2026-11-27
-Counter-Strike: Nordic Partners Gaming  vs XMETA - Map 1 Winner | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cs2-npg-xmeta-2026-11-27
 Counter-Strike: Nordic Partners Gaming  vs XMETA (BO3) - CCT Europe Series #15 Group Stage | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.1500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cs2-npg-xmeta-2026-11-27
 Counter-Strike: Nordic Partners Gaming  vs XMETA (BO3) - CCT Europe Series #15 Group Stage | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cs2-npg-xmeta-2026-11-27
 Bitcoin Up or Down - November 27, 5:40PM-5:45PM ET | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/btc-updown-5m-1795819200
@@ -2094,6 +2102,9 @@ Spread: Cincinnati Bearcats (-9.5) | Maker | 2 частей | минимум 5 �
 Spread: Cincinnati Bearcats (-9.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-cin-boscol-2026-11-27
 Spread: Cincinnati Bearcats (-7.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-cin-boscol-2026-11-27
 Spread: Cincinnati Bearcats (-7.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-cin-boscol-2026-11-27
+Cincinnati Bearcats vs. Boston College Eagles: O/U 142.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-cin-boscol-2026-11-27
+Cincinnati Bearcats vs. Boston College Eagles: O/U 142.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-cin-boscol-2026-11-27
+Cincinnati Bearcats vs. Boston College Eagles: O/U 140.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-cin-boscol-2026-11-27
 Cincinnati Bearcats vs. Boston College Eagles: O/U 140.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-cin-boscol-2026-11-27
 Spread: Texas State Bobcats (-4.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-txst-loutch-2026-11-27
 Spread: Texas State Bobcats (-4.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-txst-loutch-2026-11-27
@@ -2105,18 +2116,23 @@ Spread: South Alabama Jaguars (-1.5) | Maker | 2 частей | минимум 5
 Spread: South Alabama Jaguars (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-sala-frest-2026-11-27
 South Alabama Jaguars vs. Fresno State Bulldogs: O/U 144.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-sala-frest-2026-11-27
 South Alabama Jaguars vs. Fresno State Bulldogs: O/U 144.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-sala-frest-2026-11-27
-Map Handicap: XMETA (-1.5) vs Nordic Partners Gaming  (+1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cs2-npg-xmeta-2026-11-27
-Map Handicap: XMETA (-1.5) vs Nordic Partners Gaming  (+1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cs2-npg-xmeta-2026-11-27
+Spread: Vanderbilt Commodores (-34.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-south-vand-2026-11-27
+Spread: Vanderbilt Commodores (-34.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-south-vand-2026-11-27
 Spread: Fairfield Stags (-7.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-navy-fair-2026-11-27
 Spread: Fairfield Stags (-7.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-navy-fair-2026-11-27
+Valorant: Eintracht Frankfurt vs UCAM Esports Club (BO3) - VCT EMEA Kickoff: Europe - Qualifier Swiss Stage | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/val-sge-ucam-2026-11-27
+Valorant: Eintracht Frankfurt vs UCAM Esports Club (BO3) - VCT EMEA Kickoff: Europe - Qualifier Swiss Stage | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/val-sge-ucam-2026-11-27
 Valorant: Aurora Gaming vs Mandatory (BO3) - VCT EMEA Kickoff: Europe - Qualifier Swiss Stage | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/val-aurora-mdr-2026-11-27
-Valorant: Aurora Gaming vs Mandatory (BO3) - VCT EMEA Kickoff: Europe - Qualifier Swiss Stage | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/val-aurora-mdr-2026-11-27
+Texas Longhorns vs. Saint Mary's Gaels | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-tx-stmry-2026-11-27
+Texas Longhorns vs. Saint Mary's Gaels | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-tx-stmry-2026-11-27
 Spread: Texas State Bobcats (-5.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-txst-loutch-2026-11-27
 Spread: Texas State Bobcats (-5.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-txst-loutch-2026-11-27
-Spread: Vermont Catamounts (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-verm-merri-2026-11-27
+Spread: Vermont Catamounts (-3.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-verm-merri-2026-11-27
 Spread: Vermont Catamounts (-3.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-verm-merri-2026-11-27
 Georgetown Hoyas vs. UCLA Bruins: O/U 153.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
 Georgetown Hoyas vs. UCLA Bruins: O/U 153.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
+Georgetown Hoyas vs. UCLA Bruins: O/U 149.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
+Georgetown Hoyas vs. UCLA Bruins: O/U 149.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
 La Salle Explorers vs. Bucknell Bison: O/U 147.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-lasal-buck-2026-11-27
 La Salle Explorers vs. Bucknell Bison: O/U 147.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-lasal-buck-2026-11-27
 Bellarmine Knights vs. Butler Bulldogs: O/U 151.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-bella-butl-2026-11-27
@@ -2125,34 +2141,51 @@ Spread: Missouri Tigers (-48.5) | Maker | 2 частей | минимум 5 ка
 Spread: Missouri Tigers (-48.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-arpb-missr-2026-11-27
 Marquette Golden Eagles vs. Texas A&M Aggies: O/U 158.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
 Marquette Golden Eagles vs. Texas A&M Aggies: O/U 158.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-marq-txam-2026-11-27
+Texas Longhorns vs. Saint Mary's Gaels: O/U 159.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-tx-stmry-2026-11-27
+Texas Longhorns vs. Saint Mary's Gaels: O/U 159.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-tx-stmry-2026-11-27
 Spread: St. Thomas (MN) Tommies (-1.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-librty-stmn-2026-11-27
 Spread: St. Thomas (MN) Tommies (-1.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-librty-stmn-2026-11-27
 Spread: Virginia Cavaliers (-7.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
 Spread: Virginia Cavaliers (-7.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+Georgetown Hoyas vs. UCLA Bruins: O/U 152.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
+Georgetown Hoyas vs. UCLA Bruins: O/U 152.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
 Princeton Tigers vs. UNCW Seahawks: O/U 152.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-prnce-ncw-2026-11-27
 Princeton Tigers vs. UNCW Seahawks: O/U 152.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-prnce-ncw-2026-11-27
-Iowa State Cyclones vs. St. John's Red Storm | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-iowast-stjohn-2026-11-27
-Iowa State Cyclones vs. St. John's Red Storm | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-iowast-stjohn-2026-11-27
-Iowa State Cyclones vs. St. John's Red Storm: O/U 149.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-iowast-stjohn-2026-11-27
-Iowa State Cyclones vs. St. John's Red Storm: O/U 149.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-iowast-stjohn-2026-11-27
-TCU Horned Frogs vs. Baylor Bears | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-tcu-bayl-2026-11-27
 Oregon Ducks vs. Maryland Terrapins | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-ore-mary-2026-11-27
 Oregon Ducks vs. Maryland Terrapins | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-ore-mary-2026-11-27
-Spread: Kansas Jayhawks (-11.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
 Spread: Kansas Jayhawks (-11.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-vill-kan-2026-11-27
 Spread: Maryland Terrapins (-2.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-ore-mary-2026-11-27
 Spread: Maryland Terrapins (-2.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-ore-mary-2026-11-27
+Spread: Maryland Terrapins (-4.5) | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.7500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-ore-mary-2026-11-27
+Spread: Maryland Terrapins (-4.5) | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-ore-mary-2026-11-27
 TCU Horned Frogs vs. Baylor Bears: O/U 153.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 3.1500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-tcu-bayl-2026-11-27
 TCU Horned Frogs vs. Baylor Bears: O/U 153.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-tcu-bayl-2026-11-27
+Georgetown Hoyas vs. UCLA Bruins: O/U 150.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.6000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
+Georgetown Hoyas vs. UCLA Bruins: O/U 150.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-george-ucla-2026-11-27
+Xavier Musketeers vs. Virginia Cavaliers: O/U 155.5 | Maker | 2 частей | минимум 5 каждой | наибольшая одиночная заявка 2.5000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+Xavier Musketeers vs. Virginia Cavaliers: O/U 155.5 | Maker | продажа полного набора | предварительный Split 5.0000 USD | https://polymarket.com/event/cbb-xav-vir-2026-11-27
+Will AS Cannes win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5000 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/cde-can-puy-2026-11-27
 Will Nacional Asuncion win on 2026-11-25? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1500 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/par1-nac-rub-2026-11-25
-Will Nottingham Forest FC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 1.9500 USD | общий капитал под риском до 4.9000 USD | https://polymarket.com/event/epl-not-che-2026-11-27
-Will Nottingham Forest FC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6000 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/epl-not-che-2026-11-27
-Will Grazer AK 1902 win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5500 USD | общий капитал под риском до 9.8500 USD | https://polymarket.com/event/aut-gak-alt-2026-11-27
-Royal Francs Borains leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/bel2-rfb-eup-2026-11-27-halftime-result
-Will CD Leganés win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.0000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27
-Will CD Leganés win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.5500 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/es2-leg-sab-2026-11-27
-FC Groningen leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
-FC Groningen leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 4.4000 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27-halftime-result
-Southampton FC leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/elc-sot-mid-2026-11-27-halftime-result
-Will Neftchi Baku PFC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27
-Will Neftchi Baku PFC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 4.0500 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/aze1-neb-zir-2026-11-27
+Will SV Werder Bremen win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.8500 USD | общий капитал под риском до 4.8500 USD | https://polymarket.com/event/bun-wer-moe-2026-11-27
+Will Levante UD win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.3500 USD | общий капитал под риском до 4.9000 USD | https://polymarket.com/event/lal-lev-rrc-2026-11-27
+Will Levante UD win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/lal-lev-rrc-2026-11-27
+Will Stade Brestois 29 win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.2500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/fl1-sbr-pfc-2026-11-27
+Will Stade Brestois 29 win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6500 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/fl1-sbr-pfc-2026-11-27
+Will Venezia FC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 1.9500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/sea-ven-bol-2026-11-27
+Will Venezia FC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.4500 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/sea-ven-bol-2026-11-27
+Stade Brestois 29 leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.1000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/fl1-sbr-pfc-2026-11-27-halftime-result
+Stade Brestois 29 leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/fl1-sbr-pfc-2026-11-27-halftime-result
+Venezia FC leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.2000 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/sea-ven-bol-2026-11-27-halftime-result
+Venezia FC leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7000 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/sea-ven-bol-2026-11-27-halftime-result
+Venezia FC to score first vs. Bologna FC 1909? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/sea-ven-bol-2026-11-27-first-to-score
+Will Oud-Heverlee Leuven win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.3500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/bel1-ohl-kor-2026-11-27
+Will Oud-Heverlee Leuven win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7000 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/bel1-ohl-kor-2026-11-27
+Will SK Artis Brno win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.1500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/cze1-art-fcs-2026-11-27
+Will SK Artis Brno win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.6000 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/cze1-art-fcs-2026-11-27
+RKS Rakow Czestochowa leading at halftime? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 4.0000 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/pol-cze-pgl-2026-11-27-halftime-result
+Will FC Groningen win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.8000 USD | общий капитал под риском до 4.9000 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27
+Will FC Groningen win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 4.5500 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/ere-gro-wii-2026-11-27
+Will Lusail SC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 2.4500 USD | общий капитал под риском до 4.9500 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
+Will Lusail SC win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.7500 USD | общий капитал под риском до 9.9000 USD | https://polymarket.com/event/qat1-lus-ara-2026-11-27
+Will CD Cuenca win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 3.0000 USD | общий капитал под риском до 4.9000 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27
+Will CD Cuenca win on 2026-11-27? | Maker | 3 частей | минимум 5 каждой | наибольшая одиночная заявка 4.1000 USD | общий капитал под риском до 9.9500 USD | https://polymarket.com/event/ecu1-cue-man-2026-11-27
