@@ -9,3 +9,5 @@ htmlcov/
 build/
 dist/
 *.pyz
+/Polymarket/output/*
+!/Polymarket/output/.gitkeep
