@@ -1,9 +1,36 @@
 {
+  "websocket": {
+    "delivered": 25834,
+    "connections": 9,
+    "connected": 8,
+    "messages": 175604,
+    "book": 4748,
+    "book_updates": 186676,
+    "invalidated": 228,
+    "best_bid_ask": 37654,
+    "price_change": 133008,
+    "coalesced": 158326,
+    "last_trade_price": 125,
+    "new_market": 64,
+    "tick_size_change": 4,
+    "market_resolved": 1,
+    "disconnects": 1,
+    "subscribed": 4000,
+    "tokens_seen": 3998,
+    "pending": 2134,
+    "errors": [
+      "WebSocketConnectionClosedException: Connection to remote host was lost."
+    ],
+    "limit": 4000,
+    "processed": 17696,
+    "candidates": 0,
+    "lag_p95_ms": 169.59
+  },
   "cycle": 1,
   "complete": true,
-  "structures": 57241,
-  "assessed": 57241,
-  "checked": 57241,
+  "structures": 57149,
+  "assessed": 57149,
+  "checked": 57147,
   "not_yet_assessed": 0,
   "candidates": 0,
   "confirmed": 0,
@@ -11,16 +38,16 @@
   "currently_valid_basic": 0,
   "currently_valid_multi": 0,
   "families": {
-    "Полный набор": 9635,
-    "Полный набор (Split)": 9635,
+    "Полный набор": 9589,
+    "Полный набор (Split)": 9589,
     "Negative Risk: все YES": 185,
     "Negative Risk: все NO": 185,
     "Negative Risk: NO-набор": 36981,
     "Вложенные события": 620
   },
   "checked_families": {
-    "Полный набор": 9635,
-    "Полный набор (Split)": 9635,
+    "Полный набор": 9588,
+    "Полный набор (Split)": 9588,
     "Negative Risk: все YES": 185,
     "Negative Risk: все NO": 185,
     "Negative Risk: NO-набор": 36981,
@@ -29,8 +56,9 @@
   "candidate_families": {},
   "priority_books": 200,
   "reasons": {
-    "после комиссии нет прибыли": 19192,
-    "нет котировки": 38049
+    "после комиссии нет прибыли": 18508,
+    "нет котировки": 38639,
+    "нет стаканов в текущем проходе": 2
   },
   "verification_events": {},
   "multi": {
