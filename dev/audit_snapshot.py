@@ -92,7 +92,7 @@ def audit(data):
                     errors.append({"title":row["title"],"reason":"manual group incorrectly presented as calculated profit"})
                 continue
             profit,capital,roi=map(D,(row["profit"],row["capital"],row["roi"]))
-            if not (profit>0 and capital>0 and capital<=100 and abs(roi-profit/capital*100)<D("0.000001")):
+            if not (profit>0 and capital>0 and (name=="01_arbitrage.txt" or capital<=100) and abs(roi-profit/capital*100)<D("0.000001")):
                 errors.append({"title":row["title"],"reason":"ROI/capital/profit"})
             if name=="01_arbitrage.txt":continue
             mid=row["ids"][0];t=row["tokens"][0]

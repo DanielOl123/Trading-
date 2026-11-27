@@ -129,6 +129,7 @@ def instruments(group, data, books, mode, budget, pairs=None):
     pairs=pairs if pairs is not None else market_pairs(data,stamp(data["finished_at"]))
     states=group["states"]
     for j,mid in enumerate(group["ids"]):
+        start=len(actions)
         if mid not in pairs:
             continue
         ts=pairs[mid]
@@ -140,6 +141,8 @@ def instruments(group, data, books, mode, budget, pairs=None):
                 continue
             for side in ("Buy","Sell"):
                 if mode=="Maker":
+                    if budget is None:
+                        raise ValueError("Maker requires a finite budget")
                     p=passive(b,side)
                     lv=[(p,budget/max(p,D("0.001")))] if p is not None else []
                 else:
@@ -154,8 +157,17 @@ def instruments(group, data, books, mode, budget, pairs=None):
                                         revenue=p-f if side=="Sell" else ZERO,
                                         pay=payout if side=="Buy" else tuple(-v for v in payout),
                                         limit=q,minimum=minimum))
+        # A split is useful only to collateralize available sales. Bound
+        # its quantity by the largest actual sellable outcome depth.
+        sell_depth=defaultdict(lambda:ZERO)
+        for a in actions[start:]:
+            if a["side"]=="Sell":
+                sell_depth[a["token"]]+=a["limit"]
+        limit=max(sell_depth.values(),default=ZERO)
+        if budget is not None:
+            limit=min(limit,budget)
         actions.append(dict(mid=mid,token="",name="полный набор",side="Split",price=D(1),fee=ZERO,cap=D(1),revenue=ZERO,
-                            pay=(D(1),)*len(states),limit=budget,minimum=ZERO))
+                            pay=(D(1),)*len(states),limit=limit,minimum=ZERO))
     return actions
 
 
@@ -192,8 +204,9 @@ def solve(actions, nstates, budget, diagnostic=None):
         return reject("нет торговых инструментов/сценариев")
     n=len(actions)
     cap=[float(a["cap"]) for a in actions]
-    constraints=[cap+[0.0]]
-    rhs=[float(budget)]
+    constraints=[];rhs=[]
+    if budget is not None:
+        constraints.append(cap+[0.0]);rhs.append(float(budget))
     # z <= sale revenue + terminal payout - upfront capital in every state
     for j in range(nstates):
         constraints.append([float(a["cap"]-a["revenue"]-a["pay"][j]) for a in actions]+[1.0])
@@ -240,7 +253,7 @@ def solve(actions, nstates, budget, diagnostic=None):
         revenue=sum(a["revenue"]*v for a,v in zip(actions,q))
         payouts=[sum(a["pay"][j]*v for a,v in zip(actions,q)) for j in range(nstates)]
         profit=min(payouts)+revenue-capital
-        if capital<=0 or capital>budget or profit<=0 or min(payouts)<0:
+        if capital<=0 or (budget is not None and capital>budget) or profit<=0 or min(payouts)<0:
             return reject("проверка Decimal не подтвердила прибыль",profit=str(profit),capital=str(capital))
         diagnostic.update(reason="положительное решение")
         return dict(actions=[dict(a,quantity=v) for a,v in zip(actions,q) if v],
