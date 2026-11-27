@@ -1,19 +1,33 @@
 # Polymarket — непрерывный Taker research
 
-## Одна рабочая ветка main
+## Установка для запуска
 
-Все исходники, тесты и Workflow остаются в main; отдельной ветки runtime нет. Локальные данные, кэши и временные файлы игнорируются через .gitignore. Уже отслеживаемые тесты нельзя скрыть через .gitignore: для компактной рабочей копии используется git sparse-checkout в той же ветке main.
+Код запуска лежит в `Polymarket/`, тесты в `tests/Polymarket/`, а GitHub Actions в `.github/workflows/`. Для запуска и обновлений используйте ветку `main`.
 
-Остановите программу, сохраните незакоммиченные правки и выполните из корня репозитория (PowerShell или Git Bash):
+Для новой установки в PowerShell или Git Bash:
 
 ```sh
-git pull
-git sparse-checkout set --no-cone '/.gitignore' '/Polymarket/*.py' '/Polymarket/requirements.txt' '!/Polymarket/test_*.py' '!/Polymarket/paper.py' '!/Polymarket/build_runtime.py'
+git clone --branch main --single-branch --filter=blob:none --sparse https://github.com/DanielOl123/Trading-.git Trading
+cd Trading
+```
+
+Для новой или уже существующей копии выполните из корня репозитория:
+
+```sh
+git sparse-checkout set --no-cone '/.gitignore' '/Polymarket/' '!/Polymarket/paper.py'
+git pull --ff-only
 python -m pip install -r Polymarket/requirements.txt
 python Polymarket/main.py
 ```
 
-Далее обычный `git pull` сохраняет выборочную рабочую копию. `git sparse-checkout disable` возвращает все исходники и тесты. Данные и отчёты пользователя не удаляются этой настройкой. Тесты остаются доступны GitHub Actions. Ветка market-data сохраняется исключительно для результатов контрольных проходов, не для программы. Sparse checkout сокращает рабочую папку, но не гарантирует исключение объектов тестов из внутренней базы Git.
+Дальше для обновлений достаточно `git pull`. Рабочая папка по-прежнему содержит только файлы запуска и документацию. Локальные данные, кэши и отчёты игнорируются через `.gitignore`. Результаты контрольных проходов публикуются в ветку `market-data`.
+
+Для разработки команда `git sparse-checkout disable` открывает полное дерево, включая тесты, workflow и `paper.py` для офлайн-анализа. Для запуска тестов из корня репозитория в PowerShell:
+
+```powershell
+$env:PYTHONPATH = 'Polymarket'
+python -m unittest discover -s tests/Polymarket -p 'test_*.py'
+```
 
 `python Polymarket/main.py` теперь работает непрерывно до Ctrl+C, без паузы между проходами. По мере завершения параллельных пакетов стаканов обновляет три TXT в Polymarket/polymarket-data/reports (не чаще раза в секунду, плюс конец прохода). Сигналы заменяются, а не дописываются; исчезнувшие, недоступные, истёкшие и котировки старше 30 сек исключаются. Это частый HTTP polling, не поток каждого тика WebSocket. Метаданные обновляются отдельными быстрыми фоновыми запросами, при смене дня сигналы очищаются. Новые рынки появляются после завершения подходящего обновления метаданных и текущего прохода стаканов. Доступ к файлам Windows может мешать атомарной замене; повтор происходит при следующем обновлении. При остановке отчёты очищаются и помечаются остановленными.
 
@@ -28,8 +42,6 @@ python Polymarket/main.py
 В непрерывном режиме полные выгрузки тысяч отдельных JSON не создаются; SQLite и технический summary сохраняются примерно раз в минуту. История котировок ограничена 250000 строками за 24 часа, в памяти окно 60 мин. Старые аналитические модули сохранены для офлайн-диагностики, не вызываются новым быстрым циклом. Исторический replay не пересчитывается в реальном времени.
 
 `python Polymarket/main.py --once` — один проход с полным snapshot.json и индексами, затем свежие Taker-отчёты. GitHub Actions использует --once и завершает выполнение. GitHub не предназначен для бесконечной работы. `--compact` пропускает отдельные файлы в разовом режиме; `--interval 5` добавляет паузу в непрерывном режиме. `--cache-seconds 0` отключает кэш метаданных. `--snapshot-only` только сбор. `--once --live-seconds 60` дополнительно наблюдает публичный WebSocket Polymarket, без ключей.
-
-Тесты: `python -m unittest discover -s Polymarket -p 'test_*.py'`.
 
 ## Контроль времени
 
