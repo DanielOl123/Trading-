@@ -9,7 +9,6 @@ from statistics import median, pstdev
 from pathlib import Path
 from collector import token_ids, ZONE
 from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
-from legacy_scanner import implication_pairs
 
 MAX_ROWS=150000
 MAX_AGE=24*3600
@@ -139,7 +138,8 @@ def write_reports(data,out,db_path,stats=None):
         for t,*r in c.execute("SELECT token,ts,bid,ask,bid_size,ask_size,volume FROM quotes ORDER BY token,ts"):
             history[t].append(r)
         trade_counts=dict(c.execute("SELECT token,count(*) FROM trades WHERE ts>=? GROUP BY token",(now-3600,)))
-        markets=data["markets"];active={};mm=[];late=[];back=[]
+        from late_entry import eligible, stability, warnings
+        markets=data["markets"];mm=[];late=[];back=[]
         for mid,m in markets.items():
             closed=m.get("closed") is not False or m.get("acceptingOrders") is not True
             expiry=end(m)
@@ -161,7 +161,6 @@ def write_reports(data,out,db_path,stats=None):
                 a,d=ask[0][0],bid[0][0]
                 buy,sell=passive(b,"Buy"),passive(b,"Sell")
                 metrics={w:series_metrics(rows,w*60) for w in (5,15,60)}
-                active[t]=(mid,n,metrics)
                 if buy is not None and sell is not None:
                     if sell<=buy:
                         buy,sell=d,a
@@ -174,13 +173,25 @@ def write_reports(data,out,db_path,stats=None):
                                    metrics=metrics,score=score,trade_count=trade_counts.get(t,0),taker_buy=a,taker_sell=d,taker_buy_fee=fee(m,a),taker_sell_fee=fee(m,d),
                                    bid_depth=sum(q for _,q in bid[:5]),ask_depth=sum(q for _,q in ask[:5])))
                 minutes=(expiry.timestamp()-now)/60
-                if a>=D(".95") and 0<minutes<=120:
+                if eligible(d,a,minutes):
                     f=fee(m,a)
+                    cost=a+f if f is not None else None
+                    maker=passive(b,"Buy")
+                    h=stability(rows,now,900)
+                    h5=stability(rows,now,300)
+                    h60=stability(rows,now,3600)
+                    received=stamp(data["books"].get(t,{}).get("received_at"))
+                    age=now-received.timestamp() if received else None
+                    minimum=num(b.get("min_order_size"))
+                    warn=warnings(m,d,a,minimum,ask[0][1],h,age)
                     if f is None:
-                        continue
-                    cost=a+f
-                    late.append(dict(mid=mid,name=n,ask=a,maker=buy,cost=cost,win=(1-cost)/cost*100,
-                                     minutes=minutes,depth=ask[0][1],metrics=metrics))
+                        warn.append("комиссия Taker неизвестна")
+                    if cost is not None and cost>=1:
+                        warn.append("даже при выплате 1 USD Taker не приносит прибыли")
+                    late.append(dict(mid=mid,name=n,ask=a,bid=d,midpoint=(a+d)/2,maker=maker,
+                                     cost=cost,win=(1-cost)/cost*100 if cost is not None else None,
+                                     minutes=minutes,depth=ask[0][1],minimum=minimum,history=h,history5=h5,history60=h60,
+                                     age=age,warnings=warn))
         def title(mid,n):
             m=markets[mid]
             return f"{m.get('question')} — {n} | {link(m)}"
@@ -205,38 +216,38 @@ def write_reports(data,out,db_path,stats=None):
                 else:
                     lines.append(f"  {w} мин: недостаточно истории.")
         (out/"market_dynamics.txt").write_text("\n".join(lines),encoding="utf-8")
-        late.sort(key=lambda r:(-max(r["win"],(1-r["maker"])/r["maker"]*100 if r["maker"] else r["win"]),-volume(markets[r["mid"]]),r["minutes"]))
-        lines=["ПОЗДНИЙ ВХОД — только список наблюдения, не арбитраж и не оценка истинной вероятности.",
-               f"Котировки из снимка {data['finished_at']}; не проверены в реальном времени.",
-               "Условие: Ask от 95¢, до endDate не более 120 мин. endDate может быть временем начала матча, результат не подтверждён."]
+        def best_return(r):
+            values=[r["win"]] if r["win"] is not None else []
+            if r["maker"] is not None:
+                values.append((1-r["maker"])/r["maker"]*100)
+            return max(values) if values else D("-Infinity")
+        late.sort(key=lambda r:(-best_return(r),-volume(markets[r["mid"]]),r["minutes"]))
+        lines=["ПОЗДНИЙ ВХОД — наблюдение высоких рыночных цен перед предполагаемым завершением, не арбитраж.",
+               f"Котировки исходного снимка {data['finished_at']}; перед любым решением необходима свежая проверка.",
+               "Отбор: средняя цена между Bid и Ask от 95 до 99,9¢; до endDate 0–120 мин; объём не ограничен. Рыночная цена не равна доказанной вероятности.",
+               "Даже устойчивый курс не доказывает результат; endDate может не быть концом события. Все кандидаты требуют проверки правил и фактического времени."]
+        if not late:
+            lines.append("Кандидатов с заданными параметрами не найдено.")
         for i,r in enumerate(late,1):
             lines.append(f"\n{i}. {title(r['mid'],r['name'])} | до endDate {r['minutes']:.1f} мин | объём {volume(markets[r['mid']]):,.2f} USD.")
-            lines.append(f"  Taker: купить {cents(r['ask'])}; комиссия {cents(r['cost']-r['ask'])}; себестоимость {cents(r['cost'])}; при выплате 1 USD доходность {r['win']:+.3f}%, при проигрыше -100%; минимальная вероятность безубыточности {r['cost']*100:.3f}%.")
+            lines.append(f"  Рыночная оценка по средней цене: {r['midpoint']*100:.3f}%; Bid {cents(r['bid'])}; Ask {cents(r['ask'])}; спред {cents(r['ask']-r['bid'])}.")
+            if r["cost"] is not None:
+                lines.append(f"  Taker: купить {cents(r['ask'])}; комиссия {cents(r['cost']-r['ask'])}; себестоимость {cents(r['cost'])}; при выплате 1 USD доходность {r['win']:+.3f}%, при проигрыше -100%; безубыточная вероятность {r['cost']*100:.3f}%.")
+            else:
+                lines.append(f"  Taker: купить {cents(r['ask'])}; комиссия неизвестна, доходность не рассчитана.")
             if r["maker"] is not None:
                 p=r["maker"];lines.append(f"  Maker: купить {cents(p)}, комиссия 0%; условная доходность при победе {(1-p)/p*100:.3f}%; безубыточная вероятность {p*100:.3f}%; исполнение неизвестно.")
-            lines.append(f"  Доступно по Ask {r['depth']} контрактов. Проверить фактический результат и правила: {markets[r['mid']].get('description','')}")
+            else:
+                lines.append("  Maker: допустимая пассивная цена не определена.")
+            lines.append(f"  Доступно по Ask {r['depth']} контрактов; минимальный ордер {r['minimum']}; возраст котировки {r['age'] if r['age'] is not None else 'неизвестен'} с.")
+            for w,h in [(5,r["history5"]),(15,r["history"]),(60,r["history60"])]:
+                if h:
+                    lines.append(f"  История {w} мин: {h['n']} замеров; мин/макс {h['minimum']*100:.2f}/{h['maximum']*100:.2f}¢; доля замеров >=95¢ {h['fraction_high']*100:.1f}%; максимальное падение от пика {h['drawdown']*100:.2f} п.п.")
+                else:
+                    lines.append(f"  История {w} мин: недостаточно данных для оценки устойчивости.")
+            lines.append("  Замечания: "+("; ".join(r["warnings"]) if r["warnings"] else "технические критерии пройдены; реальный исход не проверен")+".")
+            lines.append(f"  Правила расчёта: {markets[r['mid']].get('description','')}")
         (out/"late_entry.txt").write_text("\n".join(lines),encoding="utf-8")
-        # Related-market momentum discrepancies, no asserted causality.
-        pairs={};entries=[]
-        for mid,m in markets.items():
-            ts,ns=token_ids(m),names(m)
-            mapping=dict(zip((str(n).casefold() for n in ns),ts))
-            if set(mapping)=={"yes","no"} and mapping["yes"] in active and mapping["no"] in active:
-                pairs[mid]=(mapping["yes"],mapping["no"])
-                entries.extend((m,pairs[mid],e) for e in (m.get("events") or [{}]))
-        lag=[]
-        for a,ap,b,bp in implication_pairs(entries):
-            for w in (5,15,60):
-                x=active[ap[0]][2][w];y=active[bp[0]][2][w]
-                if x and y:
-                    gap=abs(x["trend"]-y["trend"])
-                    if gap>=5:
-                        lag.append((gap,w,a,b,x["trend"],y["trend"]))
-        lag.sort(key=lambda x:x[0],reverse=True)
-        text=["ЗАПАЗДЫВАНИЕ — расхождение движения связанных котировок, не доказательство задержки трансляции."]
-        for gap,w,a,b,x,y in lag:
-            text.append(f"\n{w} мин | расхождение {gap:.2f} п.п. | {a.get('question')} {x:+.2f} / {b.get('question')} {y:+.2f}\n{link(a)} | {link(b)}\nПравила A: {a.get('description','')}\nПравила B: {b.get('description','')}")
-        (out/"lag_review.txt").write_text("\n".join(text),encoding="utf-8")
         back.sort(key=lambda x:x[2]["pnl"],reverse=True)
         lines=["PAPER REPLAY — одна условная акция, один цикл за раз, последующее пересечение лимитной цены в снимках; очередь и реальные исполнения неизвестны.",
                "Незавершённые позиции оценены по наблюдаемому Bid; комиссии экстренного выхода не учтены. Не результат реальной торговли."]
@@ -256,7 +267,8 @@ def write_reports(data,out,db_path,stats=None):
             c.executemany("INSERT OR REPLACE INTO signals VALUES (?,?,?)",[(data["finished_at"],k,v) for k,v in stats.items() if isinstance(v,int) and not isinstance(v,bool)])
             c.commit()
         return dict(sqlite_quotes=inserted,history_tokens=len(history),dynamic_markets=len(mm),
-                    late_watch=len(late),lag_watch=len(lag),paper_replay_tokens=len(back),
+                    late_watch=len(late),late_with_stability=sum(r["history"] is not None for r in late),
+                    late_without_technical_warnings=sum(not r["warnings"] for r in late),paper_replay_tokens=len(back),
                     resolved_replay=wins+losses)
     finally:
         c.close()

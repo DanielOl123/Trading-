@@ -375,6 +375,11 @@ def run(data,out,prior=None,refresh=False):
     from paper import report as paper_report
     stats.update(paper_report(data,out,rows,out/"research.sqlite3"))
     stats["strategy_reports"]=publish(public,out,data,rows,h,format_row)
+    requested=len({t for m in markets.values() for t in token_ids(m)})
+    stats["coverage"]={"requested_tokens":requested,"received_books":len(data["books"]),
+                       "book_coverage_pct":round(100*len(data["books"])/requested,2) if requested else None,
+                       "late_stability_coverage_pct":round(100*stats["late_with_stability"]/stats["late_watch"],2) if stats["late_watch"] else None,
+                       "late_technical_pass_pct":round(100*stats["late_without_technical_warnings"]/stats["late_watch"],2) if stats["late_watch"] else None}
     (out/"summary.json").write_text(json.dumps(stats,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps(stats,ensure_ascii=False),flush=True)
 
