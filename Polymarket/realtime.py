@@ -2,6 +2,7 @@
 import json
 import time
 import threading
+from queue import Queue, Empty
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -227,6 +228,7 @@ class Research:
         self.pool=ThreadPoolExecutor(max_workers=1)
         self.verify_pool=ThreadPoolExecutor(max_workers=4)
         self.verifying={};self.confirmed={};self.near={};self.arb_stats=Counter()
+        self.multi_results=Queue();self.multi_stats=Counter()
         self.checked=set();self.candidates=set();self.verified=set();self.gone=set()
         self.status="Первичная загрузка"
         self.last_count=0
@@ -260,7 +262,7 @@ class Research:
             return
         retained=dict(self.books) if same_day else {}
         self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
-        self.confirmed.clear();self.near.clear()
+        self.confirmed.clear();self.near.clear();self.multi_stats.clear()
         self.reverse.clear();self.by_token.clear();self.volatility.clear()
         now=now_utc();markets=data["markets"]
         self.specs=list(specs(data,now))
@@ -380,7 +382,7 @@ class Research:
                 self.gone.add(i);self.arb_stats["исчезла при перепроверке"]+=1
                 self.confirmed.pop(i,None)
                 continue
-            r["review"]+=" Совместный запрос всех частей; исполнение не гарантировано."
+            r["lines"].append("  Все части перепроверены одним запросом в "+stamp(books[tokens[0]]["received_at"]).astimezone(ZONE).strftime("%H:%M:%S")+" DE; исполнение не гарантировано.")
             self.verified.add(i)
             # Dedicated verification is a separate observation; keep it until
             # an updated book invalidates the prices or 30 seconds elapse.
@@ -408,16 +410,23 @@ class Research:
     def diagnostics(self):
         return dict(structures=len(self.specs),checked=len(self.checked),
                     candidates=len(self.candidates),confirmed=len(self.verified),
-                    disappeared=len(self.gone),reasons=dict(self.arb_stats))
+                    disappeared=len(self.gone),reasons=dict(self.arb_stats),multi=dict(self.multi_stats))
 
     def batches(self):
         now=now_utc()
         markets={mid:m for mid,m in self.data["markets"].items() if active(m,now)}
         # Near-arbitrage contracts first; preserve coverage of every other market.
-        priority=[]
+        priority=[];related=[]
         for i,_ in sorted(self.near.items(),key=lambda x:-x[1])[:250]:
-            priority.extend(mid for mid,_,_ in self.specs[i][1])
-        return pack_batches(markets,priority)
+            mids=list(dict.fromkeys(mid for mid,_,_ in self.specs[i][1]))
+            priority.extend(mids)
+            if len(mids)>1:
+                related.append(mids)
+            else:
+                # Place near-arbitrage single markets ahead of cold groups.
+                related.append(mids)
+        related.extend(g["ids"] for g in self.groups if g["ids"])
+        return pack_batches(markets,priority,related=related)
 
     def start_optimizer(self):
         if self.future is not None or not self.data:
@@ -425,32 +434,51 @@ class Research:
         data=self.data;books=dict(self.books);pairs=dict(self.pairs)
         gs=list(self.groups);gen=self.generation
         def work():
-            out=[]
-            for g in gs:
+            for idx,g in enumerate(gs):
                 if self.stop.is_set():
                     break
                 if not g["ids"]:
+                    self.multi_results.put((gen,idx,None,None,"группа требует ручной проверки"))
                     continue
                 try:
-                    r=solve_group(g,data,books,pairs)
-                except (ArithmeticError,ValueError,RuntimeError,ImportError):
-                    continue
-                if r:
-                    sig={t:fingerprint(books[t]) for t in r["tokens"]}
-                    moments=[stamp(books[t].get("received_at")) for t in r["tokens"]]
-                    if not all(moments) or (max(moments)-min(moments)).total_seconds()>2:
-                        r["review"]+=" Разновременные котировки группы; необходима повторная проверка."
-                    out.append((r,sig))
-            return gen,out
+                    initial=solve_group(g,data,books,pairs)
+                    if not initial:
+                        self.multi_results.put((gen,idx,None,None,"нет решения/недостаточные данные"))
+                        continue
+                    tokens=list(dict.fromkeys(initial["tokens"]))
+                    if len(tokens)>100:
+                        self.multi_results.put((gen,idx,None,None,"больше 100 токенов"))
+                        continue
+                    fresh_books,missing,errors=get_books(tokens,workers=1)
+                    if missing or errors or not same_request(fresh_books,tokens):
+                        self.multi_results.put((gen,idx,None,None,"неполная совместная перепроверка"))
+                        continue
+                    verified=solve_group(g,data,fresh_books,pairs)
+                    if not verified:
+                        self.multi_results.put((gen,idx,None,None,"исчезла при перепроверке"))
+                        continue
+                    verified["lines"].append("  Все части оптимизированной связки перепроверены одним запросом в "+stamp(fresh_books[tokens[0]]["received_at"]).astimezone(ZONE).strftime("%H:%M:%S")+" DE.")
+                    self.multi_results.put((gen,idx,verified,fresh_books,"подтверждена совместным запросом"))
+                except (ArithmeticError,ValueError,RuntimeError,ImportError,OSError) as exc:
+                    self.multi_results.put((gen,idx,None,None,"ошибка оптимизации/запроса"))
         self.future=self.pool.submit(work)
 
     def harvest(self,wait=False):
-        if self.future is None or (not wait and not self.future.done()):
-            return
-        gen,rows=self.future.result();self.future=None
-        if gen!=self.generation:
-            return
-        self.multi={i:(r,sig) for i,(r,sig) in enumerate(rows)}
+        if self.future is not None and (wait or self.future.done()):
+            self.future.result()
+            self.future=None
+        while True:
+            try:
+                gen,idx,r,books,reason=self.multi_results.get_nowait()
+            except Empty:
+                break
+            if gen!=self.generation:
+                continue
+            self.multi_stats[reason]+=1
+            if r:
+                self.multi[idx]=(r,books)
+            else:
+                self.multi.pop(idx,None)
 
     def valid(self,r,now):
         if not all(t in self.books and fresh(self.books[t],now) for t in r["tokens"]):
@@ -520,8 +548,8 @@ class Research:
         now=now_utc()
         if self.data:
             base=[r for r,b in self.confirmed.values() if self.confirmed_valid(r,b,now)]
-            for r,sig in self.multi.values():
-                if self.valid(r,now) and all(fingerprint(self.books[t])==s for t,s in sig.items()):
+            for r,b in self.multi.values():
+                if self.confirmed_valid(r,b,now):
                     base.append(r)
             # Deduplicate identical concrete portfolios across model families.
             unique={}
@@ -601,7 +629,8 @@ def scan_cycle(r,timer,wait_optimizer=False):
         diag=r.diagnostics()
         timer.finish(len(books),len(missing),r.last_count,success=not errors)
         print(f"  Арбитраж: проверено {diag['checked']}/{diag['structures']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']}",flush=True)
-        print("  Причины: "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
+        print("  Причины (события проверок): "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
+        print("  Мульти-исходы: "+json.dumps(diag["multi"],ensure_ascii=False),flush=True)
         return books,missing,errors,started
     except BaseException:
         timer.finish(received_count,missing_count,0,success=False)
@@ -623,7 +652,8 @@ def snapshot_reports(data,out,compact=False):
                   "books":books,"missing_books":missing,"book_errors":errors,
                   "skipped_books":sorted(all_tokens-requested),"requested_token_count":len(requested),
                   "timings":{},"arbitrage":r.diagnostics(),
-                  "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()]}
+                  "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()],
+                  "verified_multi_books":[{"group":i,"books":b} for i,(_,b) in r.multi.items()]}
         save_snapshot(Path(out).parent,snapshot,compact)
     finally:
         r.close()

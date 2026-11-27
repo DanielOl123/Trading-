@@ -6,20 +6,28 @@ from collector import token_ids
 
 ZERO=D(0)
 
-def pack_batches(markets,priority=(),limit=100):
-    """Keep complete binary markets together; never split at a batch boundary."""
-    seen=set();batches=[];batch=[]
-    for mid in list(dict.fromkeys([*priority,*markets])):
-        if mid not in markets:
-            continue
-        ids=[t for t in token_ids(markets[mid]) if t not in seen]
+def pack_batches(markets,priority=(),limit=100,related=()):
+    """Keep binary markets intact; co-locate complete related sets when possible."""
+    seen=set();batches=[];batch=[];assigned=set()
+    def add(mids):
+        nonlocal batch
+        ids=list(dict.fromkeys(t for mid in mids for t in token_ids(markets[mid]) if t not in seen))
         if not ids:
-            continue
+            return
         if len(ids)>limit:
-            raise ValueError("market exceeds batch limit")
+            raise ValueError("market group exceeds batch limit")
         if len(batch)+len(ids)>limit:
             batches.append(batch);batch=[]
-        batch.extend(ids);seen.update(ids)
+        batch.extend(ids);seen.update(ids);assigned.update(mids)
+    for mids in related:
+        mids=list(dict.fromkeys(mids))
+        if len(mids)<2 or any(m not in markets or m in assigned for m in mids):
+            continue
+        if len({t for m in mids for t in token_ids(markets[m])})<=limit:
+            add(mids)
+    for mid in dict.fromkeys([*priority,*markets]):
+        if mid in markets and mid not in assigned:
+            add([mid])
     if batch:
         batches.append(batch)
     return batches

@@ -20,3 +20,9 @@ class ArbSyncTests(unittest.TestCase):
         self.assertEqual(len(books),3)
         self.assertFalse(missing)
         self.assertEqual(f.call_count,2)
+
+    def test_related_markets_together(self):
+        markets={str(i):{"clobTokenIds":[str(i*2),str(i*2+1)]} for i in range(12)}
+        batches=pack_batches(markets,limit=8,related=[["1","7","11"]])
+        self.assertTrue(any({"2","3","14","15","22","23"}<=set(b) for b in batches))
+        self.assertEqual(len({t for b in batches for t in b}),24)
