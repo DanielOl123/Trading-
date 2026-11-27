@@ -3236,8 +3236,6 @@ class Research:
                 self.reverse[t].add(i)
         for mid,m in markets.items():
             if active(m,now):
-                lines.append("    Источник расчёта: "+str(m.get("resolutionSource") or "не указан"))
-                lines.append("    Правила (оригинал): "+str(m.get("description") or "не предоставлены"))
                 for t,n in zip(token_ids(m),names(m)):
                     self.by_token[t]=(mid,n)
         self.groups=list(groups(data,now));self.pairs=market_pairs(data,now)
@@ -3702,7 +3700,7 @@ class Research:
                 mids=tuple(mid for mid in mids if mid in restrict_mids)
             if not mids:
                 continue
-            hint=[]
+            hint=[];hypothesis=()
             if g.get("unknown_pattern"):
                 if not self.cycle_complete and only is None:
                     continue
@@ -3710,7 +3708,7 @@ class Research:
                 if not candidate:
                     continue
                 cost,a,b=candidate
-                mids=(a[1],b[1])
+                mids=(a[1],b[1]);hypothesis=((a[1],a[3]),(b[1],b[3]))
                 hint=["  Гипотеза для проверки (не сигнал сделки): "+a[3]+" на первом рынке + "+b[3]+" на втором.",
                       "  Стоимость пары по лучшим Ask "+price(cost)+" "+("(известные комиссии учтены; остальные неизвестны)" if a[6] is None or b[6] is None else "с комиссиями")+".",
                       "  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?"]
@@ -3727,6 +3725,8 @@ class Research:
             for mid in ranked[:12]:
                 m=markets[mid]
                 lines.append("  Рынок: "+str(m.get("question"))+" | "+link(m))
+                lines.append("    Источник расчёта: "+str(m.get("resolutionSource") or "не указан"))
+                lines.append("    Правила (оригинал): "+str(m.get("description") or "не предоставлены"))
                 for t,n in zip(token_ids(m),names(m)):
                     w=self.books.get(t,{})
                     if not fresh(w,now):
@@ -3741,7 +3741,7 @@ class Research:
             result.append(dict(title="Ручная проверка — "+str(g["label"]),ids=mids,tokens=(),
                 profit=None,capital=None,fees=None,roi=None,manual_only=True,group_index=i,lines=lines,
                 review="; ".join(dict.fromkeys(x for x in (g.get("review"),reason,"Проверь покрытие всех исходов, правила отмены и комиссии.") if x)),
-                hypothesis=tuple((x[1],x[3]) for x in (a,b)) if hint else ()))
+                hypothesis=hypothesis))
         return sorted(result,key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
 
     def publish(self,force=False,now=None,diag=None,rows_override=None):
