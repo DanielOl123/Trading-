@@ -1,0 +1,277 @@
+"""Conservative scenario optimization. Research only; never places orders."""
+from collections import defaultdict
+from decimal import Decimal as D, ROUND_DOWN
+from itertools import product
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+from collector import token_ids, get_books, ZONE
+from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
+from legacy_scanner import implication_pairs
+
+ZERO=D(0)
+UNIT=D("0.01")
+
+
+def market_pairs(data, now):
+    pairs={}
+    for mid,m in data["markets"].items():
+        if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True or (end(m) and end(m)<=now):
+            continue
+        ts,ns=token_ids(m),names(m)
+        if len(ts)==len(ns)==2 and len(set(ts))==2:
+            mapping=dict(zip((str(n).casefold() for n in ns),ts))
+            if set(mapping)=={"yes","no"}:
+                pairs[mid]=(mapping["yes"],mapping["no"])
+    return pairs
+
+
+def groups(data, now):
+    """State vectors encode YES payouts; NO pays the complement."""
+    pairs=market_pairs(data,now)
+    markets=data["markets"]
+    for eid,e in data["events"].items():
+        ids=list(dict.fromkeys(data["event_market_ids"].get(eid) or []))
+        gid=e.get("negRiskMarketID")
+        if e.get("negRisk") is not True or not gid or len(ids)<2:
+            continue
+        valid=[m for m in ids if m in pairs and markets[m].get("negRisk") is True and markets[m].get("negRiskMarketID")==gid]
+        augmented=e.get("negRiskAugmented") is not False
+        # Do not speculate on which augmented slots have been named.
+        if augmented:
+            yield dict(label=e.get("title",eid),ids=[],states=[],review="Augmented Negative Risk: меняющиеся Other/placeholder; требуется вручную установить состав и правила.",event=eid)
+            continue
+        if len(valid)!=len(ids):
+            # For a partial group, all selected YES can lose; model that explicitly.
+            review="Неполная группа Negative Risk; учитывается сценарий победы вне выбранного набора."
+        else:
+            review=""
+        if len(valid)<2:
+            continue
+        states=[tuple(int(i==j) for i in range(len(valid))) for j in range(len(valid))]
+        if review:
+            states.append((0,)*len(valid))
+        yield dict(label=e.get("title",eid),ids=valid,states=states,review=review,event=eid)
+    # Construct logical components, retaining every truth assignment satisfying all
+    # inferred implications. These are hypotheses, never confirmed arbitrage.
+    entries=[(markets[m],p,e) for m,p in pairs.items() for e in (markets[m].get("events") or [{}])]
+    edges=set()
+    for a,_,b,_ in implication_pairs(entries):
+        x,y=str(a["id"]),str(b["id"])
+        if x!=y and x in pairs and y in pairs:
+            edges.add((x,y))  # narrow y implies broad x
+    # Exact same rules and source: bidirectional implication hypothesis.
+    same=defaultdict(list)
+    from legacy_scanner import normalized
+    for m in pairs:
+        x=markets[m]
+        if x.get("description") and x.get("resolutionSource") and end(x):
+            same[(normalized(x.get("question")),normalized(x["description"]),normalized(x["resolutionSource"]),end(x))].append(m)
+    for ids in same.values():
+        for x,y in zip(ids,ids[1:]):
+            edges.update(((x,y),(y,x)))
+    graph=defaultdict(set)
+    for a,b in edges:
+        graph[a].add(b);graph[b].add(a)
+    unseen=set(graph)
+    while unseen:
+        root=min(unseen);todo=[root];component=set()
+        while todo:
+            x=todo.pop()
+            if x in component:
+                continue
+            component.add(x);todo.extend(graph[x]-component)
+        unseen-=component
+        ids=sorted(component)
+        if len(ids)>10:
+            # Large components are decomposed into edges, with no silent claim of completeness.
+            for a,b in sorted(edges):
+                if a in component:
+                    yield dict(label="Логическая пара",ids=[a,b],states=[(0,0),(1,0),(1,1)],review="Большой компонент разбит на пары; вложенность не доказана.",event=None)
+            continue
+        pos={x:i for i,x in enumerate(ids)}
+        rel=[(pos[a],pos[b]) for a,b in edges if a in component]
+        states=[s for s in product((0,1),repeat=len(ids)) if all(s[b]<=s[a] for a,b in rel)]
+        if states:
+            yield dict(label="Связанные логические рынки",ids=ids,states=states,review="Логические отношения требуют ручной проверки правил, отмен и источников.",event=None)
+
+
+def instruments(group, data, books, mode, budget):
+    """Actions have upfront capital, immediate sale revenue and final scenario payouts.
+    Selling uses fully collateralized Split on the same market, with no shorting."""
+    actions=[]
+    pairs=market_pairs(data,stamp(data["finished_at"]))
+    states=group["states"]
+    for j,mid in enumerate(group["ids"]):
+        if mid not in pairs:
+            continue
+        ts=pairs[mid]
+        for k,t in enumerate(ts):
+            payout=tuple(D(s[j] if k==0 else 1-s[j]) for s in states)
+            b=books.get(t,{}).get("book",{})
+            minimum=num(b.get("min_order_size"))
+            if minimum is None or minimum<=0:
+                continue
+            for side in ("Buy","Sell"):
+                if mode=="Maker":
+                    p=passive(b,side)
+                    lv=[(p,budget/max(p,D("0.001")))] if p is not None else []
+                else:
+                    lv=levels(b,"asks" if side=="Buy" else "bids")
+                for p,q in lv:
+                    f=ZERO if mode=="Maker" else fee(data["markets"][mid],p)
+                    if f is None:
+                        continue
+                    # Each level is an LP variable; aggregate min order size across levels later.
+                    actions.append(dict(mid=mid,token=t,name="YES" if k==0 else "NO",side=side,price=p,
+                                        fee=f,cap=p+f if side=="Buy" else ZERO,
+                                        revenue=p-f if side=="Sell" else ZERO,
+                                        pay=payout if side=="Buy" else tuple(-v for v in payout),
+                                        limit=q,minimum=minimum))
+        actions.append(dict(mid=mid,token="",name="полный набор",side="Split",price=D(1),fee=ZERO,cap=D(1),revenue=ZERO,
+                            pay=(D(1),)*len(states),limit=budget,minimum=ZERO))
+    return actions
+
+
+def solve(actions, nstates, budget):
+    """Maximize worst-case net profit at a configurable capital cap. LP relaxation
+    then exact Decimal verification, with aggregate minimum order constraints
+    enforced by dropping undersized actions and resolving."""
+    import numpy as np
+    from scipy.optimize import linprog
+    if not actions or not nstates:
+        return None
+    n=len(actions)
+    cap=[float(a["cap"]) for a in actions]
+    constraints=[cap+[0.0]]
+    rhs=[float(budget)]
+    # z <= sale revenue + terminal payout - upfront capital in every state
+    for j in range(nstates):
+        constraints.append([float(a["cap"]-a["revenue"]-a["pay"][j]) for a in actions]+[1.0])
+        rhs.append(0.0)
+    # Each sale is covered by independently prefunded splits in its own market.
+    split={a["mid"]:i for i,a in enumerate(actions) if a["side"]=="Split"}
+    sales=defaultdict(list)
+    for i,a in enumerate(actions):
+        if a["side"]=="Sell":
+            sales[(a["mid"],a["token"])].append(i)
+    for (mid,_),ix in sales.items():
+        row=[0.0]*(n+1)
+        for i in ix:
+            row[i]=1.0
+        row[split[mid]]=-1.0
+        constraints.append(row);rhs.append(0.0)
+    bounds=[(0,float(a["limit"])) for a in actions]+[(None,None)]
+    for _ in range(5):
+        res=linprog([0.0]*n+[-1.0],A_ub=np.asarray(constraints),b_ub=np.asarray(rhs),
+                    bounds=bounds,method="highs",options={"time_limit":5.0})
+        if not res.success or res.x[-1]<=1e-7:
+            return None
+        q=[min(a["limit"],max(ZERO,D(str(v)))).quantize(UNIT,rounding=ROUND_DOWN) for a,v in zip(actions,res.x)]
+        totals=defaultdict(lambda:ZERO);mins={};indices=defaultdict(list)
+        for i,a in enumerate(actions):
+            if a["side"]=="Split":
+                continue
+            key=(a["mid"],a["token"],a["side"])
+            totals[key]+=q[i];mins[key]=a["minimum"];indices[key].append(i)
+        small=[k for k,v in totals.items() if ZERO<v<mins[k]]
+        if small:
+            for k in small:
+                for i in indices[k]:
+                    bounds[i]=(0,0)
+            continue
+        # rounding multiple sell levels down preserves collateral except when the
+        # split was rounded down more; explicit verification is authoritative.
+        for (mid,t),ix in sales.items():
+            if sum(q[i] for i in ix)>q[split[mid]]:
+                return None
+        capital=sum(a["cap"]*v for a,v in zip(actions,q))
+        revenue=sum(a["revenue"]*v for a,v in zip(actions,q))
+        payouts=[sum(a["pay"][j]*v for a,v in zip(actions,q)) for j in range(nstates)]
+        profit=min(payouts)+revenue-capital
+        if capital<=0 or capital>budget or profit<=0 or min(payouts)<0:
+            return None
+        return dict(actions=[dict(a,quantity=v) for a,v in zip(actions,q) if v],
+                    capital=capital,revenue=revenue,payouts=payouts,profit=profit,roi=profit/capital*100)
+    return None
+
+
+def write_report(data,out,refresh=False,budgets=(D(100),D(1000))):
+    now=datetime.now(timezone.utc) if refresh else stamp(data["finished_at"])
+    reports=[];review=[];checked=0;skipped=0
+    try:
+        import scipy
+    except ImportError:
+        (out/"multi_outcome.txt").write_text("Оптимизатор недоступен: установите зависимости из requirements.txt.",encoding="utf-8")
+        return {"optimizer":"scipy missing"}
+    for g in groups(data,now):
+        if not g["ids"]:
+            review.append(g["label"]+": "+g["review"])
+            continue
+        if len(g["ids"])>40 or len(g["states"])>1024:
+            skipped+=1;review.append(g["label"]+": слишком большая модель, не проверена.")
+            continue
+        checked+=1
+        found=[]
+        for mode in ("Taker","Maker"):
+            for budget in budgets:
+                a=instruments(g,data,data["books"],mode,budget)
+                if len(a)>6000:
+                    skipped+=1;review.append(g["label"]+": более 6000 уровней, оптимизация пропущена.")
+                    continue
+                r=solve(a,len(g["states"]),budget)
+                if r:
+                    found.append((mode,budget,r))
+        if not found:
+            continue
+        # Recompute the complete model on a single fresh batch when feasible.
+        ids={t for m in g["ids"] for t in token_ids(data["markets"][m])}
+        fresh=None
+        if refresh and len(ids)<=100:
+            try:
+                fresh,_,_=get_books(sorted(ids))
+            except (OSError,ValueError) as exc:
+                review.append(g["label"]+": ошибка повторного запроса "+str(exc))
+        for mode,budget,r in found:
+            reason=g["review"]
+            rechecked=False
+            if fresh is not None:
+                new=solve(instruments(g,data,fresh,mode,budget),len(g["states"]),budget)
+                if new:
+                    r=new;rechecked=True
+                else:
+                    reason+=" Повторно не подтверждено."
+            if not rechecked:
+                reason+=" Свежий общий снимок не подтверждён."
+            if rechecked:
+                active={a["token"] for a in r["actions"] if a["token"]}
+                stamps=[stamp(fresh.get(t,{}).get("book",{}).get("timestamp")) for t in active]
+                recv=[stamp(fresh.get(t,{}).get("received_at")) for t in active]
+                if not stamps or not all(stamps) or not all(recv) or (max(stamps)-min(stamps)).total_seconds()>5 or (max(recv)-min(recv)).total_seconds()>2:
+                    reason+=" Разновременные метки стаканов."
+                if any(end(data["markets"][m]) and end(data["markets"][m])<=datetime.now(timezone.utc) for m in g["ids"]):
+                    reason+=" endDate наступил."
+            if mode=="Maker":
+                reason+=" Maker: условное исполнение всех заявок, глубина неизвестна."
+            reports.append((r["roi"],mode,budget,g,r,reason.strip()))
+    reports.sort(key=lambda x:(-x[0],-min(volume(data["markets"][m]) for m in x[3]["ids"])))
+    lines=["МУЛЬТИ-ИСХОДЫ — оптимизация максимальной минимальной прибыли при лимите капитала 100/1000 USD (исследовательские сценарии).",
+           "Проверка всех смоделированных исходов, разные количества, покупки и продажи с предварительным Split; не используются заёмные позиции.",
+           "LP с проверкой округления и минимальных ордеров; не исчерпывает все дискретные портфели. Комиссии оценочные, дополнительные расходы не учтены.",
+           "Сначала чистая доходность; условный Maker и ручные гипотезы помечены. Сценарий полного исполнения не гарантирует реальное исполнение.\n"]
+    for i,(roi,mode,budget,g,r,reason) in enumerate(reports,1):
+        lines.append(f"{i}. {g['label']} — {mode} | {roi:+.4f}% | капитал {r['capital']:.4f} USD | минимальная прибыль {r['profit']:.4f} USD | сценариев {len(g['states'])}")
+        lines.append("  "+(reason or "Модель стандартной Negative Risk группы; повторная проверка котировок выполнена."))
+        for a in r["actions"]:
+            m=data["markets"][a["mid"]]
+            verb={"Buy":"Купить","Sell":"Продать","Split":"Создать через Split"}[a["side"]]
+            lines.append(f"  {verb} {a['quantity']} × {a['name']} по {cents(a['price'])} | {m.get('question')} | {link(m)}")
+        lines.append(f"  Выплата по моделируемым исходам: мин. {min(r['payouts']):.4f}, макс. {max(r['payouts']):.4f}; поступления от продаж {r['revenue']:.4f} USD.\n")
+        if g["review"]:
+            for mid in g["ids"]:
+                m=data["markets"][mid]
+                lines.append(f"  Правила: {m.get('question')} — {m.get('description','')}")
+    lines.append("\nОТДЕЛЬНАЯ РУЧНАЯ ПРОВЕРКА / ПРОПУСКИ\n"+"\n".join(review))
+    (out/"multi_outcome.txt").write_text("\n".join(lines),encoding="utf-8")
+    (out/"multi_review.txt").write_text("\n".join(review+[f"{g['label']} | {mode} | {reason}" for _,mode,_,g,_,reason in reports if g["review"]]),encoding="utf-8")
+    return dict(groups_checked=checked,optimizer_scenarios=len(reports),optimizer_skipped=skipped,optimizer_manual=len(review))
