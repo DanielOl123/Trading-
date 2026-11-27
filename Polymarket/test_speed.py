@@ -29,3 +29,10 @@ class SpeedTests(unittest.TestCase):
                 self.assertFalse(cache_markets(date(2026,11,27),path,ttl=0)[4])
                 self.assertEqual(fetch.call_count,2)
                 self.assertFalse(cache_markets(date(2026,11,28),path)[4])
+
+    def test_single_batch_and_duplicate_tokens(self):
+        with patch("collector.fetch",return_value=[{"asset_id":"1"}]) as fetch:
+            books,missing,errors=get_books(["1","1","2"])
+            self.assertEqual(list(books),["1"])
+            self.assertEqual(missing,["2"])
+            self.assertEqual(fetch.call_count,1)

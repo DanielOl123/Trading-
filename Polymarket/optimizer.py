@@ -1,5 +1,6 @@
 """Conservative scenario optimization. Research only; never places orders."""
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal as D, ROUND_DOWN
 from itertools import product
 from datetime import datetime, timezone
@@ -206,6 +207,7 @@ def write_report(data,out,refresh=False,budgets=(D(10),D(100),D(1000))):
     except ImportError:
         (out/"multi_outcome.txt").write_text("Оптимизатор недоступен: установите зависимости из requirements.txt.",encoding="utf-8")
         return {"optimizer":"scipy missing"}
+    pending=[]
     for g in groups(data,now):
         if not g["ids"]:
             review.append(g["label"]+": "+g["review"])
@@ -226,14 +228,32 @@ def write_report(data,out,refresh=False,budgets=(D(10),D(100),D(1000))):
                     found.append((mode,budget,r))
         if not found:
             continue
-        # Recompute the complete model on a single fresh batch when feasible.
+        pending.append((g,found))
+    # Pack whole groups into shared batches, preserving simultaneity within
+    # each group and minimizing repeated CLOB requests.
+    jobs=[];batch=[];tokens=set();unverified=[]
+    for g,found in pending:
         ids={t for m in g["ids"] for t in token_ids(data["markets"][m])}
-        fresh=None
-        if refresh and len(ids)<=100:
-            try:
-                fresh,_,_=get_books(sorted(ids))
-            except (OSError,ValueError) as exc:
-                review.append(g["label"]+": ошибка повторного запроса "+str(exc))
+        if not refresh or len(ids)>100:
+            unverified.append((g,found,None));continue
+        if len(tokens|ids)>100:
+            jobs.append((batch,tokens));batch,tokens=[],set()
+        batch.append((g,found));tokens.update(ids)
+    if batch:
+        jobs.append((batch,tokens))
+    def request_group(job):
+        entries,ids=job
+        try:
+            fresh,_,_=get_books(sorted(ids))
+            return [(g,found,fresh) for g,found in entries]
+        except (OSError,ValueError) as exc:
+            return [(g,found,None) for g,found in entries]
+    def checked_groups():
+        yield from unverified
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            for entries in pool.map(request_group,jobs):
+                yield from entries
+    for g,found,fresh in checked_groups():
         for mode,budget,r in found:
             reason=g["review"]
             if data.get("metadata_cache_hit"):

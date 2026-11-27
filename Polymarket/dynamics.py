@@ -215,6 +215,8 @@ def write_reports(data,out,db_path,stats=None):
                     lines.append(f"  {w} мин: диапазон {x['range']:.2f} п.п.; SD изменений {x['std']:.2f}; тренд {x['trend']:+.2f}; возвратность {x['reversal']:.2f}; направленность {x['efficiency']:.2f}; скорость {x['speed']:.2f} п.п./мин; изменение объёма {x['vol_delta']:.2f}; наибольший разрыв {x['max_gap']:.0f} с.")
                 else:
                     lines.append(f"  {w} мин: недостаточно истории.")
+        if data.get("metadata_cache_hit"):
+            lines.insert(1,"Метаданные из кэша: статус и время окончания требуется перепроверить.")
         (out/"market_dynamics.txt").write_text("\n".join(lines),encoding="utf-8")
         def best_return(r):
             values=[r["win"]] if r["win"] is not None else []
@@ -247,6 +249,8 @@ def write_reports(data,out,db_path,stats=None):
                     lines.append(f"  История {w} мин: недостаточно данных для оценки устойчивости.")
             lines.append("  Замечания: "+("; ".join(r["warnings"]) if r["warnings"] else "технические критерии пройдены; реальный исход не проверен")+".")
             lines.append(f"  Правила расчёта: {markets[r['mid']].get('description','')}")
+        if data.get("metadata_cache_hit"):
+            lines.insert(1,"Метаданные из кэша: статус и время окончания требуется перепроверить.")
         (out/"late_entry.txt").write_text("\n".join(lines),encoding="utf-8")
         back.sort(key=lambda x:x[2]["pnl"],reverse=True)
         lines=["PAPER REPLAY — одна условная акция, один цикл за раз, последующее пересечение лимитной цены в снимках; очередь и реальные исполнения неизвестны.",

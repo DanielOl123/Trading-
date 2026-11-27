@@ -238,9 +238,12 @@ def get_books(tokens,workers=BOOK_WORKERS):
     books,missing,errors={},[],[]
     if not chunks:
         return books,missing,errors
-    with ThreadPoolExecutor(max_workers=min(workers,len(chunks))) as pool:
-        for b,m,e in pool.map(batch,chunks):
-            books.update(b);missing.extend(m);errors.extend(e)
+    if len(chunks)==1:
+        b,m,e=batch(chunks[0]);books.update(b);missing.extend(m);errors.extend(e)
+    else:
+        with ThreadPoolExecutor(max_workers=min(workers,len(chunks))) as pool:
+            for b,m,e in pool.map(batch,chunks):
+                books.update(b);missing.extend(m);errors.extend(e)
     return books,sorted(set(missing)),errors
 
 

@@ -1,6 +1,7 @@
 """Read-only scanner. Uses existing public Polymarket books; no orders or new APIs."""
 import argparse
 import time
+from concurrent.futures import ThreadPoolExecutor
 import json
 from collections import defaultdict
 from datetime import datetime, timezone
@@ -195,10 +196,9 @@ def evaluate(spec,books,markets):
 
 
 def recheck(items,markets):
-    batch=[];tokens=set()
-    def flush():
-        if not batch:
-            return []
+    batches=[];batch=[];tokens=set();oversized=[]
+    def flush(job):
+        batch,tokens=job
         try:
             books,_,_=get_books(sorted(tokens))
             out=[]
@@ -217,12 +217,18 @@ def recheck(items,markets):
         ids={t for _,t,_ in spec[1]}
         if len(ids)>100:
             old["review"]+=" Слишком много токенов для одного запроса."
-            yield old;continue
+            oversized.append(old);continue
         if len(tokens|ids)>100:
-            yield from flush()
+            batches.append((batch,tokens))
             batch,tokens=[],set()
         batch.append((spec,old));tokens.update(ids)
-    yield from flush()
+    if batch:
+        batches.append((batch,tokens))
+    yield from oversized
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for result in pool.map(flush,batches):
+            yield from result
+
 
 
 def cents(p):
