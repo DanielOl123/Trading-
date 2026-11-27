@@ -224,7 +224,7 @@ def tradable_tokens(markets):
 
 
 
-def get_books(tokens,workers=BOOK_WORKERS,on_batch=None):
+def get_books(tokens,workers=BOOK_WORKERS,on_batch=None,batches=None):
     tokens=list(dict.fromkeys(tokens))
     def batch(ids):
         started=utc_now()
@@ -246,7 +246,11 @@ def get_books(tokens,workers=BOOK_WORKERS,on_batch=None):
             if token in wanted:
                 books[token]={"requested_at":started,"received_at":received,"book":book}
         return books,[t for t in ids if t not in books],[]
-    chunks=[tokens[i:i+100] for i in range(0,len(tokens),100)]
+    chunks=[tokens[i:i+100] for i in range(0,len(tokens),100)] if batches is None else [list(dict.fromkeys(b)) for b in batches if b]
+    if any(len(b)>100 for b in chunks):
+        raise ValueError('CLOB batch exceeds 100 tokens')
+    if set(tokens)!={t for b in chunks for t in b}:
+        raise ValueError('CLOB batch coverage mismatch')
     books,missing,errors={},[],[]
     if not chunks:
         return books,missing,errors
@@ -316,6 +320,15 @@ def export(out,cache_seconds=CACHE_SECONDS,compact=False):
             "skipped_books": skipped, "requested_token_count": len(tokens),
             "metadata_cache_hit":cache_hit,"metadata_cache_age_seconds":round(cache_age,2),
             "timings":{"metadata_seconds":round(metadata_seconds,3),"books_seconds":round(books_seconds,3)}}
+    save_snapshot(out,full,compact)
+    return full
+
+
+def save_snapshot(out,full,compact=False):
+    markets=full["markets"];events=full["events"];memberships=full["event_market_ids"]
+    books=full["books"];missing=full["missing_books"];skipped=full.get("skipped_books",[])
+    tokens_count=full["requested_token_count"]
+    cache_hit=full.get("metadata_cache_hit",False);cache_age=full.get("metadata_cache_age_seconds",0)
     write_json(out / "snapshot.json", full)
     clock=time.perf_counter()
     index = []
@@ -353,7 +366,7 @@ def export(out,cache_seconds=CACHE_SECONDS,compact=False):
                        {"event": events[eid], "market_ids": memberships.get(eid)})
     manifest = {k: full[k] for k in ("schema", "date", "timezone", "started_at",
                                      "finished_at", "sources")}
-    manifest.update({"market_count": len(markets), "token_count": len(tokens)+len(skipped), "requested_token_count":len(tokens),"skipped_book_count":len(skipped),
+    manifest.update({"market_count": len(markets), "token_count": tokens_count+len(skipped), "requested_token_count":tokens_count,"skipped_book_count":len(skipped),
                      "book_count": len(books), "missing_book_count": len(missing),
                      "index_files": chunks, "full_snapshot_artifact": "snapshot.json",
                      "market_date_rule": "market.endDate; event.endDate fallback; Europe/Berlin",

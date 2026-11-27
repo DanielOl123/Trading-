@@ -43,7 +43,7 @@ jobs:
               gzip -dc "$RUNNER_TEMP/previous.sqlite3.gz" > "$RUNNER_TEMP/polymarket-data/reports/_technical/research.sqlite3"
             fi
           fi
-      - name: Run complete research pipeline
+      - name: Run one shared research cycle
         env:
           LIVE_SECONDS: ${{ inputs.live_seconds || '0' }}
         run: python Polymarket/main.py --once --output "$RUNNER_TEMP/polymarket-data" --history "$RUNNER_TEMP/history.json" --live-seconds "$LIVE_SECONDS"

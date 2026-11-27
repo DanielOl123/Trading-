@@ -15,7 +15,9 @@ from late_entry import eligible, stability, warnings
 from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
 from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
-from collector import collect_markets
+from collector import collect_markets, save_snapshot
+from arb_sync import pack_batches, edge, same_request, receipt_gap
+from collections import Counter
 
 ZERO=D(0)
 BUDGET=D(100)
@@ -55,7 +57,7 @@ def active(m,now):
 
 def fingerprint(wrapper):
     b=wrapper.get("book",{})
-    return (b.get("hash"),json.dumps([b.get("asks"),b.get("bids"),b.get("min_order_size"),b.get("tick_size")],sort_keys=True,separators=(",",":")))
+    return json.dumps([b.get("asks"),b.get("bids"),b.get("min_order_size"),b.get("tick_size")],sort_keys=True,separators=(",",":"))
 
 
 def basket(spec,books,markets,budget=BUDGET):
@@ -223,6 +225,9 @@ class Research:
         self.last_publish=0;self.groups=[];self.pairs={};self.future=None
         self.volatility={};self.stop=threading.Event()
         self.pool=ThreadPoolExecutor(max_workers=1)
+        self.verify_pool=ThreadPoolExecutor(max_workers=4)
+        self.verifying={};self.confirmed={};self.near={};self.arb_stats=Counter()
+        self.checked=set();self.candidates=set();self.verified=set();self.gone=set()
         self.status="Первичная загрузка"
         self.last_count=0
         self._load_history()
@@ -255,6 +260,7 @@ class Research:
             return
         retained=dict(self.books) if same_day else {}
         self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
+        self.confirmed.clear();self.near.clear()
         self.reverse.clear();self.by_token.clear();self.volatility.clear()
         now=now_utc();markets=data["markets"]
         self.specs=list(specs(data,now))
@@ -310,17 +316,108 @@ class Research:
             s=self.specs[i]
             ts=[t for _,t,_ in s[1]]
             if not all(t in self.books and fresh(self.books[t],now) for t in ts):
+                self.arb_stats["нет свежих стаканов"]+=1
                 continue
             if not all(active(markets[mid],now) for mid,_,_ in s[1]):
+                self.arb_stats["рынок закрыт/истёк"]+=1
                 continue
-            r=basket(s,self.books,markets)
-            if r:
-                received_times=[stamp(self.books[t]["received_at"]) for t in ts]
-                if (max(received_times)-min(received_times)).total_seconds()>2:
-                    r["review"]+=" Разновременные котировки; связка не подтверждена одновременным запросом."
-                self.basic[i]=r
+            self.checked.add(i)
+            value,reason=edge(s,self.books,markets)
+            if value is not None and value>=D("-.01"):
+                self.near[i]=value
+            else:
+                self.near.pop(i,None)
+            if value is None or value<=0:
+                self.arb_stats[reason]+=1
+                continue
+            plan=basket(s,self.books,markets)
+            if not plan:
+                self.arb_stats["недостаточная глубина/минимальный ордер"]+=1
+                continue
+            self.candidates.add(i)
+            self.schedule_verify(i,s)
+        self.harvest_verify()
         self.harvest()
         self.publish()
+
+    def schedule_verify(self,i,spec):
+        key=(self.generation,i)
+        if key in self.verifying:
+            return
+        tokens=list(dict.fromkeys(t for _,t,_ in spec[1]))
+        if len(tokens)>100:
+            self.arb_stats["связка больше 100 токенов"]+=1
+            return
+        # Bound outstanding work so a burst cannot queue stale opportunities.
+        if len(self.verifying)>=16:
+            self.arb_stats["очередь перепроверки занята"]+=1
+            return
+        self.verifying[key]=self.verify_pool.submit(get_books,tokens,workers=1)
+        self.arb_stats["запрошена перепроверка"]+=1
+
+    def harvest_verify(self,wait=False):
+        for key,future in list(self.verifying.items()):
+            if not wait and not future.done():
+                continue
+            self.verifying.pop(key,None)
+            gen,i=key
+            if gen!=self.generation:
+                continue
+            try:
+                books,missing,errors=future.result()
+            except (OSError,ValueError,RuntimeError):
+                self.arb_stats["ошибка перепроверки"]+=1
+                self.confirmed.pop(i,None)
+                continue
+            s=self.specs[i];tokens=[t for _,t,_ in s[1]]
+            now=now_utc()
+            if missing or errors or not all(t in books and fresh(books[t],now) for t in tokens) or not same_request(books,tokens):
+                self.arb_stats["неполная совместная перепроверка"]+=1
+                self.confirmed.pop(i,None)
+                continue
+            r=basket(s,books,self.data["markets"])
+            if not r:
+                self.gone.add(i);self.arb_stats["исчезла при перепроверке"]+=1
+                self.confirmed.pop(i,None)
+                continue
+            r["review"]+=" Совместный запрос всех частей; исполнение не гарантировано."
+            self.verified.add(i)
+            # Dedicated verification is a separate observation; keep it until
+            # an updated book invalidates the prices or 30 seconds elapse.
+            self.confirmed[i]=(r,books)
+            self.arb_stats["подтверждена совместным запросом"]+=1
+
+    def confirmed_valid(self,r,books,now):
+        if not all(active(self.data["markets"][m],now) for m in r["ids"]):
+            return False
+        for t in r["tokens"]:
+            w=books[t]
+            if not fresh(w,now):
+                return False
+            latest=self.books.get(t)
+            if latest and stamp(latest.get("requested_at")) and stamp(w.get("requested_at")) and stamp(latest["requested_at"])>stamp(w["requested_at"]) and fingerprint(latest)!=fingerprint(w):
+                return False
+            # An explicitly missing token is not safe to display.
+            if t not in self.books:
+                return False
+        return True
+
+    def reset_stats(self):
+        self.arb_stats.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear()
+
+    def diagnostics(self):
+        return dict(structures=len(self.specs),checked=len(self.checked),
+                    candidates=len(self.candidates),confirmed=len(self.verified),
+                    disappeared=len(self.gone),reasons=dict(self.arb_stats))
+
+    def batches(self):
+        now=now_utc()
+        markets={mid:m for mid,m in self.data["markets"].items() if active(m,now)}
+        # Near-arbitrage contracts first; preserve coverage of every other market.
+        priority=[]
+        for i,_ in sorted(self.near.items(),key=lambda x:-x[1])[:250]:
+            priority.extend(mid for mid,_,_ in self.specs[i][1])
+        return pack_batches(markets,priority)
 
     def start_optimizer(self):
         if self.future is not None or not self.data:
@@ -422,7 +519,7 @@ class Research:
             return
         now=now_utc()
         if self.data:
-            base=[r for r in self.basic.values() if self.valid(r,now)]
+            base=[r for r,b in self.confirmed.values() if self.confirmed_valid(r,b,now)]
             for r,sig in self.multi.values():
                 if self.valid(r,now) and all(fingerprint(self.books[t])==s for t,s in sig.items()):
                     base.append(r)
@@ -437,7 +534,8 @@ class Research:
             mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
             late=self.top_rows([r for r in self.late.values() if self.valid(r,now)])
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
-                               "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки."),
+                               "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки.\n"+
+                               "Диагностика цикла: "+json.dumps(self.diagnostics(),ensure_ascii=False)),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
@@ -469,27 +567,64 @@ class Research:
         finally:
             c.close()
         (self.tech/"summary.json").write_text(json.dumps({"date":d["date"],"finished_at":d["finished_at"],
-             "books":len(self.books),"signals":self.last_count,"mode":"Taker only"},ensure_ascii=False),encoding="utf-8")
+             "books":len(self.books),"signals":self.last_count,"mode":"Taker only","arbitrage":self.diagnostics()},ensure_ascii=False),encoding="utf-8")
         # Keep the existing workflow history path available for compatibility.
         (self.tech/"history.json").write_text(json.dumps({"date":d["date"],"samples":{}},separators=(",",":")),encoding="utf-8")
 
     def close(self):
         self.stop.set()
         self.pool.shutdown(wait=False,cancel_futures=True)
+        self.verify_pool.shutdown(wait=False,cancel_futures=True)
 
 
-def snapshot_reports(data,out):
+def scan_cycle(r,timer,wait_optimizer=False):
+    """Same market pass and same report calculations for local and CI."""
+    batches=r.batches()
+    ordered=[t for b in batches for t in b]
+    r.reset_stats()
+    timer.begin(len(ordered))
+    received_count=missing_count=0
+    started=utc_now()
+    def on_batch(books,missing):
+        nonlocal received_count,missing_count
+        received_count+=len(books);missing_count+=len(missing)
+        r.update(books,missing)
+        timer.progress(received_count+missing_count,received_count)
+    try:
+        books,missing,errors=get_books(ordered,on_batch=on_batch,batches=batches)
+        r.harvest_verify(wait=True)
+        r.harvest();r.start_optimizer()
+        if wait_optimizer:
+            r.harvest(wait=True)
+        r.status=f"Сканирование: {len(books)}/{len(ordered)} стаканов"
+        r.publish(force=True)
+        diag=r.diagnostics()
+        timer.finish(len(books),len(missing),r.last_count,success=not errors)
+        print(f"  Арбитраж: проверено {diag['checked']}/{diag['structures']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']}",flush=True)
+        print("  Причины: "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
+        return books,missing,errors,started
+    except BaseException:
+        timer.finish(received_count,missing_count,0,success=False)
+        raise
+
+
+def snapshot_reports(data,out,compact=False):
     r=Research(out)
     try:
         r.configure(data)
-        r.update(data["books"],data.get("missing_books",[]))
-        r.start_optimizer();r.harvest(wait=True)
-        # Re-poll after the solver so old books are not shown as live.
-        tokens,_=tradable_tokens(data["markets"])
-        wanted=set(tokens);ordered=list(dict.fromkeys(t for m in data["markets"].values() for t in token_ids(m) if t in wanted))
-        get_books(ordered,on_batch=r.update)
-        r.status="Разовый снимок; не обновляется"
+        books,missing,errors,started=scan_cycle(r,CycleTimer(),wait_optimizer=True)
+        r.status="Разовый тестовый проход завершён; снимок не обновляется"
         r.publish(force=True);r.persist()
+        # Save exactly the books collected by the shared cycle, plus separately
+        # verified candidate books for diagnosis; no redundant second sweep.
+        requested=set(books)|set(missing)
+        all_tokens={t for m in data["markets"].values() for t in token_ids(m)}
+        snapshot={**data,"schema":1,"timezone":str(ZONE),"started_at":started,"finished_at":utc_now(),
+                  "books":books,"missing_books":missing,"book_errors":errors,
+                  "skipped_books":sorted(all_tokens-requested),"requested_token_count":len(requested),
+                  "timings":{},"arbitrage":r.diagnostics(),
+                  "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()]}
+        save_snapshot(Path(out).parent,snapshot,compact)
     finally:
         r.close()
 
@@ -546,33 +681,15 @@ def loop(output,interval=0,ttl=METADATA_TTL):
                 time.sleep(.25);continue
             if r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat():
                 r.status="Смена календарного дня; ждём новые рынки";r.books.clear();r.publish(force=True);time.sleep(1);continue
-            tokens,_=tradable_tokens({mid:m for mid,m in r.data["markets"].items() if active(m,now_utc())})
-            # Group both outcomes of each market in adjacent positions; batches
-            # are then delivered as they complete, not after the entire scan.
-            wanted=set(tokens);ordered=list(dict.fromkeys(t for m in r.data["markets"].values() for t in token_ids(m) if t in wanted))
-            timer.begin(len(ordered))
-            received_count=missing_count=0
-            def on_batch(books,missing):
-                nonlocal received_count,missing_count
-                received_count+=len(books);missing_count+=len(missing)
-                r.update(books,missing)
-                timer.progress(received_count+missing_count,received_count)
             try:
-                books,missing,errors=get_books(ordered,on_batch=on_batch)
-                r.status=f"Сканирование: {len(books)}/{len(ordered)} стаканов"
-                r.harvest();r.start_optimizer();r.publish(force=True)
+                scan_cycle(r,timer)
                 if time.monotonic()-last_save>=60:
                     r.persist();last_save=time.monotonic()
-                timer.finish(len(books),len(missing),r.last_count,success=not errors)
             except (OSError,ValueError,RuntimeError) as exc:
-                r.books.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True)
-                timer.finish(received_count,missing_count,0,success=False)
-                time.sleep(2)
+                r.books.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True);time.sleep(2)
             if interval:
                 time.sleep(interval)
     except KeyboardInterrupt:
-        if timer.started is not None:
-            timer.finish(received_count,missing_count,0,success=False)
         r.books.clear();r.status="Остановлено пользователем";r.publish(force=True)
     finally:
         metadata.shutdown(wait=False,cancel_futures=True);r.close()
