@@ -188,7 +188,7 @@ THRESHOLD = re.compile(
     r"(?P<op>\b(?:above|below|over|under|greater than|less than|more than|"
     r"at least|at most|higher than|lower than|exceed|reach)\s+)"
     r"(?P<number>\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[kmb]?)"
-    r"(?![\w.,])", re.IGNORECASE,
+    r"(?!\w|[.,]\d)", re.IGNORECASE,
 )
 WIN_MARGIN = re.compile(r"^(will .+? win) by (?:more than|at least) (\d+(?:\.\d+)?) points\?$")
 
@@ -217,7 +217,7 @@ def threshold_spec(market, event):
     if not description or end is None:
         return None
     # Require the full rules to match after masking the exact threshold.
-    rule_pattern = r"(?<![\w$.,])" + re.escape(raw) + r"(?![\w.,])"
+    rule_pattern = r"(?<![\w$.,])" + re.escape(raw) + r"(?!\w|[.,]\d)"
     rules, count = re.subn(rule_pattern, "<threshold>", description)
     if not count:
         return None
