@@ -49,5 +49,6 @@ class StepModeTests(unittest.TestCase):
                  patch("realtime.scan_cycle",return_value=({},[],[],None)) as scan, \
                  patch("realtime.save_cycle_snapshot") as snapshot,patch("builtins.input") as enter:
                 r=research.return_value;r.data=None
+                r.configure.side_effect=lambda data,**kw:setattr(r,'data',data)
                 loop(Path(d),once=True)
                 scan.assert_called_once();snapshot.assert_called_once();enter.assert_not_called()
