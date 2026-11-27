@@ -304,7 +304,11 @@ class RealtimeFeed:
             self.counts["delivered"]+=len(received)
         return received,lost,resolved
 
-    def close(self):
+    def close(self,wait=False):
         self.stop.set()
-        for _,stop,_ in list(self.workers.values()):
+        workers=list(self.workers.values())
+        for _,stop,_ in workers:
             stop.set()
+        if wait:
+            for _,_,worker in workers:
+                worker.join()

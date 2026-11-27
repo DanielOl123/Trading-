@@ -1,4 +1,4 @@
-"""Default: continuous Taker research; --once for GitHub Actions."""
+"""Default: one Taker research cycle per Enter; --once for GitHub Actions."""
 import argparse
 import json
 import sys
@@ -25,7 +25,8 @@ def main(argv=None):
     p.add_argument("--history",type=Path,help="Legacy workflow history argument; SQLite is authoritative")
     mode=p.add_mutually_exclusive_group()
     mode.add_argument("--once",action="store_true",help="One full scan and exit")
-    mode.add_argument("--interval",type=float,default=0,help="Pause after a complete continuous scan; default 0")
+    mode.add_argument("--continuous",action="store_true",help="Automatic repeated scans without Enter")
+    mode.add_argument("--interval",type=float,default=None,help="Automatic repeated scans with this pause in seconds")
     p.add_argument("--snapshot-only",action="store_true")
     p.add_argument("--live-seconds",type=int,default=0,help="Optional additional trade observation in --once mode")
     p.add_argument("--live-limit",type=int,default=500)
@@ -33,7 +34,7 @@ def main(argv=None):
     p.add_argument("--compact",action="store_true",help="Omit per-market files in --once; continuous mode is compact")
     a=p.parse_args(argv)
     import math
-    if not math.isfinite(a.interval) or a.interval<0:
+    if a.interval is not None and (not math.isfinite(a.interval) or a.interval<0):
         p.error("--interval must be finite and nonnegative")
     if not 0<=a.cache_seconds<=600 or not 0<=a.live_seconds<=3600 or not 1<=a.live_limit<=1000:
         p.error("invalid cache or live observation limits")
@@ -43,7 +44,10 @@ def main(argv=None):
         run_once(a.output,a.history,a.snapshot_only,a.live_seconds,a.live_limit,a.cache_seconds,a.compact)
     else:
         from realtime import loop
-        loop(a.output.resolve(),a.interval,a.cache_seconds)
+        if a.continuous or a.interval is not None:
+            loop(a.output.resolve(),a.interval or 0,a.cache_seconds,continuous=True)
+        else:
+            loop(a.output.resolve(),0,a.cache_seconds)
     return 0
 
 

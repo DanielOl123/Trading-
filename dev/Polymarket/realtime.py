@@ -283,7 +283,7 @@ class Research:
         finally:
             c.close()
 
-    def configure(self,data):
+    def configure(self,data,force=False):
         old=self.data
         # Prefer the newest full event state over nested/stale market metadata.
         for mid,m in data["markets"].items():
@@ -306,7 +306,7 @@ class Research:
             tuple(e.get(k) for k in ("negRisk","negRiskAugmented","negRiskMarketID","title"))==
             tuple(old["events"].get(eid,{}).get(k) for k in ("negRisk","negRiskAugmented","negRiskMarketID","title")) for eid,e in data["events"].items())
         self.data=data
-        if same:
+        if same and not force:
             return
         retained=dict(self.books) if same_day else {}
         self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
@@ -955,6 +955,8 @@ def scan_cycle(r,timer,wait_optimizer=True):
             r.harvest(wait=True)
             drain_feed(r);r.harvest_verify(wait=True)
         r.status=f"Цикл #{r.cycle_number} завершён: {len(books)}/{len(ordered)} стаканов"
+        if getattr(r,"freeze_reports",False):
+            r.status+=" | Зафиксированный снимок: до следующего запуска котировки не обновляются"
         now=now_utc();diag=r.diagnostics(now)
         r.publish(force=True,now=now,diag=diag)
         timer.finish(len(books),len(missing),r.last_count,success=not errors)
@@ -1006,7 +1008,72 @@ def snapshot_reports(data,out,compact=False):
         r.close()
 
 
-def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_seconds=0,live_limit=500):
+def step_loop(output,ttl,*,once=False,compact=True,live_seconds=0,live_limit=500):
+    """One complete shared scan per command; no network activity while awaiting Enter."""
+    output=Path(output);output.mkdir(parents=True,exist_ok=True)
+    r=Research(output/"reports")
+    r.freeze_reports=True
+    timer=CycleTimer();cache=output/"market-cache.json.gz"
+    full_at=0;first=True
+    try:
+        r.publish(force=True)
+        if ttl:
+            cached=load_cache(now_utc().astimezone(ZONE).date(),cache)
+            if cached:
+                r.configure(cached)
+                full_at=time.monotonic()
+        while True:
+            # Keep history across steps, but never reuse a paused quote as live.
+            r.books.clear();r.edge_cache.clear()
+            today=now_utc().astimezone(ZONE).date()
+            full=(r.data is None or r.data["date"]!=today.isoformat() or not ttl or
+                  time.monotonic()-full_at>=FULL_SECONDS)
+            started=utc_now();clock=time.monotonic()
+            print("Gamma: "+("полная загрузка" if full else "обновление активных рынков"),flush=True)
+            data={**pack(today,collect_markets(today,fast=not full),"full" if full else "fast"),"started_at":started}
+            r.configure(merge(r.data,data),force=True)
+            if full:
+                full_at=time.monotonic()
+            save_cache(r.data,cache)
+            print(f"Gamma: {len(r.data['markets']):,} рынков | {duration(time.monotonic()-clock)}",flush=True)
+            if first and live_seconds:
+                from live import collect
+                collect(r.data,r.tech/"research.sqlite3",live_seconds,live_limit)
+                r.hist.clear();r._load_history()
+            first=False
+            r.ws_received=0;r.ws_lag.clear()
+            r.feed=RealtimeFeed()
+            try:
+                result=scan_cycle(r,timer)
+            finally:
+                # Close and join socket workers before the console becomes idle.
+                # scan_cycle also waits for all HTTP verification and LP jobs.
+                r.feed.close(wait=True)
+                r.feed=None
+            r.persist()
+            if once:
+                save_cycle_snapshot(r,output,result,compact)
+                print("Один общий цикл завершён; выход.",flush=True)
+                return
+            arb,mm,late=r.last_rows
+            print(f"\nЦикл #{r.cycle_number} завершён. Арбитраж: {len(arb)} (ручных: {sum(bool(x.get('manual_only') or x.get('review')) for x in arb)}); маркет-мейкинг: {len(mm)}; поздний вход: {len(late)}.",flush=True)
+            if not all(r.last_rows):
+                print("В пустой категории нет подходящих результатов по текущим критериям. Повторный поиск только по Enter.",flush=True)
+            print("Отчёты зафиксированы; котировки могли измениться. Сеть и анализ приостановлены.",flush=True)
+            # No polling, metadata futures, or open WS connections during input.
+            while True:
+                answer=input("Нажмите Enter для следующего полного цикла (Ctrl+C — выход): ")
+                if not answer.strip():
+                    break
+    except (KeyboardInterrupt,EOFError):
+        print("\nРабота завершена. Последние отчёты сохранены.",flush=True)
+    finally:
+        r.close()
+
+
+def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_seconds=0,live_limit=500,continuous=False):
+    if once or not continuous:
+        return step_loop(output,ttl,once=once,compact=compact,live_seconds=live_seconds,live_limit=live_limit)
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     r=Research(output/"reports")
     r.feed=RealtimeFeed()
