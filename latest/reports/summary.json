@@ -1,11 +1,11 @@
 {
   "Taker": 0,
-  "Maker": 2217,
-  "review": 139,
-  "market_count": 18542,
-  "candidate_structures_checked": 20942,
-  "initial_positive": 2356,
-  "market_making": 14377,
+  "Maker": 2175,
+  "review": 138,
+  "market_count": 18580,
+  "candidate_structures_checked": 20936,
+  "initial_positive": 2313,
+  "market_making": 14382,
   "refresh_requested": true,
-  "missing_books": 12506
+  "missing_books": 12675
 }
