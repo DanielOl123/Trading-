@@ -1,23 +1,23 @@
 {
-  "as_of": "2026-11-27T18:14:59.644232+00:00",
+  "as_of": "2026-11-27T18:45:15.693806+00:00",
   "scope": "independent binary and standard Negative Risk top-of-book on final fresh observations; not proof of simultaneous execution; no independent LP or exhaustive logical/swing ranking",
   "checks": {
-    "binary_asks_total": 9524,
-    "binary_asks_priced": 5214,
-    "binary_bids_total": 9524,
-    "binary_bids_priced": 5214,
-    "binary_asks_empty_side": 4290,
-    "binary_bids_empty_side": 4290,
-    "binary_asks_stale_or_missing": 20,
-    "binary_bids_stale_or_missing": 20,
-    "neg_risk_yes_total": 185,
-    "neg_risk_yes_priced": 147,
-    "neg_risk_no_total": 37166,
-    "neg_risk_no_priced": 5897,
-    "neg_risk_yes_empty_side": 34,
-    "neg_risk_no_empty_side": 31207,
-    "neg_risk_yes_stale_or_missing": 4,
-    "neg_risk_no_stale_or_missing": 62
+    "binary_asks_total": 8735,
+    "binary_asks_priced": 4922,
+    "binary_bids_total": 8735,
+    "binary_bids_priced": 4922,
+    "binary_asks_empty_side": 3802,
+    "binary_bids_empty_side": 3802,
+    "binary_asks_stale_or_missing": 11,
+    "binary_bids_stale_or_missing": 11,
+    "neg_risk_yes_total": 173,
+    "neg_risk_yes_priced": 140,
+    "neg_risk_no_total": 36494,
+    "neg_risk_no_empty_side": 30710,
+    "neg_risk_no_priced": 5675,
+    "neg_risk_yes_empty_side": 28,
+    "neg_risk_yes_stale_or_missing": 5,
+    "neg_risk_no_stale_or_missing": 109
   },
   "positive_examples": [],
   "published_rows": {
@@ -26,41 +26,41 @@
       "errors": []
     },
     "02_market_making.txt": {
-      "rows": 10,
+      "rows": 0,
       "errors": []
     },
     "03_late_entry.txt": {
-      "rows": 6,
+      "rows": 10,
       "errors": []
     }
   },
   "bot": {
     "websocket": {
-      "delivered": 19462,
+      "delivered": 18191,
       "connections": 8,
       "connected": 8,
-      "messages": 24075,
-      "book": 4140,
-      "book_updates": 31213,
-      "invalidated": 124,
-      "best_bid_ask": 4436,
-      "price_change": 15431,
-      "coalesced": 11701,
-      "last_trade_price": 68,
+      "messages": 22749,
+      "book": 4008,
+      "book_updates": 31069,
+      "invalidated": 56,
+      "price_change": 14953,
+      "coalesced": 12846,
+      "best_bid_ask": 3784,
+      "last_trade_price": 4,
       "subscribed": 4000,
       "tokens_seen": 4000,
-      "pending": 6,
+      "pending": 20,
       "errors": [],
       "limit": 4000,
-      "processed": 11089,
+      "processed": 10064,
       "candidates": 0,
-      "lag_p95_ms": 154.21
+      "lag_p95_ms": 134.07
     },
     "cycle": 1,
     "complete": true,
-    "structures": 57019,
-    "assessed": 57019,
-    "checked": 57019,
+    "structures": 54797,
+    "assessed": 54797,
+    "checked": 54757,
     "not_yet_assessed": 0,
     "candidates": 0,
     "confirmed": 0,
@@ -68,37 +68,37 @@
     "currently_valid_basic": 0,
     "currently_valid_multi": 0,
     "families": {
-      "Полный набор": 9524,
-      "Полный набор (Split)": 9524,
-      "Negative Risk: все YES": 185,
-      "Negative Risk: все NO": 185,
-      "Negative Risk: NO-набор": 36981,
+      "Полный набор": 8755,
+      "Полный набор (Split)": 8755,
+      "Negative Risk: все YES": 173,
+      "Negative Risk: все NO": 173,
+      "Negative Risk: NO-набор": 36321,
       "Вложенные события": 620
     },
     "checked_families": {
-      "Полный набор": 9524,
-      "Полный набор (Split)": 9524,
-      "Negative Risk: все YES": 185,
-      "Negative Risk: все NO": 185,
-      "Negative Risk: NO-набор": 36981,
+      "Полный набор": 8735,
+      "Полный набор (Split)": 8735,
+      "Negative Risk: все YES": 173,
+      "Negative Risk: все NO": 173,
+      "Negative Risk: NO-набор": 36321,
       "Вложенные события": 620
     },
     "candidate_families": {},
-    "priority_books": 200,
+    "priority_books": 199,
     "reasons": {
-      "нет котировки": 40454,
-      "после комиссии нет прибыли": 16565
+      "после комиссии нет прибыли": 15750,
+      "нет котировки": 39007,
+      "рынок закрыт/истёк": 40
     },
     "verification_events": {},
     "multi": {
       "группа требует ручной проверки": 4,
-      "нет положительного LP-решения": 187,
-      "нет исполнимых инструментов/комиссий": 2
+      "нет положительного LP-решения": 177
     },
     "multi_progress": {
       "run": 1,
-      "total": 193,
-      "assessed": 193,
+      "total": 181,
+      "assessed": 181,
       "finished": true
     },
     "solver": {
