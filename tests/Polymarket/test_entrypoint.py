@@ -23,3 +23,10 @@ class EntryPointTests(unittest.TestCase):
         with patch("realtime.loop") as loop:
             self.assertEqual(main.main(["--interval","5"]),0)
             self.assertEqual(loop.call_args.args[1],5)
+
+
+    def test_once_uses_the_same_loop(self):
+        with tempfile.TemporaryDirectory() as d:
+            with patch("realtime.loop") as loop:
+                self.assertEqual(main.main(["--once","--compact","--output",d]),0)
+                loop.assert_called_once_with(Path(d).resolve(),0,180,once=True,compact=True,live_seconds=0,live_limit=500)

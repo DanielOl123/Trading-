@@ -1,12 +1,6 @@
 name: Polymarket daily snapshot
 on:
   workflow_dispatch:
-    inputs:
-      live_seconds:
-        description: "Optional public WebSocket observation (seconds, 0 disables)"
-        required: false
-        default: "0"
-        type: string
   push:
     branches: [main]
     paths:
@@ -66,10 +60,10 @@ jobs:
               gzip -dc "$RUNNER_TEMP/previous.sqlite3.gz" > "$RUNNER_TEMP/polymarket-data/reports/_technical/research.sqlite3"
             fi
           fi
-      - name: Run one shared research cycle
-        env:
-          LIVE_SECONDS: ${{ inputs.live_seconds || '0' }}
-        run: python Polymarket/main.py --once --output "$RUNNER_TEMP/polymarket-data" --history "$RUNNER_TEMP/history.json" --live-seconds "$LIVE_SECONDS"
+      - name: Run exactly one cycle of the user main
+        run: python Polymarket/main.py --once --compact --output "$RUNNER_TEMP/polymarket-data"
+      - name: Independent numerical audit of the actual live snapshot
+        run: python dev/audit_snapshot.py "$RUNNER_TEMP/polymarket-data/snapshot.json" "$RUNNER_TEMP/polymarket-data/reports/_technical/independent_audit.json"
       - name: Compress history for publication
         run: gzip -c "$RUNNER_TEMP/polymarket-data/reports/_technical/research.sqlite3" > "$RUNNER_TEMP/polymarket-data/reports/_technical/research.sqlite3.gz"
       - name: Upload readable reports

@@ -11,30 +11,12 @@ DEFAULT_OUTPUT=Path(__file__).resolve().parent/"polymarket-data"
 
 
 def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_limit=500, cache_seconds=CACHE_SECONDS, compact=False):
-    from realtime import snapshot_reports
-    output=Path(output).resolve()
-    started=time.monotonic()
-    expected=177+live_seconds if not snapshot_only else 170
-    print(f"[{local_time():%H:%M:%S}] Разовый цикл: прогноз ~{duration(expected)} (ориентир по предыдущему облачному запуску, не гарантия).",flush=True)
     if snapshot_only:
-        export(output,cache_seconds=cache_seconds,compact=compact)
+        export(Path(output).resolve(),cache_seconds=cache_seconds,compact=compact)
     else:
-        from collector import cache_markets, ZONE, utc_now
-        from datetime import datetime
-        today=datetime.now(ZONE).date()
-        markets,events,ids,sources,hit,age=cache_markets(today,output/"market-cache.json.gz",cache_seconds)
-        data=dict(date=today.isoformat(),markets=markets,events=events,event_market_ids=ids,sources=sources,
-                  metadata_cache_hit=hit,metadata_cache_age_seconds=age,started_at=utc_now(),finished_at=utc_now())
-        print(f"Метаданные: {len(markets)} рынков, факт {duration(time.monotonic()-started)}.",flush=True)
-        if live_seconds:
-            from live import collect
-            from report_layout import technical_dir
-            tech=technical_dir(output/"reports")
-            result=collect(data,tech/"research.sqlite3",live_seconds,live_limit)
-            (tech/"live_summary.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-        snapshot_reports(data,output/"reports",compact)
-        print(f"Отчёты: {output/'reports'}",flush=True)
-    print(f"[{local_time():%H:%M:%S}] Разовый цикл завершён | прогноз ~{duration(expected)} | факт {duration(time.monotonic()-started)}.",flush=True)
+        from realtime import loop
+        loop(Path(output).resolve(),0,cache_seconds,once=True,compact=compact,
+             live_seconds=live_seconds,live_limit=live_limit)
 
 
 def main(argv=None):

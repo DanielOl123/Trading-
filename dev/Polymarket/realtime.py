@@ -3,7 +3,7 @@ import json
 import time
 import threading
 import traceback
-from queue import Queue, Empty
+from queue import Queue, Empty, Full
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -271,7 +271,7 @@ class Research:
         self.edge_cache={};self.feed=None;self.ws_candidates=set();self.ws_resolved=set();self.ws_received=0
         self.ws_history_at={};self.ws_lag=deque(maxlen=2000);self.ws_verified_at={}
         self.status="Первичная загрузка"
-        self.last_count=0
+        self.last_count=0;self.last_rows=([],[],[]);self.last_diag=None;self.last_report_at=None
         self._load_history()
 
     def _load_history(self):
@@ -543,8 +543,8 @@ class Research:
         self.verification_log.clear();self.outcomes.clear();self.cycle_received.clear();self.priority_books.clear();self.ws_candidates.clear()
         self.cycle_number+=1;self.cycle_active=True;self.cycle_complete=False
 
-    def diagnostics(self):
-        now=now_utc()
+    def diagnostics(self,now=None):
+        now=now or now_utc()
         stream=self.feed.stats() if self.feed else {}
         stream.update(processed=self.ws_received,candidates=len(self.ws_candidates),lag_p95_ms=round(sorted(self.ws_lag)[int(.95*(len(self.ws_lag)-1))],2) if self.ws_lag else None)
         return dict(websocket=stream,cycle=self.cycle_number,complete=self.cycle_complete,structures=len(self.specs),
@@ -764,10 +764,10 @@ class Research:
             lines.append(f"  #{i}: {values}")
         return "\n".join(lines)+"\n"
 
-    def publish(self,force=False):
+    def publish(self,force=False,now=None,diag=None):
         if not force and time.monotonic()-self.last_publish<(.25 if self.feed else PUBLISH_SECONDS):
             return
-        now=now_utc()
+        now=now or now_utc()
         if self.data:
             base=[r for r,b in self.confirmed.values() if self.confirmed_valid(r,b,now)]
             for r,b in self.multi.values():
@@ -783,9 +783,11 @@ class Research:
             arb=self.top_rows(list(unique.values()))
             mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)])
             late=self.top_rows([r for r in self.late.values() if self.valid(r,now)],by_expiry=True)
+            diag=diag if diag is not None else self.diagnostics(now)
+            self.last_rows=(arb,mm,late);self.last_diag=diag;self.last_report_at=now.isoformat()
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
                                "Одновременное исполнение не гарантировано. Вложенность и неполные группы требуют ручной проверки.\n"+
-                               "Диагностика цикла: "+json.dumps(self.diagnostics(),ensure_ascii=False)),
+                               "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Taker-only наблюдение",mm,now,
                                "Настоящий маркет-мейкинг требует пассивных заявок. Здесь только условная будущая продажа по исторически наблюдавшемуся Bid; мгновенная покупка и продажа обычно убыточны.")+self.volatility_text(mm),
                    self.render("3. ПОЗДНИЙ ВХОД",late,now,
@@ -802,10 +804,11 @@ class Research:
                 print(f"Файл занят: {p.name}; обновление повторится.",flush=True)
         self.last_publish=time.monotonic()
 
-    def persist(self):
+    def persist(self,diag=None):
         if not self.data:
             return
-        d={**self.data,"books":self.books,"finished_at":utc_now()}
+        d={**self.data,"books":self.books,"finished_at":self.last_report_at or utc_now()}
+        diag=diag if diag is not None else self.last_diag or self.diagnostics()
         c=database(self.tech/"research.sqlite3")
         try:
             ingest(c,d)
@@ -816,9 +819,9 @@ class Research:
             c.commit()
         finally:
             c.close()
-        (self.tech/"arbitrage_diagnostics.json").write_text(json.dumps(self.diagnostics(),ensure_ascii=False,indent=2),encoding="utf-8")
+        (self.tech/"arbitrage_diagnostics.json").write_text(json.dumps(diag,ensure_ascii=False,indent=2),encoding="utf-8")
         (self.tech/"summary.json").write_text(json.dumps({"date":d["date"],"finished_at":d["finished_at"],
-             "books":len(self.books),"signals":self.last_count,"mode":"Taker only","arbitrage":self.diagnostics()},ensure_ascii=False),encoding="utf-8")
+             "books":len(self.books),"signals":self.last_count,"mode":"Taker only","arbitrage":diag},ensure_ascii=False),encoding="utf-8")
         # Keep the existing workflow history path available for compatibility.
         (self.tech/"history.json").write_text(json.dumps({"date":d["date"],"samples":{}},separators=(",",":")),encoding="utf-8")
 
@@ -845,21 +848,31 @@ def collect_parallel(r,ordered,batches,on_batch):
     """The owner thread processes WS updates during the HTTP sweep."""
     if not r.feed or not r.feed.limit:
         return get_books(ordered,on_batch=on_batch,batches=batches)
-    inbox=Queue()
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        future=pool.submit(get_books,ordered,on_batch=lambda b,m:inbox.put((b,m)),batches=batches)
-        while not future.done() or not inbox.empty():
-            drain_feed(r)
+    inbox=Queue(maxsize=12);cancel=threading.Event()
+    def enqueue(b,m):
+        while not cancel.is_set():
             try:
-                b,m=inbox.get(timeout=.02)
-            except Empty:
+                inbox.put((b,m),timeout=.1);return
+            except Full:
                 continue
-            on_batch(b,m)
-        drain_feed(r)
-        return future.result()
+        raise RuntimeError("HTTP consumer stopped")
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future=pool.submit(get_books,ordered,on_batch=enqueue,batches=batches)
+        try:
+            while not future.done() or not inbox.empty():
+                drain_feed(r)
+                try:
+                    b,m=inbox.get(timeout=.02)
+                except Empty:
+                    continue
+                on_batch(b,m)
+            drain_feed(r)
+            return future.result()
+        finally:
+            cancel.set()
 
 
-def scan_cycle(r,timer,wait_optimizer=False):
+def scan_cycle(r,timer,wait_optimizer=True):
     """Same market pass and same report calculations for local and CI."""
     if r.feed:
         r.feed.choose(r)
@@ -890,8 +903,8 @@ def scan_cycle(r,timer,wait_optimizer=False):
             r.harvest(wait=True)
             drain_feed(r);r.harvest_verify(wait=True)
         r.status=f"Цикл #{r.cycle_number} завершён: {len(books)}/{len(ordered)} стаканов"
-        r.publish(force=True)
-        diag=r.diagnostics()
+        now=now_utc();diag=r.diagnostics(now)
+        r.publish(force=True,now=now,diag=diag)
         timer.finish(len(books),len(missing),r.last_count,success=not errors)
         print(f"  Арбитраж: учтено {diag['assessed']}/{diag['structures']}, цены проверены {diag['checked']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']} | актуально сейчас {diag['currently_valid_basic']+diag['currently_valid_multi']}",flush=True)
         print("  Причины (уникальные комбинации): "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
@@ -904,31 +917,44 @@ def scan_cycle(r,timer,wait_optimizer=False):
         raise
 
 
+def save_cycle_snapshot(r,output,result,compact=True):
+    books,missing,errors,started=result
+    data=r.data
+    requested=set(books)|set(missing)
+    all_tokens={t for m in data["markets"].values() for t in token_ids(m)}
+    # Preserve the sweep and the exact book differences seen by the report.
+    # This avoids comparing a mixed live analysis with an earlier HTTP-only snapshot.
+    overrides={t:w for t,w in r.books.items() if books.get(t)!=w}
+    def serialize(rows):
+        return [{k:(str(v) if isinstance(v,D) else v) for k,v in x.items()} for x in rows]
+    selected={t for rows in r.last_rows for row in rows for t in row["tokens"]}
+    snapshot={**data,"schema":1,"timezone":str(ZONE),"started_at":started,"finished_at":r.last_report_at,
+              "books":books,"missing_books":missing,"book_errors":errors,
+              "skipped_books":sorted(all_tokens-requested),"requested_token_count":len(requested),
+              "timings":{},"arbitrage":r.last_diag,"final_book_overrides":overrides,
+              "final_book_removed":sorted(set(books)-set(r.books)),
+              "final_reports":{name:serialize(rows) for name,rows in zip(FILES,r.last_rows)},
+              "final_history":{t:list(r.hist[t]) for t in selected},
+              "resolved_tokens":sorted(r.ws_resolved),
+              "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()],
+              "verified_multi_books":[{"group":i,"books":b} for i,(_,b) in r.multi.items()],
+              "verification_log":list(r.verification_log),"priority_books":r.priority_books}
+    save_snapshot(Path(output),snapshot,compact)
+
+
 def snapshot_reports(data,out,compact=False):
+    """Compatibility helper, using the same single-cycle implementation."""
     r=Research(out)
     try:
-        r.configure(data)
-        r.feed=RealtimeFeed()
-        books,missing,errors,started=scan_cycle(r,CycleTimer(),wait_optimizer=True)
-        r.status="Разовый тестовый проход завершён; снимок не обновляется"
-        r.publish(force=True);r.persist()
-        # Save exactly the books collected by the shared cycle, plus separately
-        # verified candidate books for diagnosis; no redundant second sweep.
-        requested=set(books)|set(missing)
-        all_tokens={t for m in data["markets"].values() for t in token_ids(m)}
-        snapshot={**data,"schema":1,"timezone":str(ZONE),"started_at":started,"finished_at":utc_now(),
-                  "books":books,"missing_books":missing,"book_errors":errors,
-                  "skipped_books":sorted(all_tokens-requested),"requested_token_count":len(requested),
-                  "timings":{},"arbitrage":r.diagnostics(),
-                  "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()],
-                  "verified_multi_books":[{"group":i,"books":b} for i,(_,b) in r.multi.items()],
-                  "verification_log":list(r.verification_log),"priority_books":r.priority_books}
-        save_snapshot(Path(out).parent,snapshot,compact)
+        r.configure(data);r.feed=RealtimeFeed()
+        result=scan_cycle(r,CycleTimer())
+        r.persist()
+        save_cycle_snapshot(r,Path(out).parent,result,compact)
     finally:
         r.close()
 
 
-def loop(output,interval=0,ttl=METADATA_TTL):
+def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_seconds=0,live_limit=500):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     r=Research(output/"reports")
     r.feed=RealtimeFeed()
@@ -964,6 +990,16 @@ def loop(output,interval=0,ttl=METADATA_TTL):
         cached=load_cache(now_utc().astimezone(ZONE).date(),cache) if ttl else None
         if cached:
             r.configure(cached)
+        else:
+            # Both modes start from the same complete discovery, not a head-only probe.
+            print("Gamma: полная первичная загрузка",flush=True)
+            initial_data=load("full",catalog_day)
+            r.configure(merge(None,initial_data));last["full"]=time.monotonic()
+            save_cache(r.data,cache)
+        if live_seconds:
+            from live import collect
+            collect(r.data,r.tech/"research.sqlite3",live_seconds,live_limit)
+            r._load_history()
         while True:
             today=now_utc().astimezone(ZONE).date()
             if today!=catalog_day:
@@ -982,11 +1018,17 @@ def loop(output,interval=0,ttl=METADATA_TTL):
             if r.data["date"]!=now_utc().astimezone(ZONE).date().isoformat():
                 r.status="Смена календарного дня; ждём новые рынки";r.books.clear();r.publish(force=True);time.sleep(1);continue
             try:
-                scan_cycle(r,timer)
-                if time.monotonic()-last_save>=60:
+                result=scan_cycle(r,timer)
+                if once or time.monotonic()-last_save>=60:
                     r.persist();last_save=time.monotonic()
+                if once:
+                    save_cycle_snapshot(r,output,result,compact)
+                    print("Один общий цикл завершён; выход.",flush=True)
+                    return
             except (OSError,ValueError,RuntimeError) as exc:
-                r.books.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True);time.sleep(2)
+                if once:
+                    raise
+                r.books.clear();r.edge_cache.clear();r.status=f"Ошибка получения котировок: {exc}";r.publish(force=True);time.sleep(2)
             if interval:
                 until=time.monotonic()+interval
                 while time.monotonic()<until:
