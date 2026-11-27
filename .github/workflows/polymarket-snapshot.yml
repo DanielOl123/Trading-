@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'Polymarket/main.py'
+      - 'Polymarket/**'
       - '.github/workflows/polymarket-snapshot.yml'
 permissions:
   contents: write
@@ -14,16 +14,32 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate collector
-        run: python -m unittest discover -s Polymarket -p 'test_snapshot.py'
+      - name: Validate collector and analyzer
+        run: python -m unittest discover -s Polymarket -p 'test_*.py'
       - name: Collect full JSON
         run: python Polymarket/main.py --output "$RUNNER_TEMP/polymarket-data"
+      - name: Load previous sampled prices
+        shell: bash
+        run: |
+          if git ls-remote --exit-code --heads origin market-data >/dev/null; then
+            git fetch --depth=1 origin market-data
+            git show FETCH_HEAD:latest/reports/history.json > "$RUNNER_TEMP/history.json" || rm -f "$RUNNER_TEMP/history.json"
+          fi
+      - name: Analyze and recheck signals
+        run: python Polymarket/analyzer.py --snapshot "$RUNNER_TEMP/polymarket-data/snapshot.json" --output "$RUNNER_TEMP/polymarket-data/reports" --history "$RUNNER_TEMP/history.json" --refresh
+      - name: Upload readable reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: polymarket-research-reports
+          path: ${{ runner.temp }}/polymarket-data/reports/
+          retention-days: 7
+          if-no-files-found: error
       - name: Upload full JSON
         uses: actions/upload-artifact@v4
         with:
