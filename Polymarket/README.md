@@ -1,6 +1,12 @@
 # Polymarket — непрерывный Taker research
 
-`git pull` и `python -m pip install -r Polymarket/requirements.txt`.
+## Рабочая версия для пользователя
+
+После успешных проверок GitHub Actions публикует отдельную ветку `runtime` и артефакт `polymarket-user-runtime`. В ветке только `Polymarket/main.py` (запуск), `Polymarket/bot.pyz` (все необходимые модули в одном ZIP-приложении Python), `Polymarket/requirements.txt` и служебный `.gitignore`. Тесты, сборщик пакета, исходники разработки и Workflow остаются в `main`. Python и внешние библиотеки устанавливаются отдельно. `polymarket-data` создаётся локально и не загружается из GitHub.
+
+Для новой установки: `git clone --single-branch --branch runtime --depth 1 https://github.com/DanielOl123/Trading-.git Polymarket-runtime`, затем `cd Polymarket-runtime`, `python -m pip install -r Polymarket/requirements.txt`, `python Polymarket/main.py`. Обновления: `git pull` в этой рабочей копии. Для перехода существующей копии: остановить программу, сохранить незакоммиченные правки, `git fetch origin runtime:refs/remotes/origin/runtime`, `git switch -c runtime --track origin/runtime`. Не удалять пользовательские данные. Обычный clone или Download ZIP ветки main по-прежнему содержит разработку. Публикация runtime происходит только после успешных тестов и разового прохода; при неудаче остаётся прежняя рабочая версия.
+
+Разработка: ветка `main`.
 
 `python Polymarket/main.py` теперь работает непрерывно до Ctrl+C, без паузы между проходами. По мере завершения параллельных пакетов стаканов обновляет три TXT в Polymarket/polymarket-data/reports (не чаще раза в секунду, плюс конец прохода). Сигналы заменяются, а не дописываются; исчезнувшие, недоступные, истёкшие и котировки старше 30 сек исключаются. Это частый HTTP polling, не поток каждого тика WebSocket. Метаданные обновляются отдельными быстрыми фоновыми запросами, при смене дня сигналы очищаются. Новые рынки появляются после завершения подходящего обновления метаданных и текущего прохода стаканов. Доступ к файлам Windows может мешать атомарной замене; повтор происходит при следующем обновлении. При остановке отчёты очищаются и помечаются остановленными.
 
