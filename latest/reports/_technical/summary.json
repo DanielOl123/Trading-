@@ -1,1 +1,1 @@
-{"date": "2026-11-27", "finished_at": "2026-11-27T15:58:42.036110+00:00", "books": 22423, "signals": 20, "mode": "Taker only"}
+{"date": "2026-11-27", "finished_at": "2026-11-27T16:14:51.936559+00:00", "books": 19126, "signals": 10, "mode": "Taker only", "arbitrage": {"structures": 19490, "checked": 19490, "candidates": 0, "confirmed": 0, "disappeared": 0, "reasons": {"после комиссии нет прибыли": 13489, "нет котировки": 6001, "нет свежих стаканов": 90}}}
