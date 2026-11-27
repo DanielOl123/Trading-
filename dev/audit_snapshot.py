@@ -92,11 +92,18 @@ def audit(data):
                     errors.append({"title":row["title"],"reason":"manual group incorrectly presented as calculated profit"})
                 continue
             profit,capital,roi=map(D,(row["profit"],row["capital"],row["roi"]))
-            if not (profit>0 and capital>0 and (name=="01_arbitrage.txt" or capital<=100) and abs(roi-profit/capital*100)<D("0.000001")):
+            if not (profit>0 and capital>0 and (name in ("01_arbitrage.txt","02_market_making.txt") or capital<=100) and abs(roi-profit/capital*100)<D("0.000001")):
                 errors.append({"title":row["title"],"reason":"ROI/capital/profit"})
             if name=="01_arbitrage.txt":continue
             mid=row["ids"][0];t=row["tokens"][0]
             m=markets[mid];qprice=best(books.get(t,{}),"asks")
+            if name=="02_market_making.txt":
+                bid=best(books.get(t,{}),"bids")
+                tick=D(str(books.get(t,{}).get("book",{}).get("tick_size") or 0))
+                buy,sell,q=map(D,(row["maker_buy"],row["maker_sell"],row["maker_qty"]))
+                if not bid or not qprice or tick<=0 or buy!=bid[0]+tick or sell!=qprice[0]-tick or not buy<sell or q>min(bid[1],qprice[1]) or D(row["fees"])!=0 or capital!=q*buy or profit!=q*(sell-buy):
+                    errors.append({"title":row["title"],"reason":"maker quote/depth/capital/profit"})
+                continue
             match=re.search(r"Купить(?: сейчас)? ([0-9.]+) × .*? по ([0-9.]+)¢",row["lines"][0])
             if not match or not qprice:
                 errors.append({"title":row["title"],"reason":"missing entry price"});continue
@@ -117,7 +124,7 @@ def audit(data):
                     if sf is None or abs(profit-(q*(target-sf)-capital))>D("0.000001"):
                         errors.append({"title":row["title"],"reason":"swing exit/profit"})
         rows_report[name]={"rows":len(rows),"errors":errors}
-    return {"as_of":data["finished_at"],"scope":"independent binary and standard Negative Risk top-of-book on final fresh observations; not proof of simultaneous execution; no independent LP or exhaustive logical/swing ranking",
+    return {"as_of":data["finished_at"],"scope":"independent binary and standard Negative Risk top-of-book on final fresh observations; not proof of simultaneous execution; no independent LP or exhaustive logical/maker ranking",
             "checks":dict(result),"positive_examples":examples,"published_rows":rows_report,"bot":data["arbitrage"]}
 
 if __name__=="__main__":

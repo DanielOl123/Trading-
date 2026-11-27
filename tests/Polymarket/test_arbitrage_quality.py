@@ -72,13 +72,13 @@ now=datetime.now(timezone.utc)
 def market(i,minutes):
     return {"id":i,"question":"Test "+i,"closed":False,"acceptingOrders":True,
             "endDate":(now+timedelta(minutes=minutes)).isoformat(),
-            "clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"100"}
-data={"date":now.date().isoformat(),"markets":{"1":market("1",40),"2":market("2",5),"3":market("3",60)},
+            "clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"10000"}
+data={"date":now.date().isoformat(),"markets":{"1":market("1",40),"2":market("2",5),"3":market("3",120)},
       "events":{},"event_market_ids":{}}
-prices={"10":(".40",".35"),"11":(".40",".35"),"20":(".98",".97"),"21":(".03",".02"),"30":(".50",".45"),"31":(".55",".50")}
+prices={"10":(".40",".35"),"11":(".40",".35"),"20":(".98",".97"),"21":(".03",".02"),"30":(".50",".40"),"31":(".55",".50")}
 def fake(tokens,workers=12,on_batch=None,batches=None):
     stamp=datetime.now(timezone.utc).isoformat()
-    result={t:{"requested_at":stamp,"received_at":stamp,"book":{"min_order_size":"5","asks":[{"price":prices[t][0],"size":"100"}],"bids":[{"price":prices[t][1],"size":"100"}]}} for t in tokens}
+    result={t:{"requested_at":stamp,"received_at":stamp,"book":{"min_order_size":"5","tick_size":".01","asks":[{"price":prices[t][0],"size":"100"}],"bids":[{"price":prices[t][1],"size":"100"}]}} for t in tokens}
     if on_batch:
         for batch in batches or [tokens]:
             on_batch({t:result[t] for t in batch},[])
@@ -87,8 +87,8 @@ with tempfile.TemporaryDirectory() as d:
     r=Research(Path(d))
     try:
         r.configure(data)
-        for ago in (180,120,60):
-            r.hist["30"].append((now.timestamp()-ago,.65,.66,100.,100.,100.))
+        for ago in (840,660,480,300,120):
+            r.hist["30"].append((now.timestamp()-ago,.40,.50,100.,100.,10000.))
         with patch("realtime.get_books",side_effect=fake):
             scan_cycle(r,CycleTimer(),wait_optimizer=True)
         for name in ("01_arbitrage.txt","02_market_making.txt","03_late_entry.txt"):
