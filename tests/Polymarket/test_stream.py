@@ -1,11 +1,12 @@
 import unittest
+import time
 from datetime import datetime,timezone,timedelta
 from decimal import Decimal as D
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from live import StreamBooks,RealtimeFeed
-from realtime import Research,drain_feed
+from realtime import Research
 from collector import utc_now
 
 def book(t,p=".45",bid=".40"):
@@ -36,25 +37,32 @@ class StreamTests(unittest.TestCase):
         _,lost,resolved=s.apply({"event_type":"market_resolved","assets_ids":["10"]})
         self.assertEqual(lost,{"10"});self.assertEqual(resolved,lost)
         self.assertFalse(s.apply(book("10"))[0])
-    def test_ws_candidate_http_confirmation_and_disconnect(self):
+    def test_ws_candidate_and_disconnect(self):
         now=datetime.now(timezone.utc)
         m={"id":"1","question":"Test","closed":False,"acceptingOrders":True,"endDate":(now+timedelta(hours=1)).isoformat(),
-           "clobTokenIds":["10","11"],"outcomes":["Yes","No"],"feesEnabled":False,"orderMinSize":5}
+           "clobTokenIds":["10","11"],"outcomes":["Yes","No"],"feesEnabled":False,"orderMinSize":5,"liquidityNum":10001}
         with TemporaryDirectory() as d:
             r=Research(Path(d))
             try:
                 r.configure({"date":now.date().isoformat(),"markets":{"1":m},"events":{},"event_market_ids":{}})
-                r.feed=RealtimeFeed(0)
                 s=StreamBooks(["10","11"])
                 for t in ("10","11"):
-                    r.feed.pending.update(s.apply(book(t))[0])
-                t=utc_now()
-                http={k:{"requested_at":t,"received_at":t,"book":{**book(k),"min_order_size":"5"}} for k in ("10","11")}
-                with patch("realtime.get_books",return_value=(http,[],[])):
-                    drain_feed(r);r.harvest_verify(wait=True)
-                self.assertEqual(len(r.ws_candidates),1)
+                    r.on_update(s.apply(book(t))[0])
                 self.assertEqual(r.diagnostics()["currently_valid_basic"],1)
-                r.feed.lost={"10","11"};drain_feed(r)
+                r.on_update({},{"10","11"})
                 self.assertEqual(r.diagnostics()["currently_valid_basic"],0)
             finally:
                 r.close()
+    def test_tick_size_does_not_refresh_depth(self):
+        s=StreamBooks(["10"])
+        rows,_,_=s.apply(book("10"))
+        self.assertIn("received_ns",rows["10"])
+        rows,_,_=s.apply({"event_type":"tick_size_change","asset_id":"10","timestamp":utc_now(),"new_tick_size":".001"})
+        self.assertFalse(rows)
+    def test_pool_pairs_and_cap(self):
+        feed=RealtimeFeed(lambda *args:None,shard=4)
+        with patch("live.threading.Thread") as thread:
+            feed.start(["0","1","2","3","4","5"])
+            self.assertEqual([x.kwargs["args"][1] for x in thread.call_args_list],[("0","1","2","3"),("4","5")])
+        with self.assertRaises(ValueError):
+            RealtimeFeed(lambda *args:None,shard=3)
