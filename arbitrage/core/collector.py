@@ -1,4 +1,4 @@
-"""Read-only daily Polymarket snapshot; no volume, margin or outcome filters."""
+"""Read-only daily Gamma discovery with server-side market filters."""
 import gzip
 import os
 import threading
@@ -15,7 +15,7 @@ from zoneinfo import ZoneInfo
 
 GAMMA = "https://gamma-api.polymarket.com"
 GAMMA_WORKERS = 6
-from config import METADATA_TTL
+from config import METADATA_TTL, MIN_LIQUIDITY, MIN_VOLUME24
 CACHE_SECONDS = METADATA_TTL
 _LOCAL = threading.local()
 _LOCK = threading.Lock()
@@ -81,12 +81,14 @@ def fetch(url,payload=None):
 
 
 
-def pages(kind, params):
+def pages(kind, params, stats=None):
     params = dict(params)
     params.setdefault("limit",500 if kind=="events" else 100)
     seen = set()
     while True:
         response = fetch(f"{GAMMA}/{kind}/keyset?{urlencode(params, doseq=True)}")
+        if stats is not None:
+            stats["gamma_pages"] = stats.get("gamma_pages", 0) + 1
         rows = response.get(kind)
         if not isinstance(rows, list):
             raise ValueError(f"Unexpected {kind} response")
@@ -126,70 +128,60 @@ def event_meta(event):
     return {k: v for k, v in event.items() if k != "markets"}
 
 
+def market_query(today):
+    """Documented keyset parameters; volume_num is cumulative, not volume24hr."""
+    start=datetime.combine(today,wall_time.min,ZONE).astimezone(timezone.utc)
+    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE).astimezone(timezone.utc)
+    return {
+        "closed":"false",
+        "liquidity_num_min":str(MIN_LIQUIDITY),
+        "volume_num_min":str(MIN_VOLUME24),
+        "include_tag":"false",
+        "end_date_min":start.isoformat(),
+        "end_date_max":stop.isoformat(),
+        "limit":100,
+        "order":"id",
+        "ascending":"true",
+    }
+
+
+def on_local_day(m,today):
+    related=m.get("events") or []
+    return local_day(m.get("endDate"))==today or (
+        not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))
+    )
+
+
 def collect_markets(today,fast=False):
-    start=datetime.combine(today,wall_time.min,ZONE)
-    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE)
-    # Preserve the original broad window and exact local-day check. Do not
-    # silently lose markets with date-only or event-fallback timestamps.
-    # Fast lane covers the local calendar day. Full reconciliation retains
-    # the original three-day window and closed market metadata.
-    low=start if fast else start-timedelta(days=1)
-    high=stop if fast else stop+timedelta(days=1)
-    low=low.astimezone(timezone.utc);high=high.astimezone(timezone.utc)
-    windows=[]
-    for i in range(6 if fast else 12):
-        n=6 if fast else 12
-        a=low+(high-low)*i/n;b=low+(high-low)*(i+1)/n
-        windows.append({"end_date_min":a.isoformat(),"end_date_max":b.isoformat()})
-    markets,events,group_members,sources={},{},{},{}
-    def market_stream(status,window):
-        count=0;selected={};related_events={}
-        for m in pages("markets",dict(window,closed=status,include_tag="false" if fast else "true")):
-            count+=1
-            related=m.get("events") or []
-            if local_day(m.get("endDate"))==today or (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
-                selected[str(m["id"])]=m
-                for e in related:
-                    if isinstance(e,dict) and e.get("id") is not None:
-                        related_events[str(e["id"])]=event_meta(e)
-        return count,selected,related_events
-    def event_stream(window):
-        found=[]
-        for e in pages("events",dict(window,closed="false" if fast else "any")):
-            nested=e.get("markets") or []
-            if any(local_day(m.get("endDate") or e.get("endDate"))==today for m in nested):
-                found.append(e)
-        return found
-    # Independent cursor chains; cursor pages within one chain remain serial.
-    with ThreadPoolExecutor(max_workers=12 if fast else 16) as pool:
-        statuses=("false",) if fast else ("false","true")
-        jobs=[(s,pool.submit(market_stream,s,w)) for s in statuses for w in windows]
-        event_jobs=[pool.submit(event_stream,w) for w in windows]
-        for status,job in jobs:
-            count,ms,es=job.result()
-            markets.update(ms);events.update(es)
-            key=f"markets_closed_{status}_window"
-            sources[key]=sources.get(key,0)+count
-        all_events=[e for job in event_jobs for e in job.result()]
-    for e in all_events:
-        eid=str(e["id"]);nested=e.get("markets") or []
-        selected=[m for m in nested if local_day(m.get("endDate") or e.get("endDate"))==today]
-        events[eid]=event_meta(e)
-        group_members[eid]=[str(m["id"]) for m in nested]
-        for m in selected:
-            mid=str(m["id"])
-            merged={**m,**markets.get(mid,{})}
-            related={str(x["id"]):event_meta(x) for x in merged.get("events") or [] if isinstance(x,dict) and x.get("id") is not None}
-            related[eid]=event_meta(e);merged["events"]=list(related.values())
-            markets[mid]=merged
-    ids=sorted({str(e["id"]) for m in markets.values() for e in m.get("events") or [] if isinstance(e,dict) and e.get("id") is not None}-group_members.keys())
-    def group_batch(batch):
-        return list(pages("events",{"id":batch,"closed":"any"}))
-    with ThreadPoolExecutor(max_workers=GAMMA_WORKERS) as pool:
-        for batch in pool.map(group_batch,[ids[i:i+50] for i in range(0,len(ids),50)]):
-            for e in batch:
-                eid=str(e["id"]);events[eid]=event_meta(e)
-                group_members[eid]=[str(m["id"]) for m in e.get("markets") or []]
+    """Exhaust the filtered cursor chain; no closed-market or event-catalog sweeps.
+
+    The server filters market end dates. Event metadata comes from each
+    returned market; event-only markets omitted by that filter are not fetched.
+    The live strategy still checks status, 24-hour volume and outcome tokens.
+    fast is retained for compatibility; both modes use the same filtered catalog.
+    """
+    started=time.perf_counter()
+    markets,events,group_members={},{},{}
+    sources={"gamma_pages":0,"gamma_rows":0}
+    for m in pages("markets",market_query(today),stats=sources):
+        sources["gamma_rows"]+=1
+        if not isinstance(m,dict) or m.get("id") is None:
+            continue
+        if m.get("closed") is not False or m.get("archived") is True or m.get("acceptingOrders") is False:
+            continue
+        if not on_local_day(m,today):
+            continue
+        mid=str(m["id"])
+        markets[mid]=m
+        for e in m.get("events") or []:
+            if isinstance(e,dict) and e.get("id") is not None:
+                eid=str(e["id"])
+                events[eid]=event_meta(e)
+                group_members.setdefault(eid,set()).add(mid)
+    # Membership contains selected markets only, not a complete event group.
+    group_members={eid:sorted(ids) for eid,ids in group_members.items()}
+    sources["gamma_selected_markets"]=len(markets)
+    sources["gamma_elapsed_seconds"]=round(time.perf_counter()-started,3)
     return markets,events,group_members,sources
 
 

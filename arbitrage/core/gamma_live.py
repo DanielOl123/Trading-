@@ -4,7 +4,7 @@ import json
 import time
 from datetime import datetime, timezone, timedelta, time as wall_time
 from itertools import islice
-from core.collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now
+from core.collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now, market_query, on_local_day
 
 FAST_SECONDS=15
 HEAD_SECONDS=5
@@ -14,14 +14,12 @@ FULL_SECONDS=600
 def recent_markets(today,limit=300):
     """Bounded newest-ID probe. Not an exhaustive catalog."""
     # The complete fast/full passes cover older IDs and changes to old records.
-    start=datetime.combine(today,wall_time.min,ZONE).astimezone(timezone.utc)
-    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE).astimezone(timezone.utc)
-    rows=islice(pages("markets",{"closed":"false","order":"id","ascending":"false","include_tag":"false",
-        "end_date_min":start.isoformat(),"end_date_max":stop.isoformat()}),limit)
+    params={**market_query(today),"ascending":"false"}
+    rows=islice(pages("markets",params),limit)
     markets={};events={}
     for m in rows:
         related=m.get("events") or []
-        if local_day(m.get("endDate"))!=today and not (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
+        if not on_local_day(m,today):
             continue
         markets[str(m["id"])]=m
         for e in related:
@@ -90,8 +88,7 @@ def merge(old,new):
             merged["events"]=previous["events"]
         merged.pop("_fast_absent",None)
         markets[mid]=merged
-    # Group membership from a head probe is never authoritative. Keep the
-    # most recently scanned complete event group separately.
+    # Head probes do not replace the most recent filtered event membership.
     versions=dict(old.get("_event_versions",{})) if same else {}
     for eid,e in new["events"].items():
         if kind=="head" and eid in members:
