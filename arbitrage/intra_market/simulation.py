@@ -4,6 +4,8 @@ Last-known quotes are not simultaneous execution evidence. Provisional HTTP
 depth is never promoted into the strict WS signal path.
 """
 from collections import Counter, deque
+from heapq import nsmallest
+import time
 from decimal import Decimal as D
 from intra_market.calculator import levels
 
@@ -64,7 +66,9 @@ class Simulation:
         for token,book in books.items():
             self.update(token,{"source":"http_seed","book":book},now_ns)
         for mid in self.pairs:
-            self.evaluate(mid,now_ns)
+            before=time.monotonic_ns()
+            if self.evaluate(mid,now_ns):
+                self.latencies.append((time.monotonic_ns()-before)/1e6)
 
     def invalidate(self,tokens):
         for token in tokens:
@@ -140,7 +144,7 @@ class Simulation:
 
     def active_rows(self,now_ns,limit=10):
         result=[]
-        for episode in sorted(self.active_arbs.values(),key=lambda x:-D(x["profit"]))[:limit]:
+        for episode in nsmallest(limit,self.active_arbs.values(),key=lambda x:-D(x["profit"])):
             tokens=self.pairs[episode["market_id"]]
             result.append({**episode,"observed_ms":max(0,now_ns-episode["start_ns"])/1e6,
                 "max_quote_age_ms":max(max(0,now_ns-self.quotes[t]["received_ns"])/1e6 for t in tokens)})

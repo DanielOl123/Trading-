@@ -200,7 +200,7 @@ class Research:
         with self.lock:
             if self.allowed is not None:
                 self.expire(time.monotonic_ns())
-            dirty=set();dirty_markets=set();observed_ns=time.monotonic_ns()
+            dirty=set();dirty_markets=set();market_receipts={};observed_ns=time.monotonic_ns()
             self.ws_resolved.update(resolved)
             self.simulation.invalidate(set(lost)|set(resolved))
             for t in set(lost)|set(resolved):
@@ -211,6 +211,8 @@ class Research:
                     continue
                 mid,_=self.by_token[t]
                 self.simulation.update(t,w,observed_ns);dirty_markets.add(mid)
+                receipt=w.get('received_ns',observed_ns)
+                market_receipts[mid]=max(receipt,market_receipts.get(mid,receipt))
                 if w.get("source")!="ws":
                     self.books.pop(t,None);dirty.update(self.reverse[t]);continue
                 b=dict(w["book"]);m=self.data["markets"][mid]
@@ -223,7 +225,7 @@ class Research:
             self.tick_count+=len(received)
             for mid in dirty_markets:
                 before=time.monotonic_ns()
-                if self.simulation.evaluate(mid,observed_ns,available=active(self.data['markets'][mid],now_utc()) and not set(self.simulation.pairs[mid])&self.ws_resolved):
+                if self.simulation.evaluate(mid,market_receipts.get(mid,observed_ns),available=active(self.data['markets'][mid],now_utc()) and not set(self.simulation.pairs[mid])&self.ws_resolved):
                     self.simulation.latencies.append((time.monotonic_ns()-before)/1e6)
             for i in dirty:
                 if self.allowed is not None and i not in self.allowed:
@@ -337,7 +339,7 @@ class Research:
                       "Lifetime: локальное время между наблюдаемыми переходами; неизвестные начала и разрывы исключены из статистики."])
         for row in self.simulation.active_rows(time.monotonic_ns(),REPORT_LIMIT):
             m=(self.data or {}).get("markets",{}).get(row["market_id"],{})
-            lines.append(f"{row['direction']} | {m.get('question',row['market_id'])} | сумма {row['price_sum']} | qty {row['qty']} | gross {row['profit']} USD | {row['quality']} | наблюдается {row['observed_ms']:.3f} мс | возраст старшей котировки {row['max_quote_age_ms']:.3f} мс")
+            lines.append(f"{row['direction']} | {m.get('question',row['market_id'])} | сумма {row['price_sum']} | qty {row['qty']} | gross {row['profit']} USD | {row['quality']} | наблюдается {row['observed_ms']:.3f} мс | время с получения старшей котировки {row['max_quote_age_ms']:.3f} мс")
         if not self.simulation.active_arbs:
             lines.append("Нет виртуальных вилок.")
         return "\n".join(lines)+"\n"
