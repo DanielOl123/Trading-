@@ -4,7 +4,7 @@ import json
 import time
 from datetime import datetime, timezone, timedelta, time as wall_time
 from itertools import islice
-from collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now
+from core.collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now
 
 FAST_SECONDS=15
 HEAD_SECONDS=5

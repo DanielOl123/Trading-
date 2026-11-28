@@ -4,8 +4,8 @@ import json
 import sys
 import time
 from pathlib import Path
-from collector import export, local_day, token_ids, quote, CACHE_SECONDS
-from cycle_timing import duration, local_time
+from core.collector import export, local_day, token_ids, quote, CACHE_SECONDS
+from core.cycle_timing import duration, local_time
 
 DEFAULT_OUTPUT=Path(__file__).resolve().parent/"polymarket-data"
 
@@ -14,7 +14,7 @@ def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_lim
     if snapshot_only:
         export(Path(output).resolve(),cache_seconds=cache_seconds,compact=compact)
     else:
-        from realtime import loop
+        from arbitrage.intra_market.realtime import loop
         loop(Path(output).resolve(),0,cache_seconds,once=True,compact=compact,
              live_seconds=live_seconds,live_limit=live_limit)
 
@@ -44,7 +44,7 @@ def main(argv=None):
     if a.once or a.snapshot_only:
         run_once(a.output,a.history,a.snapshot_only,a.live_seconds,a.live_limit,a.cache_seconds,a.compact)
     else:
-        from realtime import loop
+        from arbitrage.intra_market.realtime import loop
         if a.step:
             loop(a.output.resolve(),0,a.cache_seconds,step=True)
         elif a.continuous or a.interval is not None:

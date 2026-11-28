@@ -245,7 +245,7 @@ def write_json(path, data):
 
 def export(out,cache_seconds=CACHE_SECONDS,compact=False):
     # Snapshot-only is also WebSocket-only; it uses the same finite cycle.
-    from realtime import loop
+    from arbitrage.intra_market.realtime import loop
     return loop(out,ttl=cache_seconds,once=True,compact=compact)
 
 def save_snapshot(out,full,compact=False):

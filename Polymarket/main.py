@@ -9,7 +9,7 @@ from pathlib import Path
 class EmbeddedModules(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     def find_spec(self, fullname, path=None, target=None):
         if fullname in SOURCES:
-            return importlib.util.spec_from_loader(fullname, self)
+            return importlib.util.spec_from_loader(fullname, self, is_package=any(name.startswith(fullname + ".") for name in SOURCES))
         return None
 
     def create_module(self, spec):
@@ -37,7 +37,11 @@ def main(argv=None):
 
 
 SOURCES = {
-    'analyzer': r'''"""Read-only scanner. Uses existing public Polymarket books; no orders or new APIs."""
+    'arbitrage': r'''"""Arbitrage strategies."""
+''',
+    'arbitrage.intra_market': r'''"""Active intra-market arbitrage strategy."""
+''',
+    'arbitrage.intra_market.analyzer': r'''"""Read-only scanner. Uses existing public Polymarket books; no orders or new APIs."""
 import argparse
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -46,8 +50,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D, InvalidOperation
 from pathlib import Path
-from collector import ZONE, token_ids
-from market_status import market_open
+from core.collector import ZONE, token_ids
+from core.market_status import market_open
 
 Z, O = D(0), D(1)
 
@@ -186,9 +190,9 @@ def specs(data,now):
 def cents(p):
     return f"{p*100:.3f}".rstrip("0").rstrip(".")+"¢"
 ''',
-    'arb_sync': r'''"""Atomic request grouping and diagnostics for research only."""
+    'arbitrage.intra_market.arb_sync': r'''"""Atomic request grouping and diagnostics for research only."""
 from decimal import Decimal as D
-from analyzer import levels, fee, num, stamp
+from arbitrage.intra_market.analyzer import levels, fee, num, stamp
 
 ZERO=D(0)
 
@@ -263,425 +267,15 @@ def ws_pair(books,tokens,now_ns):
             return False
     return True
 ''',
-    'collector': r'''"""Read-only daily Polymarket snapshot; no volume, margin or outcome filters."""
-import gzip
-import os
-import threading
-from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
-from collections import deque
-import json
-import time
-from datetime import date, datetime, time as wall_time, timedelta, timezone
-from decimal import Decimal
-from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from zoneinfo import ZoneInfo
-
-GAMMA = "https://gamma-api.polymarket.com"
-GAMMA_WORKERS = 6
-CACHE_SECONDS = 180
-_LOCAL = threading.local()
-_LOCK = threading.Lock()
-_REQUESTS = {k:deque() for k in ("markets","events")}
-_RATE = {"markets":24,"events":35}  # below documented limits; shared per process
-
-try:
-    ZONE = ZoneInfo("Europe/Berlin")
-except Exception as exc:
-    from zoneinfo import ZoneInfoNotFoundError
-    if isinstance(exc, ZoneInfoNotFoundError):
-        raise SystemExit("Install timezone data: python -m pip install tzdata") from exc
-    raise
-
-
-def utc_now():
-    return datetime.now(timezone.utc).isoformat()
-
-
-def throttle(kind):
-    while True:
-        with _LOCK:
-            now=time.monotonic()
-            q=_REQUESTS[kind]
-            while q and now-q[0]>=1:
-                q.popleft()
-            if len(q)<_RATE[kind]:
-                q.append(now)
-                return
-            delay=max(.005,1-(now-q[0]))
-        time.sleep(delay)
-
-
-def session():
-    import requests
-    if not hasattr(_LOCAL,"session"):
-        s=requests.Session()
-        s.headers.update({"Accept":"application/json","User-Agent":"daily-market-research/2.0"})
-        _LOCAL.session=s
-    return _LOCAL.session
-
-
-def fetch(url,payload=None):
-    import requests
-    kind="events" if "/events/" in url else "markets"
-    for attempt in range(5):
-        throttle(kind)
-        try:
-            with session().request("GET" if payload is None else "POST",url,json=payload,timeout=(10,45)) as response:
-                if response.status_code>=400:
-                    code=response.status_code
-                    if code not in (429,500,502,503,504) or attempt==4:
-                        raise HTTPError(url,code,response.reason,response.headers,None)
-                    retry=response.headers.get("Retry-After","")
-                    delay=min(60,int(retry)) if retry.isdigit() else 2**attempt
-                else:
-                    return response.json()
-        except requests.RequestException as exc:
-            if attempt==4:
-                raise URLError(str(exc)) from exc
-            delay=2**attempt
-        time.sleep(delay)
-
-
-
-def pages(kind, params):
-    params = dict(params)
-    params.setdefault("limit",500 if kind=="events" else 100)
-    seen = set()
-    while True:
-        response = fetch(f"{GAMMA}/{kind}/keyset?{urlencode(params, doseq=True)}")
-        rows = response.get(kind)
-        if not isinstance(rows, list):
-            raise ValueError(f"Unexpected {kind} response")
-        yield from rows
-        cursor = response.get("next_cursor")
-        if not cursor:
-            return
-        if cursor in seen:
-            raise RuntimeError(f"Repeated {kind} cursor")
-        seen.add(cursor)
-        params["after_cursor"] = cursor
-
-
-def local_day(raw):
-    if not isinstance(raw, str):
-        return None
-    try:
-        if len(raw) == 10:
-            return date.fromisoformat(raw)
-        stamp = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-        return stamp.astimezone(ZONE).date() if stamp.tzinfo else None
-    except ValueError:
-        return None
-
-
-def token_ids(market):
-    raw = market.get("clobTokenIds")
-    if isinstance(raw, str):
-        try:
-            raw = json.loads(raw)
-        except ValueError:
-            return []
-    return [str(t) for t in raw if str(t).isdigit()] if isinstance(raw, list) else []
-
-
-def event_meta(event):
-    return {k: v for k, v in event.items() if k != "markets"}
-
-
-def collect_markets(today,fast=False):
-    start=datetime.combine(today,wall_time.min,ZONE)
-    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE)
-    # Preserve the original broad window and exact local-day check. Do not
-    # silently lose markets with date-only or event-fallback timestamps.
-    # Fast lane covers the local calendar day. Full reconciliation retains
-    # the original three-day window and closed market metadata.
-    low=start if fast else start-timedelta(days=1)
-    high=stop if fast else stop+timedelta(days=1)
-    low=low.astimezone(timezone.utc);high=high.astimezone(timezone.utc)
-    windows=[]
-    for i in range(6 if fast else 12):
-        n=6 if fast else 12
-        a=low+(high-low)*i/n;b=low+(high-low)*(i+1)/n
-        windows.append({"end_date_min":a.isoformat(),"end_date_max":b.isoformat()})
-    markets,events,group_members,sources={},{},{},{}
-    def market_stream(status,window):
-        count=0;selected={};related_events={}
-        for m in pages("markets",dict(window,closed=status,include_tag="false" if fast else "true")):
-            count+=1
-            related=m.get("events") or []
-            if local_day(m.get("endDate"))==today or (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
-                selected[str(m["id"])]=m
-                for e in related:
-                    if isinstance(e,dict) and e.get("id") is not None:
-                        related_events[str(e["id"])]=event_meta(e)
-        return count,selected,related_events
-    def event_stream(window):
-        found=[]
-        for e in pages("events",dict(window,closed="false" if fast else "any")):
-            nested=e.get("markets") or []
-            if any(local_day(m.get("endDate") or e.get("endDate"))==today for m in nested):
-                found.append(e)
-        return found
-    # Independent cursor chains; cursor pages within one chain remain serial.
-    with ThreadPoolExecutor(max_workers=12 if fast else 16) as pool:
-        statuses=("false",) if fast else ("false","true")
-        jobs=[(s,pool.submit(market_stream,s,w)) for s in statuses for w in windows]
-        event_jobs=[pool.submit(event_stream,w) for w in windows]
-        for status,job in jobs:
-            count,ms,es=job.result()
-            markets.update(ms);events.update(es)
-            key=f"markets_closed_{status}_window"
-            sources[key]=sources.get(key,0)+count
-        all_events=[e for job in event_jobs for e in job.result()]
-    for e in all_events:
-        eid=str(e["id"]);nested=e.get("markets") or []
-        selected=[m for m in nested if local_day(m.get("endDate") or e.get("endDate"))==today]
-        events[eid]=event_meta(e)
-        group_members[eid]=[str(m["id"]) for m in nested]
-        for m in selected:
-            mid=str(m["id"])
-            merged={**m,**markets.get(mid,{})}
-            related={str(x["id"]):event_meta(x) for x in merged.get("events") or [] if isinstance(x,dict) and x.get("id") is not None}
-            related[eid]=event_meta(e);merged["events"]=list(related.values())
-            markets[mid]=merged
-    ids=sorted({str(e["id"]) for m in markets.values() for e in m.get("events") or [] if isinstance(e,dict) and e.get("id") is not None}-group_members.keys())
-    def group_batch(batch):
-        return list(pages("events",{"id":batch,"closed":"any"}))
-    with ThreadPoolExecutor(max_workers=GAMMA_WORKERS) as pool:
-        for batch in pool.map(group_batch,[ids[i:i+50] for i in range(0,len(ids),50)]):
-            for e in batch:
-                eid=str(e["id"]);events[eid]=event_meta(e)
-                group_members[eid]=[str(m["id"]) for m in e.get("markets") or []]
-    return markets,events,group_members,sources
-
-
-def cache_markets(today,path,ttl=CACHE_SECONDS):
-    """Reuse metadata only, never reuse quotes. Date and TTL are explicit."""
-    now=time.time()
-    if ttl>0 and path.exists():
-        try:
-            with gzip.open(path,"rt",encoding="utf-8") as fh:
-                cached=json.load(fh)
-            age=now-cached["collected_at"]
-            if cached.get("schema")==1 and cached.get("date")==today.isoformat() and 0<=age<ttl:
-                return (*cached["data"],True,age)
-        except (OSError,ValueError,TypeError,KeyError):
-            pass
-    data=collect_markets(today)
-    path.parent.mkdir(parents=True,exist_ok=True)
-    tmp=path.with_suffix(".tmp")
-    with gzip.open(tmp,"wt",encoding="utf-8",compresslevel=3) as fh:
-        json.dump({"schema":1,"date":today.isoformat(),"collected_at":time.time(),"data":data},fh,ensure_ascii=False,separators=(",",":"))
-    tmp.replace(path)
-    return (*data,False,0)
-
-
-def tradable_tokens(markets):
-    # Closed or explicitly non-accepting markets retain all metadata. Tokens
-    # shared with an open market are requested. Unknown status is not skipped.
-    all_tokens={t for m in markets.values() for t in token_ids(m)}
-    requested={t for m in markets.values() if m.get("closed") is not True and m.get("acceptingOrders") is not False and m.get("archived") is not True for t in token_ids(m)}
-    return sorted(requested),sorted(all_tokens-requested)
-
-
-
-def quote(book, side):
-    rows = []
-    for row in book.get(side, []):
-        try:
-            price, size = Decimal(str(row["price"])), Decimal(str(row["size"]))
-            if price.is_finite() and size.is_finite() and 0 <= price <= 1 and size > 0:
-                rows.append((price, size))
-        except (ArithmeticError, KeyError, TypeError):
-            continue
-    if not rows:
-        return None
-    price = (min if side == "asks" else max)(p for p, _ in rows)
-    return {"price": str(price), "size": str(sum(s for p, s in rows if p == price))}
-
-
-def write_json(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
-                    encoding="utf-8")
-
-
-def export(out,cache_seconds=CACHE_SECONDS,compact=False):
-    # Snapshot-only is also WebSocket-only; it uses the same finite cycle.
-    from realtime import loop
-    return loop(out,ttl=cache_seconds,once=True,compact=compact)
-
-def save_snapshot(out,full,compact=False):
-    markets=full["markets"];events=full["events"];memberships=full["event_market_ids"]
-    books=full["books"];missing=full["missing_books"];skipped=full.get("skipped_books",[])
-    tokens_count=full["requested_token_count"]
-    cache_hit=full.get("metadata_cache_hit",False);cache_age=full.get("metadata_cache_age_seconds",0)
-    write_json(out / "snapshot.json", full)
-    clock=time.perf_counter()
-    index = []
-    skipped_set=set(skipped)
-    for mid, market in sorted(markets.items()) if not compact else []:
-        related = [str(e["id"]) for e in market.get("events") or []
-                   if isinstance(e, dict) and e.get("id") is not None]
-        ids = token_ids(market)
-        filename = f"markets/{mid}.json"
-        if not mid.isdecimal():
-            raise ValueError(f"Unexpected market id: {mid}")
-        write_json(out / filename, {"market": market, "event_ids": related,
-                                    "event_market_ids": {e: memberships.get(e) for e in related},
-                                    "books": {t: books.get(t) for t in ids}})
-        item = {k: market.get(k) for k in ("id", "question", "slug", "endDate", "closed",
-                "active", "acceptingOrders", "outcomes", "volumeNum", "volume24hr",
-                "liquidityNum", "negRisk", "negRiskMarketID", "sportsMarketType",
-                "line", "gameId", "feesEnabled", "feeSchedule")}
-        item.update({"event_ids": related, "path": filename, "quotes": [
-            {"token_id": t, "bid": quote(books[t]["book"], "bids"),
-             "ask": quote(books[t]["book"], "asks"),
-             "timestamp": books[t]["book"].get("timestamp"),
-             "min_order_size": books[t]["book"].get("min_order_size"),
-             "received_at": books[t]["received_at"]}
-            if t in books else {"token_id":t,"skipped":True} if t in skipped_set else {"token_id": t, "missing": True} for t in ids]})
-        index.append(item)
-    chunks = []
-    for offset in range(0, len(index), 25):
-        filename = f"index/{offset//25:04d}.json"
-        write_json(out / filename, index[offset:offset+25])
-        chunks.append(filename)
-    for eid in sorted(events) if not compact else []:
-        if eid.isdecimal():
-            write_json(out / f"events/{eid}.json",
-                       {"event": events[eid], "market_ids": memberships.get(eid)})
-    manifest = {k: full[k] for k in ("schema", "date", "timezone", "started_at",
-                                     "finished_at", "sources")}
-    manifest.update({"market_count": len(markets), "token_count": tokens_count+len(skipped), "requested_token_count":tokens_count,"skipped_book_count":len(skipped),
-                     "book_count": len(books), "missing_book_count": len(missing),
-                     "index_files": chunks, "full_snapshot_artifact": "snapshot.json",
-                     "market_date_rule": "market.endDate; event.endDate fallback; Europe/Berlin",
-                     "snapshot_not_history": True,"compact":compact,"metadata_cache_hit":cache_hit,
-                     "metadata_cache_age_seconds":round(cache_age,2),"timings":{**full["timings"],"export_seconds":round(time.perf_counter()-clock,3)}})
-    write_json(out / "manifest.json", manifest)
-    print(json.dumps(manifest, ensure_ascii=False), flush=True)
-    return full
-
-''',
-    'cycle_timing': r'''"""Console-only timing; monotonic durations and adaptive forecasts."""
-import time
-import sys
-from collections import deque
-from datetime import datetime, timedelta
-from statistics import median
-from collector import ZONE
-
-
-def duration(seconds):
-    seconds=max(0,float(seconds))
-    if seconds<60:
-        return f"{seconds:.1f} с"
-    minutes=int(seconds//60)
-    return f"{minutes} мин {seconds-minutes*60:.1f} с"
-
-
-def local_time():
-    return datetime.now(ZONE)
-
-
-def progress_bar(processed,total,width=24):
-    ratio=min(1,max(0,processed/total)) if total else 1
-    filled=int(ratio*width)
-    bar="="*filled
-    if filled<width:
-        bar+=">"+ "-"*(width-filled-1)
-    return f"[{bar}] {ratio*100:5.1f}%"
-
-
-class CycleTimer:
-    def __init__(self, initial=20, window=5):
-        self.initial=initial
-        self.samples=deque(maxlen=window)
-        self.number=0
-        self.started=None
-        self.expected=None
-        self.units=0
-        self.last_progress=0
-        self.inline=bool(getattr(sys.stdout,"isatty",lambda:False)())
-        self.line_width=0
-
-    def forecast(self,units):
-        comparable=[elapsed*units/count for count,elapsed in self.samples
-                    if count>0 and units>0 and .5<=units/count<=2]
-        if comparable:
-            return median(comparable),"медиана последних успешных циклов с поправкой на число стаканов"
-        return max(3,self.initial*max(1,units)/23668),"начальный ориентир, не замер текущего компьютера"
-
-    def begin(self,units):
-        self.number+=1
-        self.units=units
-        self.expected,source=self.forecast(units)
-        self.started=time.monotonic()
-        self.last_progress=self.started
-        wall=local_time()
-        eta=wall+timedelta(seconds=self.expected)
-        print(f"\n[{wall:%H:%M:%S}] Цикл #{self.number} | стаканов: {units:,} | прогноз: ~{duration(self.expected)} | ожидаемое завершение: {eta:%H:%M:%S} DE",flush=True)
-        print(f"  Основание: {source}.",flush=True)
-        self.show(f"  #{self.number} {progress_bar(0,self.units)} | 0/{self.units:,} | осталось ~{duration(self.expected)}")
-
-    def show(self,line):
-        if self.inline:
-            self.line_width=max(self.line_width,len(line))
-            print("\r"+line.ljust(self.line_width),end="",flush=True)
-        else:
-            print(line,flush=True)
-
-    def end_line(self):
-        if self.inline and self.line_width:
-            print(flush=True)
-            self.line_width=0
-
-    def progress(self,processed,received):
-        now=time.monotonic()
-        if self.started is None or now-self.last_progress<(0.5 if self.inline else 1):
-            return
-        self.last_progress=now
-        elapsed=now-self.started
-        if processed>=self.units:
-            eta="финальная обработка"
-        elif processed>0:
-            remaining=max(0,elapsed*(self.units-processed)/processed)
-            eta="осталось ~"+duration(remaining)
-        elif elapsed<self.expected:
-            eta="осталось ~"+duration(self.expected-elapsed)
-        else:
-            eta="ожидание ответа"
-        self.show(f"  #{self.number} {progress_bar(processed,self.units)} | {processed:,}/{self.units:,} | прошло {duration(elapsed)} | {eta}")
-
-    def finish(self,received,missing,signals,success=True):
-        if self.started is None:
-            return
-        elapsed=time.monotonic()-self.started
-        if success and self.units>0:
-            self.samples.append((self.units,elapsed))
-        self.show(f"  #{self.number} {progress_bar(received,self.units)} | {received:,}/{self.units:,} | факт {duration(elapsed)} | "+("готово" if success else f"неполный цикл, недоступно {missing:,}"))
-        self.end_line()
-        error=elapsed-self.expected
-        sign="+" if error>=0 else "-"
-        label="завершён" if success else "прерван / неполный"
-        print(f"[{local_time():%H:%M:%S}] Цикл #{self.number} {label} | прогноз {duration(self.expected)} | факт {duration(elapsed)} | отклонение {sign}{duration(abs(error))} | получено {received:,} | недоступно {missing:,} | сигналов {signals}",flush=True)
-        if self.samples:
-            avg=sum(v for _,v in self.samples)/len(self.samples)
-            print(f"  Среднее время последних {len(self.samples)} успешных циклов: {duration(avg)}.",flush=True)
-        self.started=None
-''',
-    'dynamics': r'''"""Persistent quote history for arbitrage research and replay."""
+    'arbitrage.intra_market.dynamics': r'''"""Persistent quote history for arbitrage research and replay."""
 import json
 import sqlite3
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D
 from pathlib import Path
-from collector import token_ids, ZONE
-from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
+from core.collector import token_ids, ZONE
+from arbitrage.intra_market.analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
 
 MAX_ROWS=150000
 MAX_AGE=24*3600
@@ -750,121 +344,14 @@ def ingest(c,data):
 
 
 ''',
-    'gamma_live': r'''"""Independent fast Gamma discovery, with conservative reconciliation."""
-import gzip
-import json
-import time
-from datetime import datetime, timezone, timedelta, time as wall_time
-from itertools import islice
-from collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now
-
-FAST_SECONDS=15
-HEAD_SECONDS=5
-FULL_SECONDS=600
-
-
-def recent_markets(today,limit=300):
-    """Bounded newest-ID probe. Not an exhaustive catalog."""
-    # The complete fast/full passes cover older IDs and changes to old records.
-    start=datetime.combine(today,wall_time.min,ZONE).astimezone(timezone.utc)
-    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE).astimezone(timezone.utc)
-    rows=islice(pages("markets",{"closed":"false","order":"id","ascending":"false","include_tag":"false",
-        "end_date_min":start.isoformat(),"end_date_max":stop.isoformat()}),limit)
-    markets={};events={}
-    for m in rows:
-        related=m.get("events") or []
-        if local_day(m.get("endDate"))!=today and not (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
-            continue
-        markets[str(m["id"])]=m
-        for e in related:
-            if isinstance(e,dict) and e.get("id") is not None:
-                events[str(e["id"])]=event_meta(e)
-    return markets,events,{},{"recent_probe":len(markets)}
-
-
-def pack(today,raw,kind):
-    m,e,g,s=raw
-    return dict(date=today.isoformat(),markets=m,events=e,event_market_ids=g,sources=s,
-                started_at=utc_now(),finished_at=utc_now(),metadata_cache_hit=kind=="cache",catalog_kind=kind)
-
-
-def load_cache(today,path):
-    try:
-        with gzip.open(path,"rt",encoding="utf-8") as fh:
-            data=json.load(fh)
-        if data.get("schema")==1 and data.get("date")==today.isoformat():
-            age=time.time()-data["collected_at"]
-            if 0<=age<=600:
-                return pack(today,data["data"],"cache")
-    except (OSError,ValueError,TypeError,KeyError):
-        pass
-    return None
-
-
-def save_cache(data,path):
-    # Save the reconciled catalog, not only the bounded newest-ID probe.
-    path.parent.mkdir(parents=True,exist_ok=True)
-    tmp=path.with_suffix(".gamma.tmp")
-    with gzip.open(tmp,"wt",encoding="utf-8",compresslevel=1) as fh:
-        json.dump({"schema":1,"date":data["date"],"collected_at":time.time(),
-                   "data":[data[k] for k in ("markets","events","event_market_ids","sources")]},
-                  fh,ensure_ascii=False,separators=(",",":"))
-    tmp.replace(path)
-
-
-def merge(old,new):
-    kind=new["catalog_kind"]
-    scan=new.get("started_at",new["finished_at"])
-    same=old is not None and old["date"]==new["date"]
-    markets=dict(old["markets"]) if same else {}
-    events=dict(old["events"]) if same else {}
-    members=dict(old["event_market_ids"]) if same else {}
-    # Use the beginning of each scan as a conservative observation version.
-    # A slow older scan cannot replace a record updated by a newer scan.
-    if kind in ("full","fast"):
-        for mid,m in list(markets.items()):
-            if mid in new["markets"] or m.get("_gamma_seen_at","")>scan:
-                continue
-            raw=m.get("endDate");day=local_day(raw)
-            if kind=="full":
-                # Complete wide pass did not contain this record.
-                markets.pop(mid,None)
-            elif isinstance(raw,str) and len(raw)>10 and day and day.isoformat()==new["date"]:
-                markets[mid]={**m,"acceptingOrders":False,"_fast_absent":True,"_gamma_seen_at":scan}
-    for mid,m in new["markets"].items():
-        previous=markets.get(mid,{})
-        if previous.get("_gamma_seen_at","")>scan:
-            continue
-        merged={**previous,**m,"_gamma_seen_at":scan}
-        # A partial Gamma response may omit event relation data: keep the
-        # already known relation unless a response explicitly supplies it.
-        if not m.get("events") and previous.get("events"):
-            merged["events"]=previous["events"]
-        merged.pop("_fast_absent",None)
-        markets[mid]=merged
-    # Group membership from a head probe is never authoritative. Keep the
-    # most recently scanned complete event group separately.
-    versions=dict(old.get("_event_versions",{})) if same else {}
-    for eid,e in new["events"].items():
-        if kind=="head" and eid in members:
-            continue
-        if versions.get(eid,"")<=scan:
-            events[eid]={**events.get(eid,{}),**e}
-            if eid in new["event_market_ids"]:
-                members[eid]=new["event_market_ids"][eid]
-                versions[eid]=scan
-    return {**new,"markets":markets,"events":events,"event_market_ids":members,
-            "_event_versions":versions,
-            "sources":{**(old.get("sources",{}) if same else {}),**new.get("sources",{})}}
-''',
-    'live': r'''"""Public CLOB WebSocket pool; order books live only in memory."""
+    'arbitrage.intra_market.live': r'''"""Public CLOB WebSocket pool; order books live only in memory."""
 import json
 import time
 import threading
 from collections import Counter
 from decimal import Decimal as D
-from analyzer import num,stamp,levels
-from collector import utc_now,session
+from arbitrage.intra_market.analyzer import num,stamp,levels
+from core.collector import utc_now,session
 from concurrent.futures import ThreadPoolExecutor,as_completed
 URL="wss://ws-subscriptions-clob.polymarket.com/ws/market"
 STREAM_SHARD=800
@@ -1130,113 +617,15 @@ class RealtimeFeed:
             for t in self.workers:
                 t.join()
 ''',
-    '_polymarket_entrypoint': r'''"""Default: continuous event-driven scanner; --step for manual search; --once for CI."""
-import argparse
-import json
-import sys
-import time
-from pathlib import Path
-from collector import export, local_day, token_ids, quote, CACHE_SECONDS
-from cycle_timing import duration, local_time
-
-DEFAULT_OUTPUT=Path(__file__).resolve().parent/"polymarket-data"
-
-
-def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_limit=8000, cache_seconds=CACHE_SECONDS, compact=False):
-    if snapshot_only:
-        export(Path(output).resolve(),cache_seconds=cache_seconds,compact=compact)
-    else:
-        from realtime import loop
-        loop(Path(output).resolve(),0,cache_seconds,once=True,compact=compact,
-             live_seconds=live_seconds,live_limit=live_limit)
-
-
-def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--output",type=Path,default=DEFAULT_OUTPUT)
-    p.add_argument("--history",type=Path,help="Legacy workflow history argument; SQLite is authoritative")
-    mode=p.add_mutually_exclusive_group()
-    mode.add_argument("--once",action="store_true",help="One full scan and exit")
-    mode.add_argument("--continuous",action="store_true",help="Continuous event-driven scanner (default)")
-    mode.add_argument("--step",action="store_true",help="Manual Enter-gated search")
-    mode.add_argument("--interval",type=float,default=None,help="Catalog refresh interval in seconds")
-    p.add_argument("--snapshot-only",action="store_true")
-    p.add_argument("--live-seconds",type=int,default=0,help="Maximum initial WebSocket scan seconds in --once mode")
-    p.add_argument("--live-limit",type=int,default=8000)
-    p.add_argument("--cache-seconds",type=int,default=CACHE_SECONDS)
-    p.add_argument("--compact",action="store_true",help="Omit per-market files in --once; continuous mode is compact")
-    a=p.parse_args(argv)
-    import math
-    if a.interval is not None and (not math.isfinite(a.interval) or a.interval<0):
-        p.error("--interval must be finite and nonnegative")
-    if not 0<=a.cache_seconds<=600 or not 0<=a.live_seconds<=3600 or not 2<=a.live_limit<=8000:
-        p.error("invalid cache or live observation limits")
-    if a.live_seconds and (a.snapshot_only or not a.once):
-        p.error("--live-seconds requires --once and analysis")
-    if a.once or a.snapshot_only:
-        run_once(a.output,a.history,a.snapshot_only,a.live_seconds,a.live_limit,a.cache_seconds,a.compact)
-    else:
-        from realtime import loop
-        if a.step:
-            loop(a.output.resolve(),0,a.cache_seconds,step=True)
-        elif a.continuous or a.interval is not None:
-            loop(a.output.resolve(),a.interval or 0,a.cache_seconds,continuous=True)
-        else:
-            loop(a.output.resolve(),0,a.cache_seconds)
-    return 0
-
-
-if __name__=="__main__":
-    for stream in (sys.stdout,sys.stderr):
-        if hasattr(stream,"reconfigure"):
-            stream.reconfigure(encoding="utf-8",errors="replace")
-    raise SystemExit(main())
-''',
-    'market_status': r'''"""Market availability shared by all arbitrage strategies."""
-from datetime import datetime
-
-def parse_time(value):
-    try:
-        dt=datetime.fromisoformat(str(value).replace("Z","+00:00"))
-        return dt if dt.tzinfo else None
-    except (ValueError,TypeError):
-        return None
-
-
-def is_game(m):
-    return bool(m.get("sportsMarketType") or m.get("gameId") or m.get("gameStartTime") or
-                any(e.get("gameId") or e.get("startTime") and e.get("teams") for e in m.get("events") or []))
-
-
-def game_state(m):
-    events=[e for e in m.get("events") or [] if e.get("gameId") or e.get("startTime") and e.get("teams")]
-    # Use the newest observation; when equal prefer an explicitly ended game.
-    return max(events,key=lambda e:(str(e.get("updatedAt") or ""),e.get("ended") is True),default={})
-
-
-def market_open(m,now,expiry):
-    if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True:
-        return False
-    if is_game(m):
-        e=game_state(m)
-        if e.get("ended") is True:
-            return False
-        # The scheduled kickoff is not the closing time of an order book.
-        # A match without status may still be tradable; late entry is stricter.
-        if e.get("live") is True or parse_time(m.get("gameStartTime") or e.get("startTime")):
-            return True
-    return expiry is None or expiry>now
-
-''',
-    'paper': r'''"""Read-only follow-up on past arbitrage signals, never assumes actual fills."""
+    'arbitrage.intra_market.paper': r'''"""Read-only follow-up on past arbitrage signals, never assumes actual fills."""
 import hashlib
 import json
 from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D
-from dynamics import database
-from analyzer import cents, link, stamp
+from arbitrage.intra_market.dynamics import database
+from arbitrage.intra_market.analyzer import cents, link, stamp
 
 LIMIT=10000
 WINDOW=900
@@ -1334,7 +723,7 @@ def report(data,out,rows,db_path):
     finally:
         c.close()
 ''',
-    'realtime': r'''"""Event-driven intra-market scanner. HTTP only for catalog and startup seed."""
+    'arbitrage.intra_market.realtime': r'''"""Event-driven intra-market scanner. HTTP only for catalog and startup seed."""
 import json
 import time
 import threading
@@ -1343,15 +732,15 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal as D, ROUND_DOWN
 from pathlib import Path
-from collector import ZONE, token_ids, utc_now, collect_markets, save_snapshot, GAMMA, session, throttle
-from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
-from dynamics import database, ingest
-from market_status import market_open,is_game
-from report_layout import FILES,technical_dir
-from cycle_timing import CycleTimer,duration,progress_bar
-from gamma_live import pack,load_cache,save_cache,merge,FULL_SECONDS
-from arb_sync import edge,net_terms,ws_pair,fresh_ws,TTL_NS,MAX_SKEW_NS
-from live import RealtimeFeed,STREAM_DEFAULT,warmup_books
+from core.collector import ZONE, token_ids, utc_now, collect_markets, save_snapshot, GAMMA, session, throttle
+from arbitrage.intra_market.analyzer import specs, names, end, levels, fee, num, volume, link, stamp
+from arbitrage.intra_market.dynamics import database, ingest
+from core.market_status import market_open,is_game
+from core.report_layout import FILES,technical_dir
+from core.cycle_timing import CycleTimer,duration,progress_bar
+from core.gamma_live import pack,load_cache,save_cache,merge,FULL_SECONDS
+from arbitrage.intra_market.arb_sync import edge,net_terms,ws_pair,fresh_ws,TTL_NS,MAX_SKEW_NS
+from arbitrage.intra_market.live import RealtimeFeed,STREAM_DEFAULT,warmup_books
 
 ZERO=D(0)
 STEP=D("0.01")
@@ -1890,7 +1279,562 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
             with r.lock:r.confirmed.clear();r.status="Остановлено"
             r.publish(force=True)
 ''',
-    'report_layout': r'''"""One public arbitrage report; preserve older reports in a technical archive."""
+    'core': r'''"""Shared market data and runtime utilities."""
+''',
+    'core.collector': r'''"""Read-only daily Polymarket snapshot; no volume, margin or outcome filters."""
+import gzip
+import os
+import threading
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
+from collections import deque
+import json
+import time
+from datetime import date, datetime, time as wall_time, timedelta, timezone
+from decimal import Decimal
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
+GAMMA = "https://gamma-api.polymarket.com"
+GAMMA_WORKERS = 6
+CACHE_SECONDS = 180
+_LOCAL = threading.local()
+_LOCK = threading.Lock()
+_REQUESTS = {k:deque() for k in ("markets","events")}
+_RATE = {"markets":24,"events":35}  # below documented limits; shared per process
+
+try:
+    ZONE = ZoneInfo("Europe/Berlin")
+except Exception as exc:
+    from zoneinfo import ZoneInfoNotFoundError
+    if isinstance(exc, ZoneInfoNotFoundError):
+        raise SystemExit("Install timezone data: python -m pip install tzdata") from exc
+    raise
+
+
+def utc_now():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def throttle(kind):
+    while True:
+        with _LOCK:
+            now=time.monotonic()
+            q=_REQUESTS[kind]
+            while q and now-q[0]>=1:
+                q.popleft()
+            if len(q)<_RATE[kind]:
+                q.append(now)
+                return
+            delay=max(.005,1-(now-q[0]))
+        time.sleep(delay)
+
+
+def session():
+    import requests
+    if not hasattr(_LOCAL,"session"):
+        s=requests.Session()
+        s.headers.update({"Accept":"application/json","User-Agent":"daily-market-research/2.0"})
+        _LOCAL.session=s
+    return _LOCAL.session
+
+
+def fetch(url,payload=None):
+    import requests
+    kind="events" if "/events/" in url else "markets"
+    for attempt in range(5):
+        throttle(kind)
+        try:
+            with session().request("GET" if payload is None else "POST",url,json=payload,timeout=(10,45)) as response:
+                if response.status_code>=400:
+                    code=response.status_code
+                    if code not in (429,500,502,503,504) or attempt==4:
+                        raise HTTPError(url,code,response.reason,response.headers,None)
+                    retry=response.headers.get("Retry-After","")
+                    delay=min(60,int(retry)) if retry.isdigit() else 2**attempt
+                else:
+                    return response.json()
+        except requests.RequestException as exc:
+            if attempt==4:
+                raise URLError(str(exc)) from exc
+            delay=2**attempt
+        time.sleep(delay)
+
+
+
+def pages(kind, params):
+    params = dict(params)
+    params.setdefault("limit",500 if kind=="events" else 100)
+    seen = set()
+    while True:
+        response = fetch(f"{GAMMA}/{kind}/keyset?{urlencode(params, doseq=True)}")
+        rows = response.get(kind)
+        if not isinstance(rows, list):
+            raise ValueError(f"Unexpected {kind} response")
+        yield from rows
+        cursor = response.get("next_cursor")
+        if not cursor:
+            return
+        if cursor in seen:
+            raise RuntimeError(f"Repeated {kind} cursor")
+        seen.add(cursor)
+        params["after_cursor"] = cursor
+
+
+def local_day(raw):
+    if not isinstance(raw, str):
+        return None
+    try:
+        if len(raw) == 10:
+            return date.fromisoformat(raw)
+        stamp = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        return stamp.astimezone(ZONE).date() if stamp.tzinfo else None
+    except ValueError:
+        return None
+
+
+def token_ids(market):
+    raw = market.get("clobTokenIds")
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except ValueError:
+            return []
+    return [str(t) for t in raw if str(t).isdigit()] if isinstance(raw, list) else []
+
+
+def event_meta(event):
+    return {k: v for k, v in event.items() if k != "markets"}
+
+
+def collect_markets(today,fast=False):
+    start=datetime.combine(today,wall_time.min,ZONE)
+    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE)
+    # Preserve the original broad window and exact local-day check. Do not
+    # silently lose markets with date-only or event-fallback timestamps.
+    # Fast lane covers the local calendar day. Full reconciliation retains
+    # the original three-day window and closed market metadata.
+    low=start if fast else start-timedelta(days=1)
+    high=stop if fast else stop+timedelta(days=1)
+    low=low.astimezone(timezone.utc);high=high.astimezone(timezone.utc)
+    windows=[]
+    for i in range(6 if fast else 12):
+        n=6 if fast else 12
+        a=low+(high-low)*i/n;b=low+(high-low)*(i+1)/n
+        windows.append({"end_date_min":a.isoformat(),"end_date_max":b.isoformat()})
+    markets,events,group_members,sources={},{},{},{}
+    def market_stream(status,window):
+        count=0;selected={};related_events={}
+        for m in pages("markets",dict(window,closed=status,include_tag="false" if fast else "true")):
+            count+=1
+            related=m.get("events") or []
+            if local_day(m.get("endDate"))==today or (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
+                selected[str(m["id"])]=m
+                for e in related:
+                    if isinstance(e,dict) and e.get("id") is not None:
+                        related_events[str(e["id"])]=event_meta(e)
+        return count,selected,related_events
+    def event_stream(window):
+        found=[]
+        for e in pages("events",dict(window,closed="false" if fast else "any")):
+            nested=e.get("markets") or []
+            if any(local_day(m.get("endDate") or e.get("endDate"))==today for m in nested):
+                found.append(e)
+        return found
+    # Independent cursor chains; cursor pages within one chain remain serial.
+    with ThreadPoolExecutor(max_workers=12 if fast else 16) as pool:
+        statuses=("false",) if fast else ("false","true")
+        jobs=[(s,pool.submit(market_stream,s,w)) for s in statuses for w in windows]
+        event_jobs=[pool.submit(event_stream,w) for w in windows]
+        for status,job in jobs:
+            count,ms,es=job.result()
+            markets.update(ms);events.update(es)
+            key=f"markets_closed_{status}_window"
+            sources[key]=sources.get(key,0)+count
+        all_events=[e for job in event_jobs for e in job.result()]
+    for e in all_events:
+        eid=str(e["id"]);nested=e.get("markets") or []
+        selected=[m for m in nested if local_day(m.get("endDate") or e.get("endDate"))==today]
+        events[eid]=event_meta(e)
+        group_members[eid]=[str(m["id"]) for m in nested]
+        for m in selected:
+            mid=str(m["id"])
+            merged={**m,**markets.get(mid,{})}
+            related={str(x["id"]):event_meta(x) for x in merged.get("events") or [] if isinstance(x,dict) and x.get("id") is not None}
+            related[eid]=event_meta(e);merged["events"]=list(related.values())
+            markets[mid]=merged
+    ids=sorted({str(e["id"]) for m in markets.values() for e in m.get("events") or [] if isinstance(e,dict) and e.get("id") is not None}-group_members.keys())
+    def group_batch(batch):
+        return list(pages("events",{"id":batch,"closed":"any"}))
+    with ThreadPoolExecutor(max_workers=GAMMA_WORKERS) as pool:
+        for batch in pool.map(group_batch,[ids[i:i+50] for i in range(0,len(ids),50)]):
+            for e in batch:
+                eid=str(e["id"]);events[eid]=event_meta(e)
+                group_members[eid]=[str(m["id"]) for m in e.get("markets") or []]
+    return markets,events,group_members,sources
+
+
+def cache_markets(today,path,ttl=CACHE_SECONDS):
+    """Reuse metadata only, never reuse quotes. Date and TTL are explicit."""
+    now=time.time()
+    if ttl>0 and path.exists():
+        try:
+            with gzip.open(path,"rt",encoding="utf-8") as fh:
+                cached=json.load(fh)
+            age=now-cached["collected_at"]
+            if cached.get("schema")==1 and cached.get("date")==today.isoformat() and 0<=age<ttl:
+                return (*cached["data"],True,age)
+        except (OSError,ValueError,TypeError,KeyError):
+            pass
+    data=collect_markets(today)
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(".tmp")
+    with gzip.open(tmp,"wt",encoding="utf-8",compresslevel=3) as fh:
+        json.dump({"schema":1,"date":today.isoformat(),"collected_at":time.time(),"data":data},fh,ensure_ascii=False,separators=(",",":"))
+    tmp.replace(path)
+    return (*data,False,0)
+
+
+def tradable_tokens(markets):
+    # Closed or explicitly non-accepting markets retain all metadata. Tokens
+    # shared with an open market are requested. Unknown status is not skipped.
+    all_tokens={t for m in markets.values() for t in token_ids(m)}
+    requested={t for m in markets.values() if m.get("closed") is not True and m.get("acceptingOrders") is not False and m.get("archived") is not True for t in token_ids(m)}
+    return sorted(requested),sorted(all_tokens-requested)
+
+
+
+def quote(book, side):
+    rows = []
+    for row in book.get(side, []):
+        try:
+            price, size = Decimal(str(row["price"])), Decimal(str(row["size"]))
+            if price.is_finite() and size.is_finite() and 0 <= price <= 1 and size > 0:
+                rows.append((price, size))
+        except (ArithmeticError, KeyError, TypeError):
+            continue
+    if not rows:
+        return None
+    price = (min if side == "asks" else max)(p for p, _ in rows)
+    return {"price": str(price), "size": str(sum(s for p, s in rows if p == price))}
+
+
+def write_json(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False),
+                    encoding="utf-8")
+
+
+def export(out,cache_seconds=CACHE_SECONDS,compact=False):
+    # Snapshot-only is also WebSocket-only; it uses the same finite cycle.
+    from arbitrage.intra_market.realtime import loop
+    return loop(out,ttl=cache_seconds,once=True,compact=compact)
+
+def save_snapshot(out,full,compact=False):
+    markets=full["markets"];events=full["events"];memberships=full["event_market_ids"]
+    books=full["books"];missing=full["missing_books"];skipped=full.get("skipped_books",[])
+    tokens_count=full["requested_token_count"]
+    cache_hit=full.get("metadata_cache_hit",False);cache_age=full.get("metadata_cache_age_seconds",0)
+    write_json(out / "snapshot.json", full)
+    clock=time.perf_counter()
+    index = []
+    skipped_set=set(skipped)
+    for mid, market in sorted(markets.items()) if not compact else []:
+        related = [str(e["id"]) for e in market.get("events") or []
+                   if isinstance(e, dict) and e.get("id") is not None]
+        ids = token_ids(market)
+        filename = f"markets/{mid}.json"
+        if not mid.isdecimal():
+            raise ValueError(f"Unexpected market id: {mid}")
+        write_json(out / filename, {"market": market, "event_ids": related,
+                                    "event_market_ids": {e: memberships.get(e) for e in related},
+                                    "books": {t: books.get(t) for t in ids}})
+        item = {k: market.get(k) for k in ("id", "question", "slug", "endDate", "closed",
+                "active", "acceptingOrders", "outcomes", "volumeNum", "volume24hr",
+                "liquidityNum", "negRisk", "negRiskMarketID", "sportsMarketType",
+                "line", "gameId", "feesEnabled", "feeSchedule")}
+        item.update({"event_ids": related, "path": filename, "quotes": [
+            {"token_id": t, "bid": quote(books[t]["book"], "bids"),
+             "ask": quote(books[t]["book"], "asks"),
+             "timestamp": books[t]["book"].get("timestamp"),
+             "min_order_size": books[t]["book"].get("min_order_size"),
+             "received_at": books[t]["received_at"]}
+            if t in books else {"token_id":t,"skipped":True} if t in skipped_set else {"token_id": t, "missing": True} for t in ids]})
+        index.append(item)
+    chunks = []
+    for offset in range(0, len(index), 25):
+        filename = f"index/{offset//25:04d}.json"
+        write_json(out / filename, index[offset:offset+25])
+        chunks.append(filename)
+    for eid in sorted(events) if not compact else []:
+        if eid.isdecimal():
+            write_json(out / f"events/{eid}.json",
+                       {"event": events[eid], "market_ids": memberships.get(eid)})
+    manifest = {k: full[k] for k in ("schema", "date", "timezone", "started_at",
+                                     "finished_at", "sources")}
+    manifest.update({"market_count": len(markets), "token_count": tokens_count+len(skipped), "requested_token_count":tokens_count,"skipped_book_count":len(skipped),
+                     "book_count": len(books), "missing_book_count": len(missing),
+                     "index_files": chunks, "full_snapshot_artifact": "snapshot.json",
+                     "market_date_rule": "market.endDate; event.endDate fallback; Europe/Berlin",
+                     "snapshot_not_history": True,"compact":compact,"metadata_cache_hit":cache_hit,
+                     "metadata_cache_age_seconds":round(cache_age,2),"timings":{**full["timings"],"export_seconds":round(time.perf_counter()-clock,3)}})
+    write_json(out / "manifest.json", manifest)
+    print(json.dumps(manifest, ensure_ascii=False), flush=True)
+    return full
+
+''',
+    'core.cycle_timing': r'''"""Console-only timing; monotonic durations and adaptive forecasts."""
+import time
+import sys
+from collections import deque
+from datetime import datetime, timedelta
+from statistics import median
+from core.collector import ZONE
+
+
+def duration(seconds):
+    seconds=max(0,float(seconds))
+    if seconds<60:
+        return f"{seconds:.1f} с"
+    minutes=int(seconds//60)
+    return f"{minutes} мин {seconds-minutes*60:.1f} с"
+
+
+def local_time():
+    return datetime.now(ZONE)
+
+
+def progress_bar(processed,total,width=24):
+    ratio=min(1,max(0,processed/total)) if total else 1
+    filled=int(ratio*width)
+    bar="="*filled
+    if filled<width:
+        bar+=">"+ "-"*(width-filled-1)
+    return f"[{bar}] {ratio*100:5.1f}%"
+
+
+class CycleTimer:
+    def __init__(self, initial=20, window=5):
+        self.initial=initial
+        self.samples=deque(maxlen=window)
+        self.number=0
+        self.started=None
+        self.expected=None
+        self.units=0
+        self.last_progress=0
+        self.inline=bool(getattr(sys.stdout,"isatty",lambda:False)())
+        self.line_width=0
+
+    def forecast(self,units):
+        comparable=[elapsed*units/count for count,elapsed in self.samples
+                    if count>0 and units>0 and .5<=units/count<=2]
+        if comparable:
+            return median(comparable),"медиана последних успешных циклов с поправкой на число стаканов"
+        return max(3,self.initial*max(1,units)/23668),"начальный ориентир, не замер текущего компьютера"
+
+    def begin(self,units):
+        self.number+=1
+        self.units=units
+        self.expected,source=self.forecast(units)
+        self.started=time.monotonic()
+        self.last_progress=self.started
+        wall=local_time()
+        eta=wall+timedelta(seconds=self.expected)
+        print(f"\n[{wall:%H:%M:%S}] Цикл #{self.number} | стаканов: {units:,} | прогноз: ~{duration(self.expected)} | ожидаемое завершение: {eta:%H:%M:%S} DE",flush=True)
+        print(f"  Основание: {source}.",flush=True)
+        self.show(f"  #{self.number} {progress_bar(0,self.units)} | 0/{self.units:,} | осталось ~{duration(self.expected)}")
+
+    def show(self,line):
+        if self.inline:
+            self.line_width=max(self.line_width,len(line))
+            print("\r"+line.ljust(self.line_width),end="",flush=True)
+        else:
+            print(line,flush=True)
+
+    def end_line(self):
+        if self.inline and self.line_width:
+            print(flush=True)
+            self.line_width=0
+
+    def progress(self,processed,received):
+        now=time.monotonic()
+        if self.started is None or now-self.last_progress<(0.5 if self.inline else 1):
+            return
+        self.last_progress=now
+        elapsed=now-self.started
+        if processed>=self.units:
+            eta="финальная обработка"
+        elif processed>0:
+            remaining=max(0,elapsed*(self.units-processed)/processed)
+            eta="осталось ~"+duration(remaining)
+        elif elapsed<self.expected:
+            eta="осталось ~"+duration(self.expected-elapsed)
+        else:
+            eta="ожидание ответа"
+        self.show(f"  #{self.number} {progress_bar(processed,self.units)} | {processed:,}/{self.units:,} | прошло {duration(elapsed)} | {eta}")
+
+    def finish(self,received,missing,signals,success=True):
+        if self.started is None:
+            return
+        elapsed=time.monotonic()-self.started
+        if success and self.units>0:
+            self.samples.append((self.units,elapsed))
+        self.show(f"  #{self.number} {progress_bar(received,self.units)} | {received:,}/{self.units:,} | факт {duration(elapsed)} | "+("готово" if success else f"неполный цикл, недоступно {missing:,}"))
+        self.end_line()
+        error=elapsed-self.expected
+        sign="+" if error>=0 else "-"
+        label="завершён" if success else "прерван / неполный"
+        print(f"[{local_time():%H:%M:%S}] Цикл #{self.number} {label} | прогноз {duration(self.expected)} | факт {duration(elapsed)} | отклонение {sign}{duration(abs(error))} | получено {received:,} | недоступно {missing:,} | сигналов {signals}",flush=True)
+        if self.samples:
+            avg=sum(v for _,v in self.samples)/len(self.samples)
+            print(f"  Среднее время последних {len(self.samples)} успешных циклов: {duration(avg)}.",flush=True)
+        self.started=None
+''',
+    'core.gamma_live': r'''"""Independent fast Gamma discovery, with conservative reconciliation."""
+import gzip
+import json
+import time
+from datetime import datetime, timezone, timedelta, time as wall_time
+from itertools import islice
+from core.collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now
+
+FAST_SECONDS=15
+HEAD_SECONDS=5
+FULL_SECONDS=600
+
+
+def recent_markets(today,limit=300):
+    """Bounded newest-ID probe. Not an exhaustive catalog."""
+    # The complete fast/full passes cover older IDs and changes to old records.
+    start=datetime.combine(today,wall_time.min,ZONE).astimezone(timezone.utc)
+    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE).astimezone(timezone.utc)
+    rows=islice(pages("markets",{"closed":"false","order":"id","ascending":"false","include_tag":"false",
+        "end_date_min":start.isoformat(),"end_date_max":stop.isoformat()}),limit)
+    markets={};events={}
+    for m in rows:
+        related=m.get("events") or []
+        if local_day(m.get("endDate"))!=today and not (not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))):
+            continue
+        markets[str(m["id"])]=m
+        for e in related:
+            if isinstance(e,dict) and e.get("id") is not None:
+                events[str(e["id"])]=event_meta(e)
+    return markets,events,{},{"recent_probe":len(markets)}
+
+
+def pack(today,raw,kind):
+    m,e,g,s=raw
+    return dict(date=today.isoformat(),markets=m,events=e,event_market_ids=g,sources=s,
+                started_at=utc_now(),finished_at=utc_now(),metadata_cache_hit=kind=="cache",catalog_kind=kind)
+
+
+def load_cache(today,path):
+    try:
+        with gzip.open(path,"rt",encoding="utf-8") as fh:
+            data=json.load(fh)
+        if data.get("schema")==1 and data.get("date")==today.isoformat():
+            age=time.time()-data["collected_at"]
+            if 0<=age<=600:
+                return pack(today,data["data"],"cache")
+    except (OSError,ValueError,TypeError,KeyError):
+        pass
+    return None
+
+
+def save_cache(data,path):
+    # Save the reconciled catalog, not only the bounded newest-ID probe.
+    path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(".gamma.tmp")
+    with gzip.open(tmp,"wt",encoding="utf-8",compresslevel=1) as fh:
+        json.dump({"schema":1,"date":data["date"],"collected_at":time.time(),
+                   "data":[data[k] for k in ("markets","events","event_market_ids","sources")]},
+                  fh,ensure_ascii=False,separators=(",",":"))
+    tmp.replace(path)
+
+
+def merge(old,new):
+    kind=new["catalog_kind"]
+    scan=new.get("started_at",new["finished_at"])
+    same=old is not None and old["date"]==new["date"]
+    markets=dict(old["markets"]) if same else {}
+    events=dict(old["events"]) if same else {}
+    members=dict(old["event_market_ids"]) if same else {}
+    # Use the beginning of each scan as a conservative observation version.
+    # A slow older scan cannot replace a record updated by a newer scan.
+    if kind in ("full","fast"):
+        for mid,m in list(markets.items()):
+            if mid in new["markets"] or m.get("_gamma_seen_at","")>scan:
+                continue
+            raw=m.get("endDate");day=local_day(raw)
+            if kind=="full":
+                # Complete wide pass did not contain this record.
+                markets.pop(mid,None)
+            elif isinstance(raw,str) and len(raw)>10 and day and day.isoformat()==new["date"]:
+                markets[mid]={**m,"acceptingOrders":False,"_fast_absent":True,"_gamma_seen_at":scan}
+    for mid,m in new["markets"].items():
+        previous=markets.get(mid,{})
+        if previous.get("_gamma_seen_at","")>scan:
+            continue
+        merged={**previous,**m,"_gamma_seen_at":scan}
+        # A partial Gamma response may omit event relation data: keep the
+        # already known relation unless a response explicitly supplies it.
+        if not m.get("events") and previous.get("events"):
+            merged["events"]=previous["events"]
+        merged.pop("_fast_absent",None)
+        markets[mid]=merged
+    # Group membership from a head probe is never authoritative. Keep the
+    # most recently scanned complete event group separately.
+    versions=dict(old.get("_event_versions",{})) if same else {}
+    for eid,e in new["events"].items():
+        if kind=="head" and eid in members:
+            continue
+        if versions.get(eid,"")<=scan:
+            events[eid]={**events.get(eid,{}),**e}
+            if eid in new["event_market_ids"]:
+                members[eid]=new["event_market_ids"][eid]
+                versions[eid]=scan
+    return {**new,"markets":markets,"events":events,"event_market_ids":members,
+            "_event_versions":versions,
+            "sources":{**(old.get("sources",{}) if same else {}),**new.get("sources",{})}}
+''',
+    'core.market_status': r'''"""Market availability shared by all arbitrage strategies."""
+from datetime import datetime
+
+def parse_time(value):
+    try:
+        dt=datetime.fromisoformat(str(value).replace("Z","+00:00"))
+        return dt if dt.tzinfo else None
+    except (ValueError,TypeError):
+        return None
+
+
+def is_game(m):
+    return bool(m.get("sportsMarketType") or m.get("gameId") or m.get("gameStartTime") or
+                any(e.get("gameId") or e.get("startTime") and e.get("teams") for e in m.get("events") or []))
+
+
+def game_state(m):
+    events=[e for e in m.get("events") or [] if e.get("gameId") or e.get("startTime") and e.get("teams")]
+    # Use the newest observation; when equal prefer an explicitly ended game.
+    return max(events,key=lambda e:(str(e.get("updatedAt") or ""),e.get("ended") is True),default={})
+
+
+def market_open(m,now,expiry):
+    if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True:
+        return False
+    if is_game(m):
+        e=game_state(m)
+        if e.get("ended") is True:
+            return False
+        # The scheduled kickoff is not the closing time of an order book.
+        # A match without status may still be tradable; late entry is stricter.
+        if e.get("live") is True or parse_time(m.get("gameStartTime") or e.get("startTime")):
+            return True
+    return expiry is None or expiry>now
+
+''',
+    'core.report_layout': r'''"""One public arbitrage report; preserve older reports in a technical archive."""
 FILES=("arbitrage.txt",)
 OLD_PUBLIC=("01_arbitrage.txt","02_market_making.txt","03_late_entry.txt",
             "01_intra_market.txt","02_combinatorial.txt","03_multi_outcome.txt",
@@ -1913,6 +1857,68 @@ def technical_dir(out):
                     dst=archive/(str(n)+"_"+name);n+=1
                 src.replace(dst)
     return t
+''',
+    '_polymarket_entrypoint': r'''"""Default: continuous event-driven scanner; --step for manual search; --once for CI."""
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from core.collector import export, local_day, token_ids, quote, CACHE_SECONDS
+from core.cycle_timing import duration, local_time
+
+DEFAULT_OUTPUT=Path(__file__).resolve().parent/"polymarket-data"
+
+
+def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_limit=8000, cache_seconds=CACHE_SECONDS, compact=False):
+    if snapshot_only:
+        export(Path(output).resolve(),cache_seconds=cache_seconds,compact=compact)
+    else:
+        from arbitrage.intra_market.realtime import loop
+        loop(Path(output).resolve(),0,cache_seconds,once=True,compact=compact,
+             live_seconds=live_seconds,live_limit=live_limit)
+
+
+def main(argv=None):
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--output",type=Path,default=DEFAULT_OUTPUT)
+    p.add_argument("--history",type=Path,help="Legacy workflow history argument; SQLite is authoritative")
+    mode=p.add_mutually_exclusive_group()
+    mode.add_argument("--once",action="store_true",help="One full scan and exit")
+    mode.add_argument("--continuous",action="store_true",help="Continuous event-driven scanner (default)")
+    mode.add_argument("--step",action="store_true",help="Manual Enter-gated search")
+    mode.add_argument("--interval",type=float,default=None,help="Catalog refresh interval in seconds")
+    p.add_argument("--snapshot-only",action="store_true")
+    p.add_argument("--live-seconds",type=int,default=0,help="Maximum initial WebSocket scan seconds in --once mode")
+    p.add_argument("--live-limit",type=int,default=8000)
+    p.add_argument("--cache-seconds",type=int,default=CACHE_SECONDS)
+    p.add_argument("--compact",action="store_true",help="Omit per-market files in --once; continuous mode is compact")
+    a=p.parse_args(argv)
+    import math
+    if a.interval is not None and (not math.isfinite(a.interval) or a.interval<0):
+        p.error("--interval must be finite and nonnegative")
+    if not 0<=a.cache_seconds<=600 or not 0<=a.live_seconds<=3600 or not 2<=a.live_limit<=8000:
+        p.error("invalid cache or live observation limits")
+    if a.live_seconds and (a.snapshot_only or not a.once):
+        p.error("--live-seconds requires --once and analysis")
+    if a.once or a.snapshot_only:
+        run_once(a.output,a.history,a.snapshot_only,a.live_seconds,a.live_limit,a.cache_seconds,a.compact)
+    else:
+        from arbitrage.intra_market.realtime import loop
+        if a.step:
+            loop(a.output.resolve(),0,a.cache_seconds,step=True)
+        elif a.continuous or a.interval is not None:
+            loop(a.output.resolve(),a.interval or 0,a.cache_seconds,continuous=True)
+        else:
+            loop(a.output.resolve(),0,a.cache_seconds)
+    return 0
+
+
+if __name__=="__main__":
+    for stream in (sys.stdout,sys.stderr):
+        if hasattr(stream,"reconfigure"):
+            stream.reconfigure(encoding="utf-8",errors="replace")
+    raise SystemExit(main())
 ''',
 }
 
