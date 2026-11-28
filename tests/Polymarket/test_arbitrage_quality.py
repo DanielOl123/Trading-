@@ -54,7 +54,7 @@ class ArbitrageQualityTests(unittest.TestCase):
         self.assertEqual(len(gs[0]["states"]),13)
         self.assertTrue(all(all(a>=b for a,b in zip(s,s[1:])) for s in gs[0]["states"]))
 
-    def test_packaged_runtime_all_three_reports(self):
+    def test_packaged_runtime_arbitrage_report(self):
         root=Path(__file__).resolve().parents[2]
         script=r"""
 import runpy,sys, tempfile, time
@@ -87,13 +87,12 @@ with tempfile.TemporaryDirectory() as d:
     r=Research(Path(d))
     try:
         r.configure(data)
-        for ago in (840,660,480,300,120):
-            r.hist["30"].append((now.timestamp()-ago,.40,.50,100.,100.,10000.))
         with patch("realtime.get_books",side_effect=fake):
             scan_cycle(r,CycleTimer(),wait_optimizer=True)
-        for name in ("01_arbitrage.txt","02_market_making.txt","03_late_entry.txt"):
+        for name in ("arbitrage.txt",):
             body=(Path(d)/name).read_text(encoding="utf-8-sig")
             assert "Показано: 0/10" not in body,name
+            assert all(x in body for x in ("ВНУТРИРЫНОЧНЫЙ","КОМБИНАТОРНЫЙ","МУЛЬТИ-ИСХОДНЫЙ")),name
         diag=r.diagnostics()
         assert diag["assessed"]==diag["structures"] and diag["currently_valid_basic"]>=1,diag
         assert not diag["multi_errors"],diag

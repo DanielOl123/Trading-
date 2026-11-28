@@ -88,43 +88,16 @@ def audit(data):
         errors=[]
         for row in rows:
             if row.get("manual_only"):
-                if name not in ("01_arbitrage.txt","03_late_entry.txt") or any(row.get(k) is not None for k in ("profit","capital","roi","fees")):
+                if name!="arbitrage.txt" or any(row.get(k) is not None for k in ("profit","capital","roi","fees")):
                     errors.append({"title":row["title"],"reason":"manual group incorrectly presented as calculated profit"})
                 continue
             profit,capital,roi=map(D,(row["profit"],row["capital"],row["roi"]))
             if not (profit>0 and capital>0 and abs(roi-profit/capital*100)<D("0.000001")):
                 errors.append({"title":row["title"],"reason":"ROI/capital/profit"})
-            if name=="01_arbitrage.txt":continue
-            mid=row["ids"][0];t=row["tokens"][0]
-            m=markets[mid];qprice=best(books.get(t,{}),"asks")
-            if name=="02_market_making.txt":
-                bid=best(books.get(t,{}),"bids")
-                tick=D(str(books.get(t,{}).get("book",{}).get("tick_size") or 0))
-                buy,sell,q=map(D,(row["maker_buy"],row["maker_sell"],row["maker_qty"]))
-                if not bid or not qprice or tick<=0 or buy!=bid[0]+tick or sell!=qprice[0]-tick or not buy<sell or q>min(bid[1],qprice[1]) or D(row["fees"])!=0 or capital!=q*buy or profit!=q*(sell-buy):
-                    errors.append({"title":row["title"],"reason":"maker quote/depth/capital/profit"})
-                continue
-            match=re.search(r"Купить(?: сейчас)? ([0-9.]+) × .*? по ([0-9.]+)¢",row["lines"][0])
-            if not match or not qprice:
-                errors.append({"title":row["title"],"reason":"missing entry price"});continue
-            q,p=D(match[1]),D(match[2])/100
-            f=fees(m,p)
-            if f is None or p!=qprice[0] or q>qprice[1] or abs(capital-q*(p+f))>D("0.000001"):
-                errors.append({"title":row["title"],"reason":"entry price/depth/capital"})
-            if name=="03_late_entry.txt":
-                bid=best(books.get(t,{}),"bids")
-                if not bid or not D(".90")<=(bid[0]+p)/2<=D(".98"):
-                    errors.append({"title":row["title"],"reason":"pre-fee midpoint outside 90–98%"})
-                if row.get("evidence_kind")!="fact" or D(row.get("probability","0"))!=1 or abs(profit-(q-capital))>D("0.000001"):
-                    errors.append({"title":row["title"],"reason":"late payout"})
-            else:
-                exit_match=re.search(r"по ([0-9.]+)¢",row["lines"][1])
-                if exit_match:
-                    target=D(exit_match[1])/100;sf=fees(m,target)
-                    if sf is None or abs(profit-(q*(target-sf)-capital))>D("0.000001"):
-                        errors.append({"title":row["title"],"reason":"swing exit/profit"})
+            if name!="arbitrage.txt":
+                errors.append({"title":row["title"],"reason":"unexpected report"})
         rows_report[name]={"rows":len(rows),"errors":errors}
-    return {"as_of":data["finished_at"],"scope":"independent binary and standard Negative Risk top-of-book on final fresh observations; not proof of simultaneous execution; no independent LP or exhaustive logical/maker ranking",
+    return {"as_of":data["finished_at"],"scope":"independent binary and standard Negative Risk top-of-book on final fresh observations; not proof of simultaneous execution; no independent LP or exhaustive logical ranking",
             "checks":dict(result),"positive_examples":examples,"published_rows":rows_report,"bot":data["arbitrage"]}
 
 if __name__=="__main__":

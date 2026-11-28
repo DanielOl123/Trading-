@@ -3,41 +3,40 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from datetime import datetime,timezone,timedelta
-from realtime import Research,WatchList,late_plan,utc_now
+from realtime import Research,WatchList,basket,utc_now
 
-def books(t,p,bid):
+def books(p,q):
     stamp=utc_now()
-    return {t:{"requested_at":stamp,"received_at":stamp,"book":{"asks":[{"price":p,"size":"100"}],
-              "bids":[{"price":bid,"size":"100"}],"min_order_size":"5"}}}
+    return {t:{"requested_at":stamp,"received_at":stamp,"book":{"asks":[{"price":v,"size":"100"}],
+              "bids":[{"price":".10","size":"100"}],"min_order_size":"5"}} for t,v in (("10",p),("11",q))}
 
 class WatchTests(unittest.TestCase):
-    def test_selected_late_updates_then_disappears_without_replacement(self):
+    def test_selected_arbitrage_updates_then_disappears_without_replacement(self):
         now=datetime.now(timezone.utc)
-        markets={i:{"id":i,"question":"Market "+i,"endDate":(now+timedelta(minutes=30)).isoformat(),
-                   "closed":False,"acceptingOrders":True,"clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],
-                   "feesEnabled":False,"volume24hr":"100"} for i in ("1","2")}
+        markets={"1":{"id":"1","question":"Market 1","endDate":(now+timedelta(minutes=30)).isoformat(),
+                   "closed":False,"acceptingOrders":True,"clobTokenIds":["10","11"],"outcomes":["Yes","No"],
+                   "feesEnabled":False,"volume24hr":"100"}}
         data={"date":now.date().isoformat(),"markets":markets,"events":{},"event_market_ids":{}}
         with tempfile.TemporaryDirectory() as d:
             r=Research(Path(d))
             try:
                 r.configure(data)
-                initial=books("10",".95",".93")
-                row=late_plan(markets["1"],"10","Yes",initial["10"]["book"],[],now)
-                row["ids"]=("1",)
-                r.last_rows=([],[],[row]);r.last_diag={}
+                b=books(".40",".40")
+                i=next(i for i,s in enumerate(r.specs) if s[3]=="Buy")
+                row=basket(r.specs[i],b,markets)
+                r.books.update(b);r.confirmed[i]=(row,b)
+                r.last_rows=([row],);r.last_diag={}
                 w=WatchList(r)
                 try:
-                    with patch("realtime.watch_metadata",return_value=(set(),set())), \
-                         patch("realtime.watch_books",side_effect=[books("10",".94",".92"),books("10",".89",".87")]) as fetch:
+                    with patch("realtime.watch_metadata",return_value=(set(),set())), patch("realtime.watch_books",side_effect=[books(".42",".40"),books(".70",".40")]) as fetch:
                         w.refresh()
-                        self.assertEqual(len(r.last_rows[2]),1)
-                        self.assertIn("94¢",r.last_rows[2][0]["lines"][0])
+                        self.assertEqual(len(r.last_rows[0]),1)
+                        self.assertIn("42¢"," ".join(r.last_rows[0][0]["lines"]))
                         w.refresh()
-                        self.assertFalse(r.last_rows[2])
+                        self.assertFalse(r.last_rows[0])
                         self.assertEqual(w.removed,1)
                         w.refresh()
                         self.assertEqual(fetch.call_count,2)
-                        self.assertTrue(all(call.args[0]==("10",) for call in fetch.call_args_list))
                 finally:
                     w.close()
             finally:
