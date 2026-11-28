@@ -1,106 +1,69 @@
 {
-  "as_of": "2026-11-28T17:18:08.945047+00:00",
-  "scope": "independent binary and standard Negative Risk top-of-book on final fresh observations; not proof of simultaneous execution; no independent LP or exhaustive logical ranking",
+  "as_of": "2026-11-28T17:20:59.456169+00:00",
+  "scope": "independent intra-market full-set top-of-book on final fresh observations; not proof of simultaneous execution",
   "checks": {
-    "binary_asks_total": 18468,
-    "binary_asks_priced": 4509,
-    "binary_bids_total": 18468,
-    "binary_bids_priced": 4510,
-    "binary_asks_stale_or_missing": 12413,
-    "binary_bids_stale_or_missing": 12413,
-    "binary_asks_empty_side": 1546,
-    "binary_bids_empty_side": 1545,
-    "neg_risk_yes_total": 424,
-    "neg_risk_yes_stale_or_missing": 412,
-    "neg_risk_no_total": 79319,
-    "neg_risk_no_stale_or_missing": 78204,
-    "neg_risk_no_priced": 596,
-    "neg_risk_yes_priced": 11,
-    "neg_risk_no_empty_side": 519,
-    "neg_risk_yes_empty_side": 1
+    "binary_asks_total": 18360,
+    "binary_asks_stale_or_missing": 29,
+    "binary_bids_total": 18360,
+    "binary_bids_stale_or_missing": 29,
+    "binary_asks_priced": 9477,
+    "binary_bids_priced": 9478,
+    "binary_asks_empty_side": 8854,
+    "binary_bids_empty_side": 8853
   },
   "positive_examples": [],
   "published_rows": {
     "arbitrage.txt": {
-      "rows": 10,
+      "rows": 0,
       "errors": []
     }
   },
   "bot": {
     "websocket": {
-      "delivered": 42411,
+      "delivered": 22022,
       "connections": 8,
       "connected": 8,
-      "messages": 58083,
-      "book": 4052,
-      "book_updates": 75101,
-      "invalidated": 178,
-      "price_change": 44997,
-      "coalesced": 32620,
-      "best_bid_ask": 9002,
-      "last_trade_price": 27,
-      "new_market": 5,
+      "messages": 25653,
+      "book": 4036,
+      "book_updates": 35563,
+      "invalidated": 84,
+      "best_bid_ask": 3572,
+      "price_change": 18026,
+      "coalesced": 13367,
+      "last_trade_price": 19,
       "subscribed": 4000,
       "tokens_seen": 4000,
-      "pending": 32,
+      "pending": 148,
       "errors": [],
       "limit": 4000,
-      "processed": 24256,
+      "processed": 18729,
       "candidates": 0,
-      "lag_p95_ms": 149.48
+      "lag_p95_ms": 277.66
     },
     "cycle": 1,
     "complete": true,
-    "structures": 117299,
-    "assessed": 117299,
-    "checked": 117299,
+    "structures": 36720,
+    "assessed": 36720,
+    "checked": 36720,
     "not_yet_assessed": 0,
     "candidates": 0,
     "confirmed": 0,
     "disappeared": 0,
     "currently_valid_basic": 0,
-    "currently_valid_multi": 0,
     "families": {
-      "Полный набор": 18468,
-      "Полный набор (Split)": 18468,
-      "Negative Risk: все YES": 424,
-      "Negative Risk: все NO": 424,
-      "Negative Risk: NO-набор": 78895,
-      "Вложенные события": 620
+      "Полный набор": 18360,
+      "Полный набор (Split)": 18360
     },
     "checked_families": {
-      "Полный набор": 18468,
-      "Полный набор (Split)": 18468,
-      "Negative Risk: все YES": 424,
-      "Negative Risk: все NO": 424,
-      "Negative Risk: NO-набор": 78895,
-      "Вложенные события": 620
+      "Полный набор": 18360,
+      "Полный набор (Split)": 18360
     },
     "candidate_families": {},
     "priority_books": 200,
     "reasons": {
-      "нет котировки": 89631,
-      "после комиссии нет прибыли": 27668
+      "после комиссии нет прибыли": 19013,
+      "нет котировки": 17707
     },
-    "verification_events": {},
-    "multi": {
-      "группа требует ручной проверки": 628,
-      "нет положительного LP-решения": 418,
-      "нет исполнимых инструментов/комиссий": 10
-    },
-    "multi_progress": {
-      "run": 1,
-      "total": 1056,
-      "assessed": 1056,
-      "finished": true
-    },
-    "solver": {
-      "python": "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
-      "python_version": "3.12.16",
-      "numpy": "2.5.5",
-      "scipy": "1.18.1",
-      "ok": true
-    },
-    "multi_errors": []
+    "verification_events": {}
   }
 }
