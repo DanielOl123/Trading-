@@ -40,7 +40,7 @@ class StreamTests(unittest.TestCase):
     def test_ws_candidate_and_disconnect(self):
         now=datetime.now(timezone.utc)
         m={"id":"1","question":"Test","closed":False,"acceptingOrders":True,"endDate":(now+timedelta(hours=1)).isoformat(),
-           "clobTokenIds":["10","11"],"outcomes":["Yes","No"],"feesEnabled":False,"orderMinSize":5,"liquidityNum":10001}
+           "clobTokenIds":["10","11"],"outcomes":["Yes","No"],"feesEnabled":False,"orderMinSize":5,"liquidityNum":10001,"volume24hr":10001}
         with TemporaryDirectory() as d:
             r=Research(Path(d))
             try:
@@ -86,3 +86,31 @@ class StreamTests(unittest.TestCase):
         self.assertNotIn("10",state.books)
         state.apply(book("10"))
         self.assertEqual(set(state.books),{"10","11"})
+
+    def test_warmup_delta_is_provisional_until_ws_snapshot(self):
+        state=StreamBooks(["10"],{"10":book("10")})
+        self.assertIn("10",state.books)
+        self.assertIn("10",state.provisional)
+        event={"event_type":"price_change","timestamp":utc_now(),"price_changes":[
+            {"asset_id":"10","side":"SELL","price":".45","size":"50","best_ask":".45","best_bid":".40"}]}
+        self.assertFalse(state.apply(event)[0])
+        self.assertIn("10",state.apply(book("10"))[0])
+        self.assertNotIn("10",state.provisional)
+        event["timestamp"]=utc_now()
+        self.assertIn("10",state.apply(event)[0])
+
+    def test_warmup_batch_once_and_missing_tokens(self):
+        from live import warmup_books
+        from unittest.mock import MagicMock
+        def post(url,json,timeout):
+            response=MagicMock()
+            response.__enter__.return_value=response
+            response.json.return_value=[book(x["token_id"]) for x in json if x["token_id"]!="101"]
+            return response
+        with patch("live.session") as session:
+            session.return_value.post.side_effect=post
+            books,errors=warmup_books([str(i) for i in range(220)])
+            self.assertEqual(len(books),219)
+            self.assertNotIn("101",books)
+            self.assertFalse(errors)
+            self.assertEqual(session.return_value.post.call_count,3)
