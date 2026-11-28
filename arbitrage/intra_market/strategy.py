@@ -8,24 +8,19 @@ from datetime import datetime, timezone
 from decimal import Decimal as D, ROUND_DOWN
 from pathlib import Path
 from core.collector import ZONE, token_ids, utc_now, collect_markets, save_snapshot, GAMMA, session, throttle
-from arbitrage.intra_market.analyzer import specs, names, end, levels, fee, num, volume, link, stamp
-from arbitrage.intra_market.dynamics import database, ingest
+from intra_market.calculator import specs, names, end, levels, fee, num, volume, link, stamp
+from intra_market.dynamics import database, ingest
 from core.market_status import market_open,is_game
 from core.report_layout import FILES,technical_dir
 from core.cycle_timing import CycleTimer,duration,progress_bar
 from core.gamma_live import pack,load_cache,save_cache,merge,FULL_SECONDS
-from arbitrage.intra_market.arb_sync import edge,net_terms,ws_pair,fresh_ws,TTL_NS,MAX_SKEW_NS
-from arbitrage.intra_market.live import RealtimeFeed,STREAM_DEFAULT,warmup_books
+from intra_market.validator import edge,net_terms,ws_pair,fresh_ws,TTL_NS,MAX_SKEW_NS
+from intra_market.live import RealtimeFeed,STREAM_DEFAULT,warmup_books
 
 ZERO=D(0)
 STEP=D("0.01")
-REPORT_LIMIT=10
-METADATA_TTL=180
-MIN_LIQUIDITY=D(10000)
-MIN_VOLUME24=D(10000)
-SCAN_SECONDS=45
-REPORT_SECONDS=.05
-STATS_SECONDS=1
+from config import (REPORT_LIMIT, METADATA_TTL, MIN_LIQUIDITY, MIN_VOLUME24, SCAN_SECONDS,
+                    REPORT_SECONDS, STATS_SECONDS, TTL_MS, MAX_PAIR_SKEW_MS, MAX_SOURCE_AGE_MS)
 
 def quantity(x):
     return max(ZERO,x).quantize(STEP,rounding=ROUND_DOWN)
@@ -291,7 +286,7 @@ class Research:
                     "candidates":len(self.candidates),"currently_valid_basic":len(self.confirmed),
                     "http_warmup_books":len(self.warm),"http_warmup_errors":self.warm_errors[:5],"ws_updates":self.tick_count,
                     "pair_calculation_p95_ms":self.latency_stats[0],
-                    "ttl_ms":200,"pair_skew_ms":200,"source_age_ms":300,
+                    "ttl_ms":TTL_MS,"pair_skew_ms":MAX_PAIR_SKEW_MS,"source_age_ms":MAX_SOURCE_AGE_MS,
                     "receive_to_calculation_p95_ms":self.latency_stats[1],
                     "reasons":dict(self.reasons),"websocket":self.feed.stats() if self.feed else {}}
 
@@ -299,10 +294,10 @@ class Research:
         lines=["ВНУТРИРЫНОЧНЫЙ АРБИТРАЖ — WebSocket",
                f"Обновлено: {now_utc().astimezone(ZONE):%d.%m.%Y %H:%M:%S.%f} DE | {self.status}",
                f"Taker. TOP-{REPORT_LIMIT} по объёму 24 ч; Показано: {len(rows)}/{REPORT_LIMIT}. Без фиксированного лимита капитала.",
-               "HTTP-прогрев не является подтверждением; только актуальные стаканы WebSocket. Возраст каждой стороны и разница между ними ≤200 мс; возраст события биржи ≤300 мс.",
+               f"HTTP-прогрев не является подтверждением; только актуальные стаканы WebSocket. Возраст каждой стороны ≤{TTL_MS} мс; разница ≤{MAX_PAIR_SKEW_MS} мс; возраст события биржи ≤{MAX_SOURCE_AGE_MS} мс.",
                "Это моментальный снимок, не гарантия исполнения. Комиссии по feeSchedule; сеть, округление и движение цен не учтены.",
                "",
-               f"Gamma: {diag.get('catalog_markets',0):,} рынков | выбрано {diag.get('subscribed_markets',0):,} | liquidity и volume24hr > $10,000",
+               f"Gamma: {diag.get('catalog_markets',0):,} рынков | выбрано {diag.get('subscribed_markets',0):,} | liquidity > ${MIN_LIQUIDITY:,}, volume24hr > ${MIN_VOLUME24:,}",
                f"HTTP-прогрев: {diag.get('http_warmup_books',0):,} стаканов (не сигналы)",
                live_status(diag,diag.get("subscribed_tokens",0)),
                f"Проверено направлений: {diag.get('checked',0):,}/{diag.get('structures',0):,} | p95 от тика до расчёта положительной позиции: {format_ms(diag.get('receive_to_calculation_p95_ms'))}",
@@ -505,7 +500,7 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
     try:
         r.publish(force=True)
         catalog=load();r.configure(catalog);save_cache(catalog,cache)
-        print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов | liquidity > $10,000 | volume24hr > $10,000",flush=True)
+        print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов | liquidity > ${MIN_LIQUIDITY:,} | volume24hr > ${MIN_VOLUME24:,}",flush=True)
         # One bounded HTTP warmup before starting streams; provisional depth
         # never enters Research.confirmed until a full WS snapshot arrives.
         startup_warmup(r,timer)

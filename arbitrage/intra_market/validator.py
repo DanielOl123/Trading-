@@ -1,6 +1,6 @@
 """Atomic request grouping and diagnostics for research only."""
 from decimal import Decimal as D
-from arbitrage.intra_market.analyzer import levels, fee, num, stamp
+from intra_market.calculator import levels, fee, num, stamp
 
 ZERO=D(0)
 
@@ -41,9 +41,11 @@ def edge(spec,books,markets,cache=None):
 
 
 # Local receipt time is monotonic, never refreshed by a read or a heartbeat.
-TTL_NS=200_000_000
-MAX_SKEW_NS=200_000_000
-MAX_SOURCE_LAG_NS=300_000_000
+from config import TTL_MS, MAX_PAIR_SKEW_MS, MAX_SOURCE_AGE_MS
+
+TTL_NS=TTL_MS*1_000_000
+MAX_SKEW_NS=MAX_PAIR_SKEW_MS*1_000_000
+MAX_SOURCE_LAG_NS=MAX_SOURCE_AGE_MS*1_000_000
 
 def fresh_ws(w,now_ns):
     t=w.get("received_ns")
@@ -64,7 +66,7 @@ def ws_pair(books,tokens,now_ns):
     times=[stamp(w.get("book",{}).get("timestamp")) for w in rows]
     if not all(times):
         return False
-    if (max(times)-min(times)).total_seconds()>.2:
+    if (max(times)-min(times)).total_seconds()>MAX_PAIR_SKEW_MS/1000:
         return False
     for w,t in zip(rows,times):
         wall=w.get("received_wall_ns")

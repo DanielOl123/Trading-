@@ -15,7 +15,8 @@ from zoneinfo import ZoneInfo
 
 GAMMA = "https://gamma-api.polymarket.com"
 GAMMA_WORKERS = 6
-CACHE_SECONDS = 180
+from config import METADATA_TTL
+CACHE_SECONDS = METADATA_TTL
 _LOCAL = threading.local()
 _LOCK = threading.Lock()
 _REQUESTS = {k:deque() for k in ("markets","events")}
@@ -245,7 +246,7 @@ def write_json(path, data):
 
 def export(out,cache_seconds=CACHE_SECONDS,compact=False):
     # Snapshot-only is also WebSocket-only; it uses the same finite cycle.
-    from arbitrage.intra_market.realtime import loop
+    from intra_market.strategy import loop
     return loop(out,ttl=cache_seconds,once=True,compact=compact)
 
 def save_snapshot(out,full,compact=False):

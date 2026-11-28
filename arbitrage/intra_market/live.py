@@ -4,17 +4,12 @@ import time
 import threading
 from collections import Counter
 from decimal import Decimal as D
-from arbitrage.intra_market.analyzer import num,stamp,levels
+from intra_market.calculator import num,stamp,levels
 from core.collector import utc_now,session
 from concurrent.futures import ThreadPoolExecutor,as_completed
 URL="wss://ws-subscriptions-clob.polymarket.com/ws/market"
-STREAM_SHARD=800
-STREAM_CONNECTIONS=10
-STREAM_DEFAULT=STREAM_SHARD*STREAM_CONNECTIONS
-SUBSCRIBE_BATCH=100
-SUBSCRIBE_INTERVAL=.10
-REPAIR_INTERVAL=5
-WARMUP_BATCH=100
+from config import (STREAM_SHARD, STREAM_CONNECTIONS, STREAM_DEFAULT, SUBSCRIBE_BATCH,
+                    SUBSCRIBE_INTERVAL, REPAIR_INTERVAL, WARMUP_BATCH, WARMUP_WORKERS)
 BOOKS_URL="https://clob.polymarket.com/books"
 
 def warmup_books(tokens,progress=None):
@@ -26,7 +21,7 @@ def warmup_books(tokens,progress=None):
         if not isinstance(rows,list):
             raise ValueError("unexpected /books response")
         return {str(b.get("asset_id")):b for b in rows if isinstance(b,dict) and str(b.get("asset_id")) in batch and isinstance(b.get("asks"),list) and isinstance(b.get("bids"),list) and stamp(b.get("timestamp"))}
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ThreadPoolExecutor(max_workers=WARMUP_WORKERS) as pool:
         jobs={pool.submit(fetch,tokens[i:i+WARMUP_BATCH]):tokens[i:i+WARMUP_BATCH] for i in range(0,len(tokens),WARMUP_BATCH)}
         for job in as_completed(jobs):
             try:books.update(job.result())
@@ -133,7 +128,7 @@ class RealtimeFeed:
     """Up to ten connection workers; each outcome pair stays together."""
     def __init__(self,callback,shard=STREAM_SHARD,warm=None):
         if not 2<=shard<=STREAM_SHARD or shard%2:
-            raise ValueError("shard must be even, 2..800")
+            raise ValueError(f"shard must be even, 2..{STREAM_SHARD}")
         self.callback=callback;self.shard=shard
         self.stop=threading.Event();self.lock=threading.Lock()
         self.workers=[];self.sockets={};self.counts=Counter();self.errors=[];self.seen=set();self.snapshots=set();self.sent=set()
