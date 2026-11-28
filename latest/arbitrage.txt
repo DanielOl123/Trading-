@@ -1,8 +1,16 @@
 ﻿ВНУТРИРЫНОЧНЫЙ АРБИТРАЖ — WebSocket
-Обновлено: 28.11.2026 18:45:29.261042 DE | Цикл завершён
+Обновлено: 28.11.2026 18:49:25.094928 DE | Цикл завершён
 Taker. TOP-10 по объёму 24 ч; Показано: 0/10. Без фиксированного лимита капитала.
 HTTP-прогрев не является подтверждением; только актуальные стаканы WebSocket. Возраст каждой стороны и разница между ними ≤200 мс; возраст события биржи ≤300 мс.
 Это моментальный снимок, не гарантия исполнения. Комиссии по feeSchedule; сеть, округление и движение цен не учтены.
-Диагностика: {"catalog_markets": 45597, "eligible_markets": 144, "subscribed_markets": 144, "filtered_markets": 45453, "capacity_or_duplicate_excluded": 0, "duplicate_token_markets": 0, "cycle": 1, "complete": true, "structures": 288, "assessed": 94, "checked": 94, "initial_tokens_seen": 288, "subscribed_tokens": 288, "missing_initial_tokens": 0, "candidates": 0, "currently_valid_basic": 0, "http_warmup_books": 288, "http_warmup_errors": [], "ws_updates": 1160, "pair_calculation_p95_ms": 0.036, "ttl_ms": 200, "pair_skew_ms": 200, "source_age_ms": 300, "receive_to_calculation_p95_ms": null, "reasons": {"stale_or_unsynchronized": 414, "после комиссии нет прибыли": 744, "нет котировки": 2}, "websocket": {"connections": 1, "subscription_frames": 3, "messages": 736, "book_updates": 1160, "invalidated": 0, "subscribed": 288, "connections_configured": 1, "tokens_seen": 288, "initial_snapshots": 288, "subscriptions_sent": 288, "connections_active": 1, "errors": []}}
+
+Gamma: 45,597 рынков | выбрано 144 | liquidity и volume24hr > $10,000
+HTTP-прогрев: 288 стаканов (не сигналы)
+WS 1/1 | [================] 100.0% 288/288 | RAM 288/288 | тики 836 | пары 52/144 | сигналы 0 | p95 проверки 0.026 мс
+Проверено направлений: 104/288 | p95 от тика до расчёта положительной позиции: —
+Разрывы WS: 0 | восстановлений токенов: 0
+Подробные технические счётчики: _technical/arbitrage_diagnostics.json
+
+=== АКТУАЛЬНЫЕ ВОЗМОЖНОСТИ ===
 
 Свежих положительных сценариев нет.
