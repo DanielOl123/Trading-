@@ -187,39 +187,10 @@ def cents(p):
     return f"{p*100:.3f}".rstrip("0").rstrip(".")+"¢"
 ''',
     'arb_sync': r'''"""Atomic request grouping and diagnostics for research only."""
-from collections import Counter
 from decimal import Decimal as D
 from analyzer import levels, fee, num, stamp
-from collector import token_ids
 
 ZERO=D(0)
-
-def pack_batches(markets,priority=(),limit=100,related=()):
-    """Keep binary markets intact; co-locate complete related sets when possible."""
-    seen=set();batches=[];batch=[];assigned=set()
-    def add(mids):
-        nonlocal batch
-        ids=list(dict.fromkeys(t for mid in mids for t in token_ids(markets[mid]) if t not in seen))
-        if not ids:
-            return
-        if len(ids)>limit:
-            raise ValueError("market group exceeds batch limit")
-        if len(batch)+len(ids)>limit:
-            batches.append(batch);batch=[]
-        batch.extend(ids);seen.update(ids);assigned.update(mids)
-    for mids in related:
-        mids=list(dict.fromkeys(mids))
-        if not mids or any(m not in markets or m in assigned for m in mids):
-            continue
-        if len({t for m in mids for t in token_ids(markets[m])})<=limit:
-            add(mids)
-    for mid in dict.fromkeys([*priority,*markets]):
-        if mid in markets and mid not in assigned:
-            add([mid])
-    if batch:
-        batches.append(batch)
-    return batches
-
 
 def net_terms(direction,payout,total,commission):
     """Capital and guaranteed minimum net margin per equal-sized basket."""
@@ -1295,10 +1266,11 @@ import json
 import time
 import threading
 from collections import defaultdict, Counter, deque
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from decimal import Decimal as D, ROUND_DOWN
 from pathlib import Path
-from collector import ZONE, token_ids, utc_now, collect_markets, save_snapshot
+from collector import ZONE, token_ids, utc_now, collect_markets, save_snapshot, GAMMA, session, throttle
 from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
 from dynamics import database, ingest
 from market_status import market_open,is_game
@@ -1418,6 +1390,7 @@ class Research:
         self.verification_log=deque(maxlen=200);self.report_ns=None
         self.last_publish=0
         self.generation=0
+        self.displayed_specs=set()
 
     def configure(self,data,force=False):
         if self.feed:
@@ -1453,6 +1426,8 @@ class Research:
     def on_update(self,received,lost=(),resolved=()):
         # Called by connection workers; no file writes, database or HTTP here.
         with self.lock:
+            if self.allowed is not None:
+                self.expire(time.monotonic_ns())
             dirty=set()
             self.ws_resolved.update(resolved)
             for t in set(lost)|set(resolved):
@@ -1552,23 +1527,31 @@ class Research:
             lines.append("\nСвежих положительных сценариев нет.")
         return "\n".join(lines)+"\n"
 
-    def publish(self,force=False):
+    def publish(self,force=False,freeze_membership=False):
         if not force and time.monotonic()-self.last_publish<REPORT_SECONDS:
             return
         with self.lock:
             now_ns=time.monotonic_ns()
             diag=self.diagnostics(now_ns)
             rows=self.top_rows([r for r,b in self.confirmed.values()]) if self.data else []
+            displayed={id(row) for row in rows}
+            self.displayed_specs={i for i,(row,_) in self.confirmed.items() if id(row) in displayed}
+            if freeze_membership:
+                self.allowed=set(self.displayed_specs)
+                self.confirmed={i:v for i,v in self.confirmed.items() if i in self.allowed}
             self.last_rows=(rows,);self.last_diag=diag;self.last_count=len(rows)
             self.report_ns=now_ns;self.last_report_at=utc_now()
             body=self.render(rows,diag)
         # Disk output is only a display snapshot, never part of quote ingestion.
+        self.write_report(body)
+        self.last_publish=time.monotonic()
+
+    def write_report(self,body):
         p=self.out/FILES[0];tmp=p.with_suffix(".tmp")
         try:
             tmp.write_text(body,encoding="utf-8-sig");tmp.replace(p)
         except PermissionError:
             pass
-        self.last_publish=time.monotonic()
 
     def persist(self):
         if not self.data:
@@ -1589,7 +1572,7 @@ class Research:
         if self.feed:
             self.feed.close();self.feed=None
 
-def scan_cycle(r,timer,seconds=SCAN_SECONDS):
+def scan_cycle(r,timer,seconds=SCAN_SECONDS,freeze_membership=False):
     r.status="Получение начальных стаканов WebSocket"
     r.feed=RealtimeFeed(r.on_update)
     r.feed.start(r.tokens)
@@ -1605,7 +1588,7 @@ def scan_cycle(r,timer,seconds=SCAN_SECONDS):
     with r.lock:
         r.complete=seen==total
         r.status="Цикл завершён" if r.complete else "Цикл завершён; часть начальных стаканов не получена"
-    r.publish(force=True)
+    r.publish(force=True,freeze_membership=freeze_membership)
     timer.finish(seen,total-seen,r.last_count,success=r.complete)
     return started
 
@@ -1616,7 +1599,10 @@ def save_cycle_snapshot(r,output,result,compact=True):
         rows=r.top_rows([a for a,b in r.confirmed.values()])
         books=dict(r.books);data=r.data
         serial=[{k:(str(v) if isinstance(v,D) else v) for k,v in x.items()} for x in rows]
-        snapshot={**data,"schema":2,"timezone":str(ZONE),"started_at":result,"finished_at":utc_now(),
+        r.last_rows=(rows,);r.last_diag=diag;r.last_count=len(rows)
+        r.report_ns=now_ns;r.last_report_at=utc_now()
+        body=r.render(rows,diag)
+        snapshot={**data,"schema":2,"timezone":str(ZONE),"started_at":result,"finished_at":r.last_report_at,
                   "snapshot_monotonic_ns":now_ns,"books":books,"missing_books":sorted(set(r.tokens)-set(books)),
                   "book_errors":r.feed.stats().get("errors",[]) if r.feed else [],
                   "skipped_books":sorted({t for m in data["markets"].values() for t in token_ids(m)}-set(r.tokens)),
@@ -1624,7 +1610,26 @@ def save_cycle_snapshot(r,output,result,compact=True):
                   "final_book_removed":[],"final_reports":{FILES[0]:serial},"resolved_tokens":sorted(r.ws_resolved),
                   "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()],
                   "verification_log":list(r.verification_log)}
+    r.write_report(body)
     save_snapshot(Path(output),snapshot,compact)
+
+def check_watch_metadata(markets):
+    # Gamma only, off the tick path. Missing or changed critical data fails closed.
+    invalid=set()
+    keys=("question","description","resolutionSource","endDate","clobTokenIds","outcomes",
+          "feeSchedule","feesEnabled","orderMinSize","orderPriceMinTickSize")
+    for mid,previous in markets.items():
+        try:
+            throttle("markets")
+            with session().get(f"{GAMMA}/markets/{mid}",timeout=(3,5)) as response:
+                response.raise_for_status()
+                current=response.json()
+            if (not isinstance(current,dict) or str(current.get("id"))!=mid or
+                not eligible(current,now_utc()) or any(current.get(k)!=previous.get(k) for k in keys)):
+                invalid.add(mid)
+        except Exception:
+            invalid.add(mid)
+    return invalid
 
 def await_enter(r):
     ready=threading.Event();answer=[]
@@ -1639,17 +1644,35 @@ def await_enter(r):
             ready.set()
     with r.lock:
         r.expire(time.monotonic_ns())
-        displayed={id(row) for row in r.last_rows[0]}
-        r.allowed={i for i,(row,_) in r.confirmed.items() if id(row) in displayed}
+        if r.allowed is None:
+            r.allowed=set(r.displayed_specs)
+        r.allowed.intersection_update(r.confirmed)
         r.confirmed={i:v for i,v in r.confirmed.items() if i in r.allowed}
         r.status="Наблюдение найденных позиций до Enter"
     threading.Thread(target=keyboard,daemon=True,name="enter-reader").start()
-    while not ready.is_set():
-        # No discovery in this phase; failed/stale candidates are removed.
-        r.publish(force=True)
-        ready.wait(REPORT_SECONDS)
-    if not answer or not answer[0]:
-        raise KeyboardInterrupt
+    pool=ThreadPoolExecutor(max_workers=1);future=None;last_check=time.monotonic()
+    try:
+        while not ready.is_set():
+            if future is not None and future.done():
+                invalid=future.result();future=None
+                with r.lock:
+                    for i in list(r.allowed):
+                        if r.specs[i][1][0][0] in invalid:
+                            r.allowed.discard(i);r.confirmed.pop(i,None)
+            if future is None and time.monotonic()-last_check>=10:
+                with r.lock:
+                    mids={r.specs[i][1][0][0] for i in r.allowed}
+                    markets={mid:dict(r.data["markets"][mid]) for mid in mids}
+                if markets:
+                    future=pool.submit(check_watch_metadata,markets)
+                last_check=time.monotonic()
+            # No discovery in this phase; failed/stale candidates are removed.
+            r.publish(force=True)
+            ready.wait(REPORT_SECONDS)
+        if not answer or not answer[0]:
+            raise KeyboardInterrupt
+    finally:
+        pool.shutdown(wait=False,cancel_futures=True)
 
 def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_seconds=0,live_limit=STREAM_DEFAULT,continuous=False):
     r=Research(output,limit=live_limit)
@@ -1668,17 +1691,21 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
             save_cache(catalog,cache)
             r.configure(catalog)
             print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов, liquidity > $10,000",flush=True)
-            result=scan_cycle(r,timer,seconds=live_seconds or SCAN_SECONDS)
-            r.persist()
+            result=scan_cycle(r,timer,seconds=live_seconds or SCAN_SECONDS,freeze_membership=not once and not continuous)
             if once:
                 save_cycle_snapshot(r,output,result,compact)
+                r.persist()
                 return
             if continuous:
+                r.persist()
                 until=time.monotonic()+interval
                 while time.monotonic()<until:
                     r.publish();time.sleep(.01)
             else:
-                await_enter(r)
+                try:
+                    await_enter(r)
+                finally:
+                    r.persist()
     except (KeyboardInterrupt,EOFError):
         print("\nРабота завершена.",flush=True)
     finally:

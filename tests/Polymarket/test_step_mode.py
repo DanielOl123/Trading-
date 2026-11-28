@@ -17,7 +17,7 @@ class StepModeTests(unittest.TestCase):
                     if order.count("input")==2:raise KeyboardInterrupt
                 enter.side_effect=key
                 loop(Path(d))
-                self.assertEqual(order,["scan","persist","input","scan","persist","input"])
+                self.assertEqual(order,["scan","input","persist","scan","input","persist"])
                 self.assertEqual(catalog.call_count,2)
     def test_once_never_requests_input(self):
         with tempfile.TemporaryDirectory() as d:

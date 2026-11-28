@@ -51,3 +51,14 @@ class WatchTests(unittest.TestCase):
                 r.on_update(w)
                 calc.assert_not_called()
             self.assertFalse(r.confirmed)
+    def test_expired_watch_cannot_revive_before_next_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d));r.configure({"markets":{"1":market("1",20000)}})
+            s=StreamBooks(r.tokens);update(r,s,"1",".40",".40")
+            r.allowed=set(r.confirmed)
+            for _,b in r.confirmed.values():
+                for x in b.values():
+                    x["received_ns"]-=201_000_000
+            update(r,s,"1",".40",".40")
+            self.assertFalse(r.confirmed)
+            self.assertFalse(r.allowed)
