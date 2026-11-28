@@ -217,7 +217,7 @@ def solve_group(g,data,books,pairs,diagnostic=None):
         return None
     if not g["ids"] or not g["states"]:
         return reject("группа требует ручной проверки")
-    if len(g["ids"])>40 or len(g["states"])>1024:
+    if len(g["states"])>1024:
         return reject("превышен размер модели")
     tokens=tuple(t for m in g["ids"] for t in pairs.get(m,()))
     if not tokens or not any(t in books for t in tokens):
@@ -225,7 +225,8 @@ def solve_group(g,data,books,pairs,diagnostic=None):
     # Keep every payout state, but allow available instruments only. A
     # missing unused token must not eliminate a valid mixed-outcome hedge.
     actions=instruments(g,data,books,"Taker",None,pairs)
-    if len(actions)>6000:
+    # Operational memory bound, independent of market volume or number of markets.
+    if len(actions)*len(g["states"])>8_000_000:
         return reject("превышен лимит торговых уровней")
     if not any(a["side"]!="Split" for a in actions):
         return reject("нет исполнимых инструментов/комиссий")
@@ -822,13 +823,16 @@ class Research:
         ranking=("по ближайшему окончанию (для спорта — оставшееся игровое время, не время закрытия торгов), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
         maker=title.startswith("2.")
         late=title.startswith("3.")
+        if title.startswith("1."):
+            ranking="все найденные связки; AUTO по расчётной прибыли, затем MANUAL"
         if late:
             ranking="сначала AUTO по матожиданию на акцию, затем MANUAL по ближайшему окончанию"
         if maker:
             ranking="по чистому спреду заявок; при равенстве — по объёму 24 ч"
         capital_note="Без фиксированного лимита капитала; объём — ориентир по глубине."
+        count_text=(f"Показано: {len(rows)} (без TOP-лимита)" if title.startswith("1.") else f"TOP-{REPORT_LIMIT} {ranking}. Показано: {len(rows)}/{REPORT_LIMIT}")
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
-               f"{'Maker Post-Only' if maker else 'Taker'}. TOP-{REPORT_LIMIT} {ranking}. Показано: {len(rows)}/{REPORT_LIMIT}. {capital_note}",
+               f"{'Maker Post-Only' if maker else 'Taker'}. {count_text}. {capital_note}",
                ("Maker-комиссия 0 по текущим правилам Polymarket; ребейты и внешние расходы исключены. Исполнение не гарантировано." if maker else "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход."),
                f"Котировки старше {MAX_AGE} секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.",extra]
         for i,r in enumerate(rows,1):
@@ -858,7 +862,7 @@ class Research:
             lines.append("\nПоложительных рассчитанных сценариев нет. Ручные группы не являются сигналами гарантированной прибыли.")
         elif not rows:
             lines.append("\nАктуальных положительных сценариев по заданным критериям нет.")
-        elif len(rows)<REPORT_LIMIT:
+        elif not title.startswith("1.") and len(rows)<REPORT_LIMIT:
             lines.append(f"\nПодходящих позиций сейчас {len(rows)}; отсутствующие места не заполняются неактуальными сигналами.")
         return "\n".join(lines)+"\n"
 
@@ -955,8 +959,10 @@ class Research:
                     old=unique.get(k)
                     if old is None or (bool(old["review"]) and not r["review"]):
                         unique[k]=r
-                confirmed=self.top_rows([x for x in unique.values() if not x["review"]])
-                tentative=self.top_rows([x for x in unique.values() if x["review"]])
+                # Arbitrage is not filtered by rolling volume or a top-ten display cap.
+                rank=lambda x:(-x["profit"],-x["roi"],x["title"])
+                confirmed=sorted((x for x in unique.values() if not x["review"]),key=rank)
+                tentative=sorted((x for x in unique.values() if x["review"]),key=rank)
                 manual=[self.manual_candidate(x,*sources[id(x)],now) for x in tentative
                         if tuple(sorted(x["ids"])) not in {tuple(sorted(y["ids"])) for y in confirmed}]
                 manual+=self.manual_groups(now,confirmed+manual)
@@ -964,7 +970,7 @@ class Research:
                 for row in manual:
                     manual_unique.setdefault(tuple(sorted(row["ids"])),row)
                 manual=sorted(manual_unique.values(),key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
-                arb=(confirmed+manual)[:REPORT_LIMIT]
+                arb=confirmed+manual
                 mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)],by_spread=True)
                 late=self.top_late([r for r in self.late.values() if self.valid(r,now)])
             else:
@@ -972,7 +978,7 @@ class Research:
             diag=diag if diag is not None else self.diagnostics(now)
             self.last_rows=(arb,mm,late);self.last_diag=diag;self.last_report_at=now.isoformat()
             texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
-                               "Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Только два режима: AUTO — подтверждённая модель выплат; MANUAL — непроверенные предположения без опубликованной прибыли и ROI. Сначала AUTO, затем MANUAL; внутри категорий — объём 24 ч. Ручные группы не являются сигналами прибыли.\n"+
+                               "Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Только два режима: AUTO — подтверждённая модель выплат; MANUAL — непроверенные предположения без опубликованной прибыли и ROI. Сначала AUTO по прибыли, затем MANUAL; без ограничения TOP-10. Ручные группы не являются сигналами прибыли.\n"+
                                "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),
                    self.render("2. МАРКЕТ-МЕЙКИНГ — Maker Post-Only",mm,now,
                                "Фильтры: рыночный спред ≥5¢, объём 24 ч ≥10000 USD, обе стороны стакана ≥100 акций, диапазон mid за 15 мин ≤5 п.п., до endDate ≥60 мин, без спортивных рынков. Покупка Bid+тик, продажа Ask−тик; только рекомендации.")+self.volatility_text(mm),
@@ -1354,7 +1360,7 @@ class WatchList:
     def publish(self,rows):
         r=self.r;now=now_utc()
         # Re-sort the surviving rows only; no replacement from the full scan.
-        arb=sorted(rows[0],key=lambda x:(bool(x.get("manual_only")),bool(x["review"]),r.volume24(x) is None,-(r.volume24(x) or ZERO),x["title"]))
+        arb=sorted(rows[0],key=lambda x:(bool(x.get("manual_only")),-(x.get("profit") or ZERO),-(x.get("roi") or ZERO),x["title"]))
         mm=r.top_rows(rows[1],by_spread=True);late=r.top_late(rows[2])
         diag={**self.original_diag,"watch":{"round":self.rounds,"initial":self.initial,
                     "remaining":len(self.entries),"visible":len(arb)+len(mm)+len(late),
