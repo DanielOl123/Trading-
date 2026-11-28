@@ -1,4 +1,4 @@
-"""Replay old observed prices and exercise the WS-only scanner in the packaged runtime."""
+"""Replay old observed prices and exercise the WS-only scanner in the independent bot directory."""
 import os
 import subprocess
 import sys
@@ -7,8 +7,8 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal as D
 from tempfile import TemporaryDirectory
-from arbitrage.intra_market.realtime import basket
-from arbitrage.intra_market.analyzer import specs
+from intra_market.strategy import basket
+from intra_market.calculator import specs
 
 
 class ArbitrageQualityTests(unittest.TestCase):
@@ -47,18 +47,16 @@ class ArbitrageQualityTests(unittest.TestCase):
             self.assertIn(direction,("Buy","Sell"))
             self.assertFalse(review)
 
-    def test_packaged_runtime_arbitrage_report(self):
-        root=Path(__file__).resolve().parents[2]
+    def test_independent_runtime_arbitrage_report(self):
+        root=Path(__file__).resolve().parents[1]
         script=r"""
-import runpy,sys, tempfile, time
+import sys, tempfile, time
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from unittest.mock import patch
-runtime=runpy.run_path(sys.argv[1])
-finder=runtime["EmbeddedModules"]()
-sys.meta_path.insert(0,finder)
-from arbitrage.intra_market.realtime import Research
-from arbitrage.intra_market.live import StreamBooks
+sys.path.insert(0,sys.argv[1])
+from intra_market.strategy import Research
+from intra_market.live import StreamBooks
 from core.cycle_timing import CycleTimer
 now=datetime.now(timezone.utc)
 def market(i,minutes):
@@ -91,5 +89,5 @@ with tempfile.TemporaryDirectory() as d:
         env={**os.environ,"PYTHONUTF8":"1","PYTHONIOENCODING":"utf-8"}
         env.pop("PYTHONPATH",None)
         with TemporaryDirectory() as d:
-            result=subprocess.run([sys.executable,"-c",script,str(root/"Polymarket"/"main.py")],cwd=d,env=env,capture_output=True,text=True,encoding="utf-8",timeout=60)
+            result=subprocess.run([sys.executable,"-c",script,str(root)],cwd=d,env=env,capture_output=True,text=True,encoding="utf-8",timeout=60)
         self.assertEqual(result.returncode,0,result.stdout+"\n"+result.stderr)

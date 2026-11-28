@@ -53,7 +53,7 @@ class CycleTimingTests(unittest.TestCase):
         self.assertFalse(any("100.0%" in x for x in lines))
 
     def test_websocket_scan_updates_timer_with_unique_received_tokens(self):
-        from arbitrage.intra_market.realtime import scan_cycle
+        from intra_market.strategy import scan_cycle
         from threading import RLock
         from unittest.mock import MagicMock
         r=MagicMock()
@@ -61,7 +61,7 @@ class CycleTimingTests(unittest.TestCase):
         r.tokens=("a","b","c","d")
         r.seen={"a","b"}
         timer=MagicMock()
-        with patch("arbitrage.intra_market.realtime.RealtimeFeed") as feed:
+        with patch("intra_market.strategy.RealtimeFeed") as feed:
             feed.return_value.stats.return_value={}
             scan_cycle(r,timer,seconds=0)
         timer.begin.assert_called_once_with(4)

@@ -1,6 +1,6 @@
 import unittest
 from decimal import Decimal as D
-from arbitrage.intra_market.analyzer import fee, passive, calc, full_depth
+from intra_market.calculator import fee, passive, calc, full_depth
 
 class AnalyzerTests(unittest.TestCase):
     def setUp(self):

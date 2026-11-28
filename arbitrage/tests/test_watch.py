@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from datetime import datetime,timezone,timedelta
-from arbitrage.intra_market.realtime import Research
-from arbitrage.intra_market.live import StreamBooks
+from intra_market.strategy import Research
+from intra_market.live import StreamBooks
 
 def market(i,liq):
     return {"id":i,"question":"Market "+i,"endDate":(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
@@ -47,7 +47,7 @@ class WatchTests(unittest.TestCase):
             s=StreamBooks(r.tokens)
             w=s.apply(book("10",".40"))[0];w["10"]["received_ns"]-=201_000_000
             w.update(s.apply(book("11",".40"))[0])
-            with patch("arbitrage.intra_market.realtime.basket") as calc:
+            with patch("intra_market.strategy.basket") as calc:
                 r.on_update(w)
                 calc.assert_not_called()
             self.assertFalse(r.confirmed)

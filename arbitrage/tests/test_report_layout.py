@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from core.report_layout import FILES,technical_dir
-from arbitrage.intra_market.realtime import Research
+from intra_market.strategy import Research
 
 class ReportLayoutTests(unittest.TestCase):
     def test_single_report_and_safe_migration(self):

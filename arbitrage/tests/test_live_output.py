@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch,MagicMock
-from arbitrage.intra_market.realtime import coverage,live_status,startup_warmup
+from intra_market.strategy import coverage,live_status,startup_warmup
 
 class LiveOutputTests(unittest.TestCase):
     def test_partial_coverage_and_no_fake_hundred_percent(self):
@@ -17,7 +17,7 @@ class LiveOutputTests(unittest.TestCase):
         r=MagicMock();r.tokens=("a","b");timer=MagicMock()
         def fake(tokens,progress):
             progress(2,1);return {"a":{}},["missing"]
-        with patch("arbitrage.intra_market.realtime.warmup_books",side_effect=fake):
+        with patch("intra_market.strategy.warmup_books",side_effect=fake):
             startup_warmup(r,timer)
         lines=[c.args[0] for c in timer.show.call_args_list]
         self.assertIn("50.0%",lines[-1])
