@@ -4,7 +4,7 @@ import json
 import time
 from datetime import datetime, timezone, timedelta, time as wall_time
 from itertools import islice
-from core.collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now, market_query, on_local_day
+from core.collector import ZONE, pages, local_day, event_meta, collect_markets, utc_now, market_query
 
 FAST_SECONDS=15
 HEAD_SECONDS=5
@@ -19,7 +19,7 @@ def recent_markets(today,limit=300):
     markets={};events={}
     for m in rows:
         related=m.get("events") or []
-        if not on_local_day(m,today):
+        if m.get("closed") is not False or m.get("archived") is True or m.get("acceptingOrders") is False:
             continue
         markets[str(m["id"])]=m
         for e in related:
@@ -38,7 +38,7 @@ def load_cache(today,path):
     try:
         with gzip.open(path,"rt",encoding="utf-8") as fh:
             data=json.load(fh)
-        if data.get("schema")==1 and data.get("date")==today.isoformat():
+        if data.get("schema")==2 and data.get("date")==today.isoformat():
             age=time.time()-data["collected_at"]
             if 0<=age<=600:
                 return pack(today,data["data"],"cache")
@@ -52,7 +52,7 @@ def save_cache(data,path):
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(".gamma.tmp")
     with gzip.open(tmp,"wt",encoding="utf-8",compresslevel=1) as fh:
-        json.dump({"schema":1,"date":data["date"],"collected_at":time.time(),
+        json.dump({"schema":2,"date":data["date"],"collected_at":time.time(),
                    "data":[data[k] for k in ("markets","events","event_market_ids","sources")]},
                   fh,ensure_ascii=False,separators=(",",":"))
     tmp.replace(path)
@@ -71,11 +71,10 @@ def merge(old,new):
         for mid,m in list(markets.items()):
             if mid in new["markets"] or m.get("_gamma_seen_at","")>scan:
                 continue
-            raw=m.get("endDate");day=local_day(raw)
             if kind=="full":
                 # Complete wide pass did not contain this record.
                 markets.pop(mid,None)
-            elif isinstance(raw,str) and len(raw)>10 and day and day.isoformat()==new["date"]:
+            else:
                 markets[mid]={**m,"acceptingOrders":False,"_fast_absent":True,"_gamma_seen_at":scan}
     for mid,m in new["markets"].items():
         previous=markets.get(mid,{})
