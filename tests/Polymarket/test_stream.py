@@ -66,3 +66,23 @@ class StreamTests(unittest.TestCase):
             self.assertEqual([x.kwargs["args"][1] for x in thread.call_args_list],[("0","1","2","3"),("4","5")])
         with self.assertRaises(ValueError):
             RealtimeFeed(lambda *args:None,shard=3)
+
+    def test_initial_snapshot_without_event_type(self):
+        state=StreamBooks(["10"])
+        e=book("10");del e["event_type"]
+        rows,lost,_=state.apply(e)
+        self.assertIn("10",rows)
+        self.assertEqual(state.snapshots,{"10"})
+        self.assertFalse(lost)
+
+    def test_inconsistent_token_does_not_invalidate_other_book(self):
+        state=StreamBooks(["10","11"])
+        state.apply(book("10"));state.apply(book("11"))
+        e={"event_type":"price_change","timestamp":utc_now(),"price_changes":[
+            {"asset_id":"10","side":"BUY","price":".40","size":"2","best_bid":".41","best_ask":".45"}]}
+        _,lost,_=state.apply(e)
+        self.assertEqual(lost,{"10"})
+        self.assertIn("11",state.books)
+        self.assertNotIn("10",state.books)
+        state.apply(book("10"))
+        self.assertEqual(set(state.books),{"10","11"})

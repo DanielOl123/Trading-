@@ -865,6 +865,9 @@ URL="wss://ws-subscriptions-clob.polymarket.com/ws/market"
 STREAM_SHARD=2000
 STREAM_CONNECTIONS=5
 STREAM_DEFAULT=STREAM_SHARD*STREAM_CONNECTIONS
+SUBSCRIBE_BATCH=100
+SUBSCRIBE_INTERVAL=.10
+REPAIR_INTERVAL=3
 
 def parse_message(raw):
     try:
@@ -876,7 +879,7 @@ def parse_message(raw):
 class StreamBooks:
     """A connection-local order book. Deltas contain absolute level sizes."""
     def __init__(self,tokens):
-        self.tokens=set(tokens);self.books={};self.times={}
+        self.tokens=set(tokens);self.books={};self.times={};self.snapshots=set()
         self.resolved=set()
 
     def apply(self,e,received_ns=None,received_wall_ns=None):
@@ -885,6 +888,8 @@ class StreamBooks:
         if not isinstance(e,dict):
             return {},set(),set()
         kind=e.get("event_type")
+        if kind is None and e.get("asset_id") is not None and isinstance(e.get("asks"),list) and isinstance(e.get("bids"),list):
+            kind="book"
         if kind=="market_resolved":
             gone=self.tokens&set(map(str,e.get("assets_ids") or []))
             self.resolved.update(gone)
@@ -902,7 +907,7 @@ class StreamBooks:
             if valid(t) and isinstance(e.get("asks"),list) and isinstance(e.get("bids"),list):
                 b={k:v for k,v in e.items() if k not in ("asks","bids")}
                 b.update({side:{p:q for p,q in levels(e,side)} for side in ("asks","bids")})
-                self.books[t]=b;self.times[t]=moment;changed.add(t)
+                self.books[t]=b;self.times[t]=moment;changed.add(t);self.snapshots.add(t)
         elif kind=="price_change":
             expected={}
             for c in e.get("price_changes") or []:
@@ -958,7 +963,7 @@ class RealtimeFeed:
             raise ValueError("shard must be even, 2..2000")
         self.callback=callback;self.shard=shard
         self.stop=threading.Event();self.lock=threading.Lock()
-        self.workers=[];self.sockets={};self.counts=Counter();self.errors=[];self.seen=set()
+        self.workers=[];self.sockets={};self.counts=Counter();self.errors=[];self.seen=set();self.snapshots=set();self.sent=set()
         self.tokens=()
 
     def start(self,tokens):
@@ -973,7 +978,8 @@ class RealtimeFeed:
     def stats(self):
         with self.lock:
             return {**self.counts,"subscribed":len(self.tokens),"connections_configured":len(self.workers),
-                    "tokens_seen":len(self.seen),"errors":self.errors[-5:]}
+                    "tokens_seen":len(self.seen),"initial_snapshots":len(self.snapshots),"subscriptions_sent":len(self.sent),
+                    "connections_active":len(self.sockets),"errors":self.errors[-5:]}
 
     def _worker(self,idx,tokens):
         import websocket
@@ -988,10 +994,41 @@ class RealtimeFeed:
                     self.counts["connections"]+=1
                 if self.stop.is_set():
                     break
-                ws.send(json.dumps({"assets_ids":tokens,"type":"market","custom_feature_enabled":True}))
+                chunks=[tokens[i:i+SUBSCRIBE_BATCH] for i in range(0,len(tokens),SUBSCRIBE_BATCH)]
+                first=chunks.pop(0)
+                ws.send(json.dumps({"assets_ids":first,"type":"market","custom_feature_enabled":True,"initial_dump":True}))
+                subscribed=set(first)
+                with self.lock:
+                    self.sent.update(first);self.counts["subscription_frames"]+=1
                 heartbeat=last=time.monotonic()
+                next_subscribe=last+SUBSCRIBE_INTERVAL
+                next_repair=last+REPAIR_INTERVAL
+                repair_attempts={}
+                pending_repair=set()
                 while not self.stop.is_set():
                     now=time.monotonic()
+                    if chunks and now>=next_subscribe:
+                        group=chunks.pop(0)
+                        ws.send(json.dumps({"assets_ids":group,"operation":"subscribe","custom_feature_enabled":True,"initial_dump":True}))
+                        subscribed.update(group)
+                        with self.lock:
+                            self.sent.update(group);self.counts["subscription_frames"]+=1
+                        next_subscribe=now+SUBSCRIBE_INTERVAL
+                    if not chunks and now>=next_repair:
+                        # Only resubscribe affected/missing tokens. Healthy books stay live.
+                        needs=(subscribed-set(state.books)-state.resolved)|pending_repair
+                        eligible=sorted(t for t in needs if repair_attempts.get(t,0)<2)
+                        for i in range(0,len(eligible),SUBSCRIBE_BATCH):
+                            group=eligible[i:i+SUBSCRIBE_BATCH]
+                            ws.send(json.dumps({"assets_ids":group,"operation":"unsubscribe"}))
+                            ws.send(json.dumps({"assets_ids":group,"operation":"subscribe","custom_feature_enabled":True,"initial_dump":True}))
+                            for t in group:
+                                repair_attempts[t]=repair_attempts.get(t,0)+1
+                                pending_repair.discard(t)
+                            with self.lock:
+                                self.counts["repair_tokens"]+=len(group)
+                                self.counts["subscription_frames"]+=2
+                        next_repair=now+REPAIR_INTERVAL
                     if now-heartbeat>=9:
                         ws.send("PING");heartbeat=now
                     if now-last>25:
@@ -1009,6 +1046,9 @@ class RealtimeFeed:
                     # Apply an entire WS frame before evaluating any pair.
                     updated={};lost=set();resolved=set();messages=0
                     for e in parse_message(raw):
+                        if isinstance(e,dict) and (e.get("error") or e.get("errorMsg")):
+                            with self.lock:
+                                self.errors.append(str(e.get("error") or e.get("errorMsg"))[:240]);self.errors=self.errors[-10:]
                         b,invalid,closed=state.apply(e,mono,wall);messages+=1
                         for t in invalid:
                             updated.pop(t,None);lost.add(t)
@@ -1022,10 +1062,10 @@ class RealtimeFeed:
                         self.counts["book_updates"]+=len(updated)
                         self.counts["invalidated"]+=len(lost-resolved)
                         self.seen.update(updated)
-                    if lost-resolved:
-                        # Reconnect to acquire a complete initial snapshot;
-                        # never synthesize missing depth from BBO.
-                        raise ValueError("inconsistent order book; resubscribe")
+                        self.snapshots.update(state.snapshots)
+                    pending_repair.update(lost-resolved)
+                    pending_repair.difference_update(updated)
+                    pending_repair.difference_update(resolved)
             except Exception as exc:
                 if not self.stop.is_set():
                     with self.lock:
@@ -1283,7 +1323,7 @@ STEP=D("0.01")
 REPORT_LIMIT=10
 METADATA_TTL=180
 MIN_LIQUIDITY=D(10000)
-SCAN_SECONDS=10
+SCAN_SECONDS=45
 REPORT_SECONDS=.05
 
 def quantity(x):
@@ -1589,6 +1629,10 @@ def scan_cycle(r,timer,seconds=SCAN_SECONDS,freeze_membership=False):
         r.status="Цикл завершён" if r.complete else "Цикл завершён; часть начальных стаканов не получена"
     r.publish(force=True,freeze_membership=freeze_membership)
     timer.finish(seen,total-seen,r.last_count,success=r.complete)
+    ws=r.feed.stats()
+    print(f"  WS: отправлено подписок {ws.get('subscriptions_sent',0):,}/{total:,} | начальных снимков {ws.get('initial_snapshots',0):,} | восстановлений токенов {ws.get('repair_tokens',0):,} | разрывов {ws.get('disconnects',0)} | проверено структур {len(r.checked):,}/{len(r.specs):,}",flush=True)
+    for err in ws.get("errors",[]):
+        print("  WS: "+str(err),flush=True)
     return started
 
 def save_cycle_snapshot(r,output,result,compact=True):

@@ -22,7 +22,7 @@ STEP=D("0.01")
 REPORT_LIMIT=10
 METADATA_TTL=180
 MIN_LIQUIDITY=D(10000)
-SCAN_SECONDS=10
+SCAN_SECONDS=45
 REPORT_SECONDS=.05
 
 def quantity(x):
@@ -328,6 +328,10 @@ def scan_cycle(r,timer,seconds=SCAN_SECONDS,freeze_membership=False):
         r.status="Цикл завершён" if r.complete else "Цикл завершён; часть начальных стаканов не получена"
     r.publish(force=True,freeze_membership=freeze_membership)
     timer.finish(seen,total-seen,r.last_count,success=r.complete)
+    ws=r.feed.stats()
+    print(f"  WS: отправлено подписок {ws.get('subscriptions_sent',0):,}/{total:,} | начальных снимков {ws.get('initial_snapshots',0):,} | восстановлений токенов {ws.get('repair_tokens',0):,} | разрывов {ws.get('disconnects',0)} | проверено структур {len(r.checked):,}/{len(r.specs):,}",flush=True)
+    for err in ws.get("errors",[]):
+        print("  WS: "+str(err),flush=True)
     return started
 
 def save_cycle_snapshot(r,output,result,compact=True):
