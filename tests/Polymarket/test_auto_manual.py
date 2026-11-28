@@ -42,7 +42,7 @@ class AutoManualTests(unittest.TestCase):
                 self.assertTrue(manual["manual_only"])
                 self.assertIsNone(manual["profit"])
                 self.assertIsNone(manual["roi"])
-                text=(Path(d)/"01_arbitrage.txt").read_text(encoding="utf-8-sig")
+                text=(Path(d)/"arbitrage.txt").read_text(encoding="utf-8-sig")
                 self.assertIn("[MANUAL",text)
                 self.assertNotIn("УСЛОВНЫЙ АРБИТРАЖ",text)
                 self.assertNotIn("| прибыль",text)

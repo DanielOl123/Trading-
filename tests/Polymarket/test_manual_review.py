@@ -27,7 +27,7 @@ class ManualReviewTests(unittest.TestCase):
                 self.assertTrue(rows[0]["manual_only"])
                 self.assertIsNone(rows[0]["profit"])
                 self.assertIn("https://polymarket.com/event/test-event","\n".join(rows[0]["lines"]))
-                body=(Path(d)/"01_arbitrage.txt").read_text(encoding="utf-8-sig")
+                body=(Path(d)/"arbitrage.txt").read_text(encoding="utf-8-sig")
                 self.assertIn("БЕЗ РАСЧЁТА ПРИБЫЛИ",body)
                 self.assertIn("не являются сигналами",body)
                 r.ws_resolved.add("10");r.ws_resolved.add("20")

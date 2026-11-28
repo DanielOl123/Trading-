@@ -56,11 +56,11 @@ class ArbSyncTests(unittest.TestCase):
                     r.harvest_verify(wait=True)
                 self.assertEqual(r.diagnostics()["currently_valid_basic"],1)
                 r.publish(force=True)
-                self.assertIn("Показано: 1/10",(Path(d)/"01_arbitrage.txt").read_text(encoding="utf-8-sig"))
+                self.assertIn("Показано: 1/10",(Path(d)/"arbitrage.txt").read_text(encoding="utf-8-sig"))
                 r.update(books(".60",".60"))
                 self.assertEqual(r.diagnostics()["currently_valid_basic"],0)
                 r.publish(force=True)
-                self.assertIn("Показано: 0/10",(Path(d)/"01_arbitrage.txt").read_text(encoding="utf-8-sig"))
+                self.assertIn("Показано: 0/10",(Path(d)/"arbitrage.txt").read_text(encoding="utf-8-sig"))
             finally:
                 r.close()
 
