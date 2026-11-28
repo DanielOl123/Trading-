@@ -45,10 +45,8 @@ import json
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D, InvalidOperation
-from itertools import combinations
 from pathlib import Path
 from collector import ZONE, token_ids, get_books
-from legacy_scanner import implication_pairs, normalized, proven_implication
 from market_status import market_open
 
 Z, O = D(0), D(1)
@@ -173,7 +171,7 @@ def full_depth(legs,books,markets,direction,payout,minimum):
 
 
 def specs(data,now):
-    markets=data["markets"];yn={}
+    markets=data["markets"]
     for mid,m in markets.items():
         if not market_open(m,now,end(m)):
             continue
@@ -181,51 +179,8 @@ def specs(data,now):
         if len(ts)!=2 or len(ns)!=2 or len(set(ts))!=2:
             continue
         legs=[(mid,t,str(n)) for t,n in zip(ts,ns)]
-        mapping={str(n).casefold():t for t,n in zip(ts,ns)}
-        if set(mapping)=={"yes","no"}:
-            yn[mid]=(mapping["yes"],mapping["no"])
         yield ("Полный набор",legs,O,"Buy","")
         yield ("Полный набор (Split)",legs,O,"Sell","")
-    for eid,e in data["events"].items():
-        ids=data["event_market_ids"].get(eid) or []
-        gid=e.get("negRiskMarketID")
-        if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids):
-            continue
-        valid=[m for m in ids if m in yn and markets[m].get("negRisk") is True and markets[m].get("negRiskMarketID")==gid]
-        if len(valid)<2 or len({t for m in valid for t in yn[m]})!=2*len(valid):
-            continue
-        # YES needs a complete group; a subset of k NO pays at least k-1
-        # if at most one underlying outcome can resolve YES.
-        if len(valid)==len(ids):
-            legs=[(m,yn[m][0],"YES") for m in valid]
-            if len({t for _,t,_ in legs})==len(legs):
-                yield ("Negative Risk: все YES",legs,O,"Buy","")
-        review="" if len(valid)==len(ids) else "Неполная группа; предполагается не более одного победителя, проверь правила."
-        subsets=[valid]
-        if len(valid)>2:
-            subsets.extend(combinations(valid,2))
-        for subset in subsets:
-            legs=[(m,yn[m][1],"NO") for m in subset]
-            if len({t for _,t,_ in legs})==len(legs):
-                yield ("Negative Risk: все NO" if len(subset)==len(ids) else "Negative Risk: NO-набор",legs,D(len(subset)-1),"Buy",review)
-    entries=[(markets[m],p,e) for m,p in yn.items() for e in (markets[m].get("events") or [{}])]
-    seen=set()
-    for a,ap,b,bp in implication_pairs(entries):
-        k=ap[0],bp[1]
-        if k not in seen:
-            seen.add(k)
-            yield ("Вложенные события",[(str(a["id"]),ap[0],"YES"),(str(b["id"]),bp[1],"NO")],O,"Buy","" if proven_implication(a,b) else "Вложенность правил не доказана; проверь совпадение расчёта, времени и отмены.")
-    groups=defaultdict(list)
-    for mid in yn:
-        m=markets[mid]
-        if m.get("description") and m.get("resolutionSource") and end(m):
-            groups[(normalized(m.get("question")),normalized(m["description"]),normalized(m["resolutionSource"]),end(m))].append(mid)
-    for g in groups.values():
-        for a,b in combinations(g,2):
-            for x,y in [(a,b),(b,a)]:
-                if yn[x][0]==yn[y][0] or yn[x][0]==yn[y][1]:
-                    continue
-                yield ("Возможная эквивалентность",[(x,yn[x][0],"YES"),(y,yn[y][1],"NO")],O,"Buy","Совпадение текста не доказывает одинаковый расчёт.")
 
 
 def evaluate(spec,books,markets):
@@ -1097,459 +1052,6 @@ def merge(old,new):
             "_event_versions":versions,
             "sources":{**(old.get("sources",{}) if same else {}),**new.get("sources",{})}}
 ''',
-    'legacy_scanner': r'''import argparse
-import gzip
-import json
-import re
-import sys
-import time
-from collections import defaultdict
-from datetime import date, datetime, timezone
-from itertools import combinations
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
-from decimal import Decimal
-from io import TextIOWrapper
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
-
-GAMMA = "https://gamma-api.polymarket.com/events/keyset"
-CLOB = "https://clob.polymarket.com/books"
-MIN_VOLUME = Decimal("5000")
-MIN_EDGE = Decimal("0.005")
-SCAN_INTERVAL = 30
-TIMEZONE = "Europe/Berlin"
-
-
-def fetch_json(url, payload=None):
-    headers = {"Accept": "application/json", "Accept-Encoding": "gzip",
-               "User-Agent": "polymarket-quotes/1.0"}
-    body = None
-    if payload is not None:
-        headers["Content-Type"] = "application/json"
-        body = json.dumps(payload).encode()
-    with urlopen(Request(url, data=body, headers=headers), timeout=20) as response:
-        data = response.read()
-        if response.headers.get("Content-Encoding") == "gzip":
-            data = gzip.decompress(data)
-    return json.loads(data)
-
-
-def load_events(slug, limit):
-    params = {"closed": "false", "limit": 100}
-    if slug:
-        params["slug"] = slug
-    events = []
-    cursors = set()
-    while True:
-        if limit is not None:
-            params["limit"] = min(100, limit - len(events))
-        page = fetch_json(f"{GAMMA}?{urlencode(params)}")
-        if not isinstance(page, dict) or not isinstance(page.get("events"), list):
-            raise ValueError("Gamma вернула неожиданный ответ")
-        events.extend(page["events"])
-        cursor = page.get("next_cursor")
-        if not cursor or (limit is not None and len(events) >= limit):
-            return [event for event in events
-                    if event.get("active") is True and event.get("archived") is not True]
-        if cursor in cursors:
-            raise ValueError("Gamma повторила курсор, обход событий не завершён")
-        cursors.add(cursor)
-        params["after_cursor"] = cursor
-
-
-def trading_volume(market):
-    try:
-        raw_volume = market.get("volumeNum")
-        if raw_volume is None:
-            raw_volume = market.get("volume")
-        volume = Decimal(str(raw_volume if raw_volume is not None else "0"))
-        return volume if volume.is_finite() else Decimal(0)
-    except ArithmeticError:
-        return Decimal(0)
-
-
-def decode_list(value):
-    if isinstance(value, str):
-        try:
-            return json.loads(value)
-        except ValueError:
-            return value
-    return value
-
-
-def expiry(market, event):
-    """Use the market endDate, or the event endDate if absent."""
-    raw = market.get("endDate") or event.get("endDate")
-    if not isinstance(raw, str):
-        return None
-    try:
-        if len(raw) == 10:
-            return date.fromisoformat(raw)
-        value = datetime.fromisoformat(raw.replace("Z", "+00:00"))
-        return value.astimezone(timezone.utc) if value.tzinfo is not None else None
-    except ValueError:
-        return None
-
-
-def market_on_day(market, event, today, zone):
-    end = expiry(market, event)
-    if isinstance(end, datetime):
-        return end.astimezone(zone).date() == today
-    return end == today
-
-
-def eligible_pair(market, event, today, zone):
-    return binary_tokens(market) if market_on_day(market, event, today, zone) else None
-
-
-def binary_tokens(market):
-    if (market.get("closed") is not False or market.get("acceptingOrders") is not True
-            or market.get("archived") is True or trading_volume(market) <= MIN_VOLUME):
-        return None
-    outcomes = decode_list(market.get("outcomes"))
-    tokens = decode_list(market.get("clobTokenIds"))
-    if not isinstance(outcomes, list) or not isinstance(tokens, list):
-        return None
-    if len(outcomes) != 2 or len(tokens) != 2 or not all(
-        isinstance(token, str) and token.isdecimal() for token in tokens
-    ) or tokens[0] == tokens[1]:
-        return None
-    mapping = dict(zip((str(outcome).lower() for outcome in outcomes), tokens))
-    if mapping.keys() == {"yes", "no"}:
-        return mapping["yes"], mapping["no"]
-    return None
-
-
-def best_level(book, side):
-    levels = []
-    for row in book.get(side, []):
-        price, size = Decimal(row["price"]), Decimal(row["size"])
-        if price.is_finite() and size.is_finite() and 0 < price < 1 and size > 0:
-            levels.append((price, size))
-    if not levels:
-        return None
-    best_price = (min if side == "asks" else max)(price for price, _ in levels)
-    return best_price, sum(size for price, size in levels if price == best_price)
-
-
-def negative_risk_group(event, markets):
-    group_id = event.get("negRiskMarketID")
-    return (
-        event.get("negRisk") is True
-        and event.get("negRiskAugmented") is False
-        and bool(group_id)
-        and len(markets) >= 2
-        and len(markets) == len(event["markets"])
-        and all(market.get("negRisk") is True and market.get("negRiskMarketID") == group_id
-                for market, _ in markets)
-        and len({token for _, pair in markets for token in pair}) == 2 * len(markets)
-    )
-
-
-def candidate(label, legs, books, levels, payout, min_edge):
-    if any((token, side) not in levels for _, token, side in legs):
-        return None
-    prices_and_sizes = [levels[token, side] for _, token, side in legs]
-    quantity = min(size for _, size in prices_and_sizes)
-    minimums = [Decimal(books[token].get("min_order_size") or "0") for _, token, _ in legs]
-    if any(not minimum.is_finite() or minimum < 0 for minimum in minimums):
-        return None
-    if quantity < max(minimums):
-        return None
-    total = sum(price for price, _ in prices_and_sizes)
-    edge = Decimal(payout) - total
-    if edge > 0 and edge >= min_edge:
-        details = [(name, side, price) for (name, _, side), (price, _) in zip(legs, prices_and_sizes)]
-        return edge, quantity, label, details
-    return None
-
-
-def cents(price):
-    value = format(price * 100, "f")
-    if "." in value:
-        value = value.rstrip("0").rstrip(".")
-    return value.replace(".", ",") + "¢"
-
-
-def purchase_summary(yes_price, no_price):
-    total = yes_price + no_price
-    difference = 1 - total
-    if difference > 0:
-        result = f"прибыль {cents(difference)} на комплект"
-    elif difference < 0:
-        result = f"убыток {cents(-difference)} на комплект"
-    else:
-        result = "без прибыли"
-    return f"YES {cents(yes_price)} + NO {cents(no_price)} = {cents(total)} → {result}"
-
-
-THRESHOLD = re.compile(
-    r"(?P<op>\b(?:above|below|over|under|greater than|less than|more than|"
-    r"at least|at most|higher than|lower than|exceed|reach)\s+)"
-    r"(?P<number>\$?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?[kmb]?)"
-    r"(?!\w|[.,]\d)", re.IGNORECASE,
-)
-WIN_MARGIN = re.compile(r"^(will .+? win) by (?:more than|at least) (\d+(?:\.\d+)?) points\?$")
-
-
-def normalized(value):
-    return " ".join(str(value or "").casefold().split())
-
-
-def threshold_spec(market, event):
-    """Conservative text matching, not a proof of contract settlement."""
-    question = normalized(market.get("question"))
-    matches = list(THRESHOLD.finditer(question))
-    if len(matches) != 1:
-        return None
-    match = matches[0]
-    raw = match.group("number")
-    number = raw.lstrip("$").replace(",", "")
-    factor = {"k": 1000, "m": 1000000, "b": 1000000000}.get(number[-1], 1)
-    if factor != 1:
-        number = number[:-1]
-    value = Decimal(number) * factor
-    op = match.group("op").strip()
-    direction = -1 if op in {"below", "under", "less than", "at most", "lower than"} else 1
-    description = normalized(market.get("description"))
-    end = expiry(market, event)
-    if not description or end is None:
-        return None
-    # Require the full rules to match after masking the exact threshold.
-    rule_pattern = r"(?<![\w$.,])" + re.escape(raw) + r"(?!\w|[.,]\d)"
-    rules, count = re.subn(rule_pattern, "<threshold>", description)
-    if not count:
-        # Some official price ladders use identical settlement text and
-        # explicitly reference the price specified in the title instead.
-        title_threshold = re.search(
-            r"\b(?:price|threshold|value|number|amount|level)\s+(?:specified|stated|given|indicated)\s+in\s+the\s+(?:market\s+)?(?:title|question)\b",
-            description)
-        if not title_threshold or not normalized(market.get("resolutionSource")):
-            return None
-        rules=description
-    question_key = question[:match.start("number")] + "<threshold>" + question[match.end("number"):]
-    key = (question_key, rules, normalized(market.get("resolutionSource")), end, raw.startswith("$"))
-    return key, value, direction
-
-
-def proven_threshold(market, event):
-    """Recognize only explicit, identical settlement grammar; never infer from a title alone."""
-    spec=threshold_spec(market,event)
-    if spec is None or not normalized(market.get("resolutionSource")):
-        return None
-    if not isinstance(expiry(market,{}),datetime):
-        return None
-    question=normalized(market.get("question"))
-    # Require explicit UTC settlement timestamp, an exact comparator, and a binary fallback.
-    pattern=r'will (?P<asset>bitcoin|btc|ethereum|eth) be (?P<op>above|below) (?P<value>\$(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?) at (?P<when>\d{4}-\d{2}-\d{2} \d{2}:\d{2} utc)\?'
-    match=re.fullmatch(pattern,question)
-    if not match:
-        return None
-    asset,op,_,when=match.groups()
-    try:
-        datetime.strptime(when,"%Y-%m-%d %H:%M utc")
-    except ValueError:
-        return None
-    # No extra clauses, cancellation exceptions, or unmatched wording are allowed.
-    rules=f'this market resolves to "yes" if the price of {asset} at {when} is strictly {op} the price specified in the title. otherwise, this market resolves to "no".'
-    if normalized(market.get("description"))!=rules:
-        return None
-    return spec
-
-
-def proven_implication(broad,narrow):
-    a=proven_threshold(broad,{})
-    b=proven_threshold(narrow,{})
-    return bool(a and b and a[0]==b[0] and a[2]==b[2] and
-                ((a[1]<b[1]) if a[2]==1 else (a[1]>b[1])))
-
-
-def implication_pairs(entries):
-    """Yield (broader YES, narrower NO) candidates; all require manual rule review."""
-    thresholds = defaultdict(list)
-    winners = defaultdict(list)
-    margins = []
-    for market, pair, event in entries:
-        spec = threshold_spec(market, event)
-        if spec is not None:
-            key, value, direction = spec
-            thresholds[key].append((value, direction, market, pair))
-        question = normalized(market.get("question"))
-        end = expiry(market, event)
-        if not event.get("id") or end is None or not normalized(market.get("description")):
-            continue
-        scope = (str(event["id"]), end, normalized(market.get("resolutionSource")))
-        winners[scope, question].append((market, pair))
-        match = WIN_MARGIN.fullmatch(question)
-        if match and Decimal(match.group(2)) > 0:
-            margins.append((scope, match.group(1) + "?", market, pair))
-
-    seen = set()
-    for group in thresholds.values():
-        for left, right in combinations(group, 2):
-            if left[0] == right[0]:
-                continue
-            low, high = sorted((left, right), key=lambda row: row[0])
-            broad, narrow = (low, high) if low[1] == 1 else (high, low)
-            key = broad[3][0], narrow[3][1]
-            if broad[3] != narrow[3] and key not in seen:
-                seen.add(key)
-                yield broad[2], broad[3], narrow[2], narrow[3]
-    for scope, question, narrow_market, narrow_pair in margins:
-        for broad_market, broad_pair in winners.get((scope, question), []):
-            key = broad_pair[0], narrow_pair[1]
-            if broad_pair != narrow_pair and key not in seen:
-                seen.add(key)
-                yield broad_market, broad_pair, narrow_market, narrow_pair
-
-
-def scan(events, books, min_edge, today, zone):
-    levels = {}
-    for token, book in books.items():
-        level = best_level(book, "asks")
-        if level is not None:
-            levels[token, "asks"] = level
-
-    opportunities = []
-    market_count = 0
-    seen_pairs = set()
-    entries = []
-
-    def add(label, legs, payout, volume, summary=None):
-        opportunity = candidate(label, legs, books, levels, payout, min_edge * payout)
-        if opportunity is not None:
-            opportunities.append((volume, summary, opportunity))
-
-    for event in events:
-        markets = []
-        for market in event.get("markets") or []:
-            pair = eligible_pair(market, event, today, zone)
-            if pair is None:
-                continue
-            markets.append((market, pair))
-            if pair in seen_pairs:
-                continue
-            seen_pairs.add(pair)
-            market_count += 1
-            entries.append((market, pair, event))
-            yes, no = pair
-            title = market.get("question") or market["id"]
-            yes_ask = levels.get((yes, "asks"))
-            no_ask = levels.get((no, "asks"))
-            if yes_ask is not None and no_ask is not None:
-                add(title, [("YES", yes, "asks"), ("NO", no, "asks")], 1,
-                    trading_volume(market), purchase_summary(yes_ask[0], no_ask[0]))
-
-        if negative_risk_group(event, markets):
-            title = event.get("title") or event["id"]
-            for index, name, payout in ((0, "YES", 1), (1, "NO", len(markets) - 1)):
-                legs = [(f"{name} · {market.get('question') or market['id']}", pair[index], "asks")
-                        for market, pair in markets]
-                add(f"Комбинаторная · покупка всех {name} · {title}", legs, payout,
-                    min(trading_volume(market) for market, _ in markets))
-
-    for broad, broad_pair, narrow, narrow_pair in implication_pairs(entries):
-        broad_title = broad.get("question") or broad["id"]
-        narrow_title = narrow.get("question") or narrow["id"]
-        add("Комбинаторная · ПРЕДВАРИТЕЛЬНО (проверить правила расчёта)",
-            [(f"YES · {broad_title}", broad_pair[0], "asks"),
-             (f"NO · {narrow_title}", narrow_pair[1], "asks")],
-            1, min(trading_volume(broad), trading_volume(narrow)))
-
-    print(f"\nПроверено событий: {len(events)}, бинарных рынков: {market_count}, "
-          f"стаканов: {len(books)}, найдено связок: {len(opportunities)}.")
-    return sorted(opportunities, key=lambda row: (row[0], row[2][0]), reverse=True)
-
-
-def main():
-    parser = argparse.ArgumentParser(description="Снимок котировок и арбитражных связок Polymarket")
-    parser.add_argument("--events", type=int, help="Ограничить число событий для быстрой проверки")
-    parser.add_argument("--slug", help="Проверить одно событие по slug из ссылки Polymarket")
-    parser.add_argument("--min-edge", type=Decimal, default=MIN_EDGE,
-                        help="Минимальная доля от выплаты, например 0.005 для 0.5%%")
-    parser.add_argument("--interval", type=int, default=SCAN_INTERVAL,
-                        help="Пауза между сканированиями в секундах (по умолчанию 30)")
-    parser.add_argument("--once", action="store_true", help="Выполнить один проход")
-    args = parser.parse_args()
-    if args.interval < 1:
-        parser.error("--interval должен быть положительным")
-    if args.events is not None and args.events < 1:
-        parser.error("--events должен быть положительным")
-    if not args.min_edge.is_finite() or not MIN_EDGE <= args.min_edge <= 1:
-        parser.error("--min-edge должен быть в диапазоне от 0.005 до 1")
-
-    try:
-        zone = ZoneInfo(TIMEZONE)
-    except ZoneInfoNotFoundError:
-        print("Не найдена база часовых поясов. Установите: python -m pip install tzdata",
-              file=sys.stderr)
-        return 1
-
-    try:
-        while True:
-            status = run_scan(args, zone)
-            if args.once:
-                return status
-            print(f"\nСледующее сканирование через {args.interval} с. Ctrl+C для остановки.",
-                  flush=True)
-            time.sleep(args.interval)
-    except KeyboardInterrupt:
-        print("\nСканирование остановлено.")
-        return 0
-
-
-def run_scan(args, zone):
-    today = datetime.now(zone).date()
-    try:
-        print(f"\nДата рынков: {today:%d.%m.%Y} ({TIMEZONE})", flush=True)
-        print("Загружаю открытые события Polymarket…", flush=True)
-        events = load_events(args.slug, 1 if args.slug else args.events)
-        tokens = list(dict.fromkeys(token for event in events for market in event.get("markets") or []
-                                    for token in (eligible_pair(market, event, today, zone) or ())))
-        print(f"Активных событий: {len(events)}. Запрашиваю стаканы для {len(tokens)} токенов…",
-              flush=True)
-        books = {}
-        started = datetime.now(timezone.utc)
-        batch_size = 100
-        for start in range(0, len(tokens), batch_size):
-            batch = tokens[start:start + batch_size]
-            requested = set(batch)
-            response = fetch_json(CLOB, [{"token_id": token} for token in batch])
-            if not isinstance(response, list):
-                raise ValueError("CLOB вернул неожиданный ответ")
-            books.update((book["asset_id"], book) for book in response if book.get("asset_id") in requested)
-        finished = datetime.now(timezone.utc)
-        print(f"Запросы стаканов UTC: {started:%H:%M:%S}–{finished:%H:%M:%S}")
-        if len(books) != len(tokens):
-            print(f"Стаканов без ответа: {len(tokens) - len(books)} из {len(tokens)}.")
-        if datetime.now(zone).date() != today:
-            print("Дата изменилась во время сканирования; снимок пропущен.")
-            return 0
-        opportunities = scan(events, books, args.min_edge, today, zone)
-    except (OSError, ValueError, ArithmeticError, KeyError) as exc:
-        print(f"Ошибка получения или обработки котировок: {exc}", file=sys.stderr)
-        return 1
-
-    print(f"\nПокупка · запас от {args.min_edge * 100:g}% выплаты · до комиссий")
-    if not opportunities:
-        print("Связок, проходящих оба фильтра, нет.")
-    for volume, summary, (edge, quantity, label, details) in opportunities:
-        if summary is not None:
-            print(f"  {label} · {summary} · объём {volume:,.2f} USD · до {quantity:f} комплектов")
-            continue
-        print(f"  {label} · потенциальная валовая маржа {cents(edge)} на комплект · до {quantity:f} комплектов "
-              f"· минимальный объём рынка в корзине {volume:,.2f} USD")
-        for name, _, price in details:
-            print(f"    {name} @ {cents(price)}")
-    return 0
-
-
-if __name__ == "__main__":
-    for stream in (sys.stdout, sys.stderr):
-        if isinstance(stream, TextIOWrapper):
-            stream.reconfigure(encoding="utf-8")
-    raise SystemExit(main())
-''',
     'live': r'''"""Optional public Polymarket market stream: observations only, no orders."""
 import json
 import time
@@ -1960,271 +1462,6 @@ def market_open(m,now,expiry):
     return expiry is None or expiry>now
 
 ''',
-    'optimizer': r'''"""Conservative scenario optimization. Research only; never places orders."""
-from collections import defaultdict
-from functools import lru_cache
-import sys
-from concurrent.futures import ThreadPoolExecutor
-from decimal import Decimal as D, ROUND_DOWN
-from itertools import product
-from datetime import datetime, timezone
-import json
-from pathlib import Path
-from collector import token_ids, get_books, ZONE
-from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
-from legacy_scanner import implication_pairs, threshold_spec, proven_threshold
-from market_status import market_open
-
-ZERO=D(0)
-UNIT=D("0.01")
-
-
-def market_pairs(data, now):
-    pairs={}
-    for mid,m in data["markets"].items():
-        if not market_open(m,now,end(m)):
-            continue
-        ts,ns=token_ids(m),names(m)
-        if len(ts)==len(ns)==2 and len(set(ts))==2:
-            mapping=dict(zip((str(n).casefold() for n in ns),ts))
-            if set(mapping)=={"yes","no"}:
-                pairs[mid]=(mapping["yes"],mapping["no"])
-    return pairs
-
-
-def groups(data, now):
-    """State vectors encode YES payouts; NO pays the complement."""
-    pairs=market_pairs(data,now)
-    markets=data["markets"]
-    for eid,e in data["events"].items():
-        ids=list(dict.fromkeys(data["event_market_ids"].get(eid) or []))
-        gid=e.get("negRiskMarketID")
-        if e.get("negRisk") is not True or not gid or len(ids)<2:
-            continue
-        valid=[m for m in ids if m in pairs and markets[m].get("negRisk") is True and markets[m].get("negRiskMarketID")==gid]
-        augmented=e.get("negRiskAugmented") is not False
-        # Do not speculate on which augmented slots have been named.
-        if augmented:
-            yield dict(label=e.get("title",eid),ids=[],states=[],review="Augmented Negative Risk: меняющиеся Other/placeholder; требуется вручную установить состав и правила.",event=eid)
-            continue
-        if len(valid)!=len(ids):
-            # For a partial group, all selected YES can lose; model that explicitly.
-            review="Неполная группа Negative Risk; учитывается сценарий победы вне выбранного набора."
-        else:
-            review=""
-        if len(valid)<2 or len({t for m in valid for t in pairs[m]})!=2*len(valid):
-            yield dict(label=e.get("title",eid),ids=[],states=[],review="Недостаточные или повторяющиеся токены Negative Risk; проверь состав группы.",event=eid)
-            continue
-        states=[tuple(int(i==j) for i in range(len(valid))) for j in range(len(valid))]
-        if review:
-            states.append((0,)*len(valid))
-        yield dict(label=e.get("title",eid),ids=valid,states=states,review=review,event=eid)
-    # Construct logical components, retaining every truth assignment satisfying all
-    # inferred implications. These are hypotheses, never confirmed arbitrage.
-    entries=[(markets[m],p,e) for m,p in pairs.items() for e in (markets[m].get("events") or [{}])]
-    # A monotonic ladder has n+1 possible settlement patterns, not 2**n.
-    ladders=defaultdict(dict)
-    for m,_,e in entries:
-        spec=threshold_spec(m,e)
-        if spec is not None:
-            key,value,direction=spec
-            ladders[key][str(m["id"])]=(value,direction)
-    covered=set()
-    for key,ladder in ladders.items():
-        ids=sorted(ladder,key=lambda m:(ladder[m][0],m))
-        if not 2<=len(ids)<=40:
-            continue
-        values=sorted({v for v,_ in ladder.values()})
-        direction=ladder[ids[0]][1]
-        if len(values)<2 or any(d!=direction for _,d in ladder.values()):
-            continue
-        states=[]
-        for cut in range(len(values)+1):
-            states.append(tuple(int((values.index(ladder[m][0])<cut) if direction==1 else (values.index(ladder[m][0])>=cut)) for m in ids))
-        yield dict(label="Лестница порогов: "+str(markets[ids[0]].get("question","")),ids=ids,states=states,
-                   review="" if all(proven_threshold(markets[m],{}) is not None for m in ids) else "Вложенность порогов по тексту; вручную проверить расчёт и отмену.",event=None)
-        covered.update((x,y) for x in ids for y in ids)
-    edges=set()
-    for a,_,b,_ in implication_pairs(entries):
-        x,y=str(a["id"]),str(b["id"])
-        if x!=y and x in pairs and y in pairs and (x,y) not in covered:
-            edges.add((x,y))  # narrow y implies broad x
-    # Exact same rules and source: bidirectional implication hypothesis.
-    same=defaultdict(list)
-    from legacy_scanner import normalized
-    for m in pairs:
-        x=markets[m]
-        if x.get("description") and x.get("resolutionSource") and end(x):
-            same[(normalized(x.get("question")),normalized(x["description"]),normalized(x["resolutionSource"]),end(x))].append(m)
-    for ids in same.values():
-        for x,y in zip(ids,ids[1:]):
-            edges.update(((x,y),(y,x)))
-    graph=defaultdict(set)
-    for a,b in edges:
-        graph[a].add(b);graph[b].add(a)
-    unseen=set(graph)
-    while unseen:
-        root=min(unseen);todo=[root];component=set()
-        while todo:
-            x=todo.pop()
-            if x in component:
-                continue
-            component.add(x);todo.extend(graph[x]-component)
-        unseen-=component
-        ids=sorted(component)
-        if len(ids)>10:
-            # Large components are decomposed into edges, with no silent claim of completeness.
-            for a,b in sorted(edges):
-                if a in component:
-                    yield dict(label="Логическая пара",ids=[a,b],states=[(0,0),(1,0),(1,1)],review="Большой компонент разбит на пары; вложенность не доказана.",event=None)
-            continue
-        pos={x:i for i,x in enumerate(ids)}
-        rel=[(pos[a],pos[b]) for a,b in edges if a in component]
-        states=[s for s in product((0,1),repeat=len(ids)) if all(s[b]<=s[a] for a,b in rel)]
-        if states:
-            yield dict(label="Связанные логические рынки",ids=ids,states=states,review="Логические отношения требуют ручной проверки правил, отмен и источников.",event=None)
-
-
-def instruments(group, data, books, mode, budget, pairs=None):
-    """Actions have upfront capital, immediate sale revenue and final scenario payouts.
-    Selling uses fully collateralized Split on the same market, with no shorting."""
-    actions=[]
-    pairs=pairs if pairs is not None else market_pairs(data,stamp(data["finished_at"]))
-    states=group["states"]
-    for j,mid in enumerate(group["ids"]):
-        start=len(actions)
-        if mid not in pairs:
-            continue
-        ts=pairs[mid]
-        for k,t in enumerate(ts):
-            payout=tuple(D(s[j] if k==0 else 1-s[j]) for s in states)
-            b=books.get(t,{}).get("book",{})
-            minimum=num(b.get("min_order_size"))
-            if minimum is None or minimum<=0:
-                continue
-            for side in ("Buy","Sell"):
-                if mode=="Maker":
-                    if budget is None:
-                        raise ValueError("Maker requires a finite budget")
-                    p=passive(b,side)
-                    lv=[(p,budget/max(p,D("0.001")))] if p is not None else []
-                else:
-                    lv=levels(b,"asks" if side=="Buy" else "bids")
-                for p,q in lv:
-                    f=ZERO if mode=="Maker" else fee(data["markets"][mid],p)
-                    if f is None:
-                        continue
-                    # Each level is an LP variable; aggregate min order size across levels later.
-                    actions.append(dict(mid=mid,token=t,name="YES" if k==0 else "NO",side=side,price=p,
-                                        fee=f,cap=p+f if side=="Buy" else ZERO,
-                                        revenue=p-f if side=="Sell" else ZERO,
-                                        pay=payout if side=="Buy" else tuple(-v for v in payout),
-                                        limit=q,minimum=minimum))
-        # A split is useful only to collateralize available sales. Bound
-        # its quantity by the largest actual sellable outcome depth.
-        sell_depth=defaultdict(lambda:ZERO)
-        for a in actions[start:]:
-            if a["side"]=="Sell":
-                sell_depth[a["token"]]+=a["limit"]
-        limit=max(sell_depth.values(),default=ZERO)
-        if budget is not None:
-            limit=min(limit,budget)
-        actions.append(dict(mid=mid,token="",name="полный набор",side="Split",price=D(1),fee=ZERO,cap=D(1),revenue=ZERO,
-                            pay=(D(1),)*len(states),limit=limit,minimum=ZERO))
-    return actions
-
-
-@lru_cache(maxsize=1)
-def solver_health():
-    """Probe the actual interpreter and native HiGHS backend once per run."""
-    info={"python":sys.executable,"python_version":sys.version.split()[0]}
-    try:
-        import numpy as np
-        import scipy
-        from scipy.optimize import linprog
-        info.update(numpy=np.__version__,scipy=scipy.__version__)
-        probe=linprog([-1.0],bounds=[(0.0,1.0)],method="highs",options={"time_limit":5.0})
-        if not probe.success or abs(float(probe.x[0])-1.0)>1e-6:
-            raise RuntimeError(f"HiGHS self-test: {probe.message}")
-        info["ok"]=True
-    except Exception as exc:
-        info.update(ok=False,error=f"{type(exc).__name__}: {exc}")
-    return info
-
-
-def solve(actions, nstates, budget, diagnostic=None):
-    """Maximize worst-case net profit at a configurable capital cap. LP relaxation
-    then exact Decimal verification, with aggregate minimum order constraints
-    enforced by dropping undersized actions and resolving."""
-    import numpy as np
-    from scipy.optimize import linprog
-    from scipy.sparse import csr_matrix
-    diagnostic=diagnostic if diagnostic is not None else {}
-    def reject(reason,**details):
-        diagnostic.update(reason=reason,**details)
-        return None
-    if not actions or not nstates:
-        return reject("нет торговых инструментов/сценариев")
-    n=len(actions)
-    cap=[float(a["cap"]) for a in actions]
-    constraints=[];rhs=[]
-    if budget is not None:
-        constraints.append(cap+[0.0]);rhs.append(float(budget))
-    # z <= sale revenue + terminal payout - upfront capital in every state
-    for j in range(nstates):
-        constraints.append([float(a["cap"]-a["revenue"]-a["pay"][j]) for a in actions]+[1.0])
-        rhs.append(0.0)
-    # Each sale is covered by independently prefunded splits in its own market.
-    split={a["mid"]:i for i,a in enumerate(actions) if a["side"]=="Split"}
-    sales=defaultdict(list)
-    for i,a in enumerate(actions):
-        if a["side"]=="Sell":
-            sales[(a["mid"],a["token"])].append(i)
-    for (mid,_),ix in sales.items():
-        row=[0.0]*(n+1)
-        for i in ix:
-            row[i]=1.0
-        row[split[mid]]=-1.0
-        constraints.append(row);rhs.append(0.0)
-    bounds=[(0,float(a["limit"])) for a in actions]+[(None,None)]
-    for _ in range(5):
-        res=linprog([0.0]*n+[-1.0],A_ub=csr_matrix(constraints),b_ub=np.asarray(rhs),
-                    bounds=bounds,method="highs",options={"time_limit":5.0})
-        if not res.success:
-            return reject("решатель не завершил модель",solver_code=int(res.status),solver_message=str(res.message))
-        if res.x[-1]<=1e-7:
-            return reject("нет положительного LP-решения",upper_bound=float(res.x[-1]))
-        q=[min(a["limit"],max(ZERO,D(str(v)))).quantize(UNIT,rounding=ROUND_DOWN) for a,v in zip(actions,res.x)]
-        totals=defaultdict(lambda:ZERO);mins={};indices=defaultdict(list)
-        for i,a in enumerate(actions):
-            if a["side"]=="Split":
-                continue
-            key=(a["mid"],a["token"],a["side"])
-            totals[key]+=q[i];mins[key]=a["minimum"];indices[key].append(i)
-        small=[k for k,v in totals.items() if ZERO<v<mins[k]]
-        if small:
-            for k in small:
-                for i in indices[k]:
-                    bounds[i]=(0,0)
-            continue
-        # rounding multiple sell levels down preserves collateral except when the
-        # split was rounded down more; explicit verification is authoritative.
-        for (mid,t),ix in sales.items():
-            if sum(q[i] for i in ix)>q[split[mid]]:
-                return reject("округление нарушило обеспечение")
-        capital=sum(a["cap"]*v for a,v in zip(actions,q))
-        revenue=sum(a["revenue"]*v for a,v in zip(actions,q))
-        payouts=[sum(a["pay"][j]*v for a,v in zip(actions,q)) for j in range(nstates)]
-        profit=min(payouts)+revenue-capital
-        if capital<=0 or (budget is not None and capital>budget) or profit<=0 or min(payouts)<0:
-            return reject("проверка Decimal не подтвердила прибыль",profit=str(profit),capital=str(capital))
-        diagnostic.update(reason="положительное решение")
-        return dict(actions=[dict(a,quantity=v) for a,v in zip(actions,q) if v],
-                    capital=capital,revenue=revenue,payouts=payouts,profit=profit,roi=profit/capital*100)
-    return reject("минимальный размер ордера не достигнут")
-
-
-''',
     'paper': r'''"""Read-only follow-up on past arbitrage signals, never assumes actual fills."""
 import hashlib
 import json
@@ -2284,7 +1521,7 @@ def report(data,out,rows,db_path):
             history[t].append(r)
         counts=defaultdict(int)
         lines=["АРБИТРАЖ — повторная наблюдаемость ранее опубликованных сигналов, а не сделки.",
-               "Проверяются только покупки полного набора/стандартного Negative Risk из базового анализатора.",
+               "Проверяются только покупки полного набора одного рынка из базового анализатора.",
                "Окно 15 минут после сигнала; для Taker нужны котировки в пределах 2 с, для Maker — пересечение каждой цены. Реальная очередь неизвестна.",
                "Сценарии со спорными правилами и продажи не моделируются; неполные данные выделены отдельно."]
         for (raw,) in existing:
@@ -2335,7 +1572,6 @@ def report(data,out,rows,db_path):
 import json
 import time
 import threading
-import traceback
 from queue import Queue, Empty, Full
 from collections import defaultdict, deque
 from concurrent.futures import ThreadPoolExecutor
@@ -2344,7 +1580,6 @@ from decimal import Decimal as D, ROUND_DOWN
 from pathlib import Path
 from collector import ZONE, token_ids, get_books, cache_markets, tradable_tokens, utc_now
 from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
-from optimizer import groups, market_pairs, instruments, solve, solver_health
 from dynamics import database, ingest
 from market_status import market_open, is_game
 from report_layout import FILES, OLD_PUBLIC, technical_dir
@@ -2450,124 +1685,19 @@ def basket(spec,books,markets,budget=None):
                 ids=tuple(dict.fromkeys(m for m,_,_ in legs)),tokens=tuple(t for _,t,_ in legs),review=review)
 
 
-def solve_group(g,data,books,pairs,diagnostic=None):
-    diagnostic=diagnostic if diagnostic is not None else {}
-    def reject(reason):
-        diagnostic["reason"]=reason
-        return None
-    if not g["ids"] or not g["states"]:
-        return reject("группа требует ручной проверки")
-    if len(g["ids"])>40 or len(g["states"])>1024:
-        return reject("превышен размер модели")
-    tokens=tuple(t for m in g["ids"] for t in pairs.get(m,()))
-    if not tokens or not any(t in books for t in tokens):
-        return reject("нет стаканов группы")
-    # Keep every payout state, but allow available instruments only. A
-    # missing unused token must not eliminate a valid mixed-outcome hedge.
-    actions=instruments(g,data,books,"Taker",None,pairs)
-    if len(actions)>6000:
-        return reject("превышен лимит торговых уровней")
-    if not any(a["side"]!="Split" for a in actions):
-        return reject("нет исполнимых инструментов/комиссий")
-    result=solve(actions,len(g["states"]),None,diagnostic)
-    if not result:
-        return None
-    lines=[]
-    used_tokens=tuple(dict.fromkeys(a["token"] for a in result["actions"] if a["token"]))
-    used_markets=tuple(dict.fromkeys(a["mid"] for a in result["actions"]))
-    sides=defaultdict(set)
-    for a in result["actions"]:
-        if a["token"]:
-            sides[a["token"]].add("asks" if a["side"]=="Buy" else "bids")
-    if not used_tokens:
-        return reject("нет рыночных сделок в решении")
-    for a in result["actions"]:
-        m=data["markets"][a["mid"]]
-        verb={"Buy":"Купить","Sell":"Продать","Split":"Создать через Split"}[a["side"]]
-        lines.append(f"  {verb} {a['quantity']} × {a['name']} по {price(a['price'])} | {m.get('question')} | {link(m)}")
-    lines.append(f"  Проверено {len(g['states'])} сценариев; минимальная выплата {money(min(result['payouts']))}; поступления от продаж {money(result['revenue'])}.")
-    return dict(profit=result["profit"],capital=result["capital"],fees=sum(a["fee"]*a["quantity"] for a in result["actions"]),
-                roi=result["roi"],lines=lines,title="Мульти-исходы — "+str(g["label"]),
-                ids=used_markets,tokens=used_tokens,review=g["review"],sides={t:tuple(sorted(v)) for t,v in sides.items()})
-
-
-def unmodelled_events(data,pairs,modelled):
-    """Same-event research leads, not inferred settlement relationships."""
-    covered=defaultdict(list)
-    for g in modelled:
-        if g["states"]:
-            member_set=set(g["ids"])
-            for mid in member_set:
-                covered[mid].append(member_set)
-    existing={str(g["event"]) for g in modelled if g.get("event") is not None}
-    for eid,e in data["events"].items():
-        if str(eid) in existing or e.get("negRisk") is True:
-            continue
-        mids=list(dict.fromkeys(mid for mid in data["event_market_ids"].get(eid,[]) if mid in pairs))
-        if len(mids)<2:
-            continue
-        members=set(mids)
-        if any(members<=known for known in covered.get(mids[0],[])):
-            continue
-        yield dict(label=e.get("title",eid),ids=mids,states=[],event=eid,
-                   unknown_pattern=True,known_groups=tuple(tuple(sorted(s)) for s in
-                       {frozenset(s) for mid in mids for s in covered.get(mid,[])}),
-                   review="Логическая связь исходов не установлена. Проверь правила и возможные совместные исходы.")
-
-
-def unknown_pair(g,mids,markets,pairs,books,now):
-    """Find a cheap, unmodelled two-leg hypothesis; never assert coverage."""
-    known=defaultdict(set)
-    for group in g.get("known_groups",()):
-        for mid in group:
-            known[mid].update(group)
-    choices=[]
-    for mid in mids:
-        for i,t in enumerate(pairs.get(mid,())):
-            w=books.get(t,{})
-            if not fresh(w,now):
-                continue
-            lv=levels(w["book"],"asks")
-            minimum=num(w["book"].get("min_order_size"))
-            if not lv or minimum is None or minimum<=0 or lv[0][1]<minimum:
-                continue
-            p,q=lv[0];f=fee(markets[mid],p)
-            choices.append((p+(f if f is not None else ZERO),mid,t,"YES" if i==0 else "NO",p,q,f,minimum))
-    choices.sort()
-    # Bounded by cheapest candidate on each side; do not make O(n²)
-    # combinations of arbitrary unrelated markets across the whole site.
-    best=None
-    for i,a in enumerate(choices):
-        if a[0]>=D(".5"):
-            break
-        for b in choices[i+1:]:
-            cost=a[0]+b[0]
-            if cost>=1 or (best and cost>=best[0]):
-                break
-            if a[1]==b[1] or b[1] in known[a[1]] or a[2]==b[2] or min(a[5],b[5])<max(a[7],b[7]):
-                continue
-            best=(cost,a,b);break
-    return best
-
-
 class Research:
     def __init__(self,out):
         self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
         self.tech=technical_dir(self.out)
         self.data=None;self.books={};self.hist=defaultdict(deque)
-        self.basic={};self.multi={}
         self.reverse=defaultdict(set);self.by_token={}
-        self.last_publish=0;self.groups=[];self.pairs={};self.future=None
-        self.stop=threading.Event()
-        self.pool=ThreadPoolExecutor(max_workers=1)
+        self.last_publish=0
         self.verify_pool=ThreadPoolExecutor(max_workers=4)
         self.verifying={};self.confirmed={};self.near={};self.arb_stats=Counter()
-        self.multi_results=Queue();self.multi_stats=Counter()
         self.checked=set();self.candidates=set();self.verified=set();self.gone=set()
         self.verification_log=deque(maxlen=200)
         self.outcomes={};self.cycle_received=set();self.cycle_active=False;self.cycle_complete=False;self.cycle_number=0
-        self.deferred={};self.multi_status={};self.multi_errors={};self.solver_info=None
-        self.multi_run=0;self.multi_finished=False
+        self.deferred={}
         self.priority_cursor=0;self.priority_books={}
         self.edge_cache={};self.feed=None;self.ws_candidates=set();self.ws_resolved=set();self.ws_received=0
         self.ws_history_at={};self.ws_lag=deque(maxlen=2000);self.ws_verified_at={}
@@ -2610,11 +1740,10 @@ class Research:
         if same and not force:
             return
         retained=dict(self.books) if same_day else {}
-        self.books={};self.basic.clear();self.multi.clear()
-        self.confirmed.clear();self.near.clear();self.multi_stats.clear();self.priority_books.clear()
+        self.books={}
+        self.confirmed.clear();self.near.clear();self.priority_books.clear()
         self.outcomes.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear();self.arb_stats.clear();self.deferred.clear()
         self.cycle_received.clear();self.cycle_active=False;self.cycle_complete=False
-        self.multi_status.clear();self.multi_errors.clear();self.multi_finished=False
         self.reverse.clear();self.by_token.clear();self.edge_cache.clear();self.ws_candidates.clear();self.ws_verified_at.clear()
         if not same_day:
             self.ws_resolved.clear();self.ws_history_at.clear()
@@ -2627,8 +1756,6 @@ class Research:
             if active(m,now):
                 for t,n in zip(token_ids(m),names(m)):
                     self.by_token[t]=(mid,n)
-        self.groups=list(groups(data,now));self.pairs=market_pairs(data,now)
-        self.groups.extend(unmodelled_events(data,self.pairs,self.groups))
         self.generation=getattr(self,"generation",0)+1
         self.status="Сканирование текущих котировок"
         # Preserve only current books for still-active tokens; recompute with
@@ -2727,7 +1854,6 @@ class Research:
         for i in dirty:
             self.assess(i,stream=stream)
         self.harvest_verify()
-        self.harvest()
         # Publish freshly verified opportunities before optional history work.
         self.publish()
         now=now_utc()
@@ -2746,7 +1872,6 @@ class Research:
                 while h and now.timestamp()-h[0][0]>HISTORY_SECONDS:
                     h.popleft()
         self.harvest_verify()
-        self.harvest()
         self.publish()
 
     def finish_coverage(self):
@@ -2845,15 +1970,11 @@ class Research:
                     not_yet_assessed=len(self.specs)-len(self.outcomes),
                     candidates=len(self.candidates),confirmed=len(self.verified),
                     disappeared=len(self.gone),currently_valid_basic=sum(self.confirmed_valid(r,b,now) for r,b in self.confirmed.values()),
-                    currently_valid_multi=sum(self.confirmed_valid(r,b,now) for r,b in self.multi.values()),
                     families=dict(Counter(s[0] for s in self.specs)),
                     checked_families=dict(Counter(self.specs[i][0] for i in self.checked)),
                     candidate_families=dict(Counter(self.specs[i][0] for i in self.candidates)),
                     priority_books=len(self.priority_books),
-                    reasons=dict(Counter(self.outcomes.values())),verification_events=dict(self.arb_stats),
-                    multi=dict(Counter(self.multi_status.values())),
-                    multi_progress={"run":self.multi_run,"total":len(self.groups),"assessed":len(self.multi_status),"finished":self.multi_finished},
-                    solver=self.solver_info,multi_errors=list(self.multi_errors.values())[:10])
+                     reasons=dict(Counter(self.outcomes.values())),verification_events=dict(self.arb_stats))
 
     def batches(self):
         now=now_utc()
@@ -2864,7 +1985,6 @@ class Research:
             mids=list(dict.fromkeys(mid for mid,_,_ in self.specs[i][1]))
             priority.extend(mids)
             related.append(mids)
-        related.extend(g["ids"] for g in self.groups if g["ids"] and g["states"])
         return pack_batches(markets,priority,related=related)
 
     def refresh_near(self,max_tokens=200):
@@ -2903,75 +2023,6 @@ class Research:
             self.update(books,missing)
         self.harvest_verify(wait=True)
 
-    def start_optimizer(self):
-        if self.future is not None or not self.data:
-            return
-        if self.solver_info is None:
-            self.solver_info=solver_health()
-            if not self.solver_info["ok"]:
-                print("ОПТИМИЗАТОР НЕДОСТУПЕН: "+self.solver_info["error"],flush=True)
-                print("Исправление окружения: "+self.solver_info["python"]+" -m pip install -r Polymarket/requirements.txt",flush=True)
-        if not self.solver_info["ok"]:
-            return
-        data=self.data;books=dict(self.books);pairs=dict(self.pairs)
-        gs=list(self.groups);gen=self.generation
-        self.multi_run+=1;self.multi_status.clear();self.multi_errors.clear();self.multi_finished=False
-        def work():
-            for idx,g in enumerate(gs):
-                if self.stop.is_set() or self.generation!=gen:
-                    break
-                def result(r=None,books=None,reason="",details=None):
-                    self.multi_results.put((gen,idx,r,books,reason,details))
-                if not g["ids"] or not g["states"]:
-                    result(reason="группа требует ручной проверки")
-                    continue
-                try:
-                    detail={}
-                    initial=solve_group(g,data,books,pairs,detail)
-                    if not initial:
-                        result(reason=detail.get("reason","нет решения"),details=detail if detail.get("solver_code") else None)
-                        continue
-                    tokens=list(dict.fromkeys(initial["tokens"]))
-                    if len(tokens)>100:
-                        result(reason="больше 100 токенов")
-                        continue
-                    fresh_books,missing,errors=get_books(tokens,workers=1)
-                    if missing or errors or not joint_fresh(fresh_books,tokens,now_utc(),MAX_AGE):
-                        result(reason="неполная совместная перепроверка",details={"missing":missing,"errors":errors[:3]})
-                        continue
-                    detail={}
-                    verified=solve_group(g,data,fresh_books,pairs,detail)
-                    if not verified:
-                        result(reason="исчезла при перепроверке: "+detail.get("reason","нет решения"))
-                        continue
-                    verified["lines"].append("  Все части оптимизированной связки перепроверены одним запросом в "+stamp(fresh_books[tokens[0]]["received_at"]).astimezone(ZONE).strftime("%H:%M:%S")+" DE.")
-                    result(verified,fresh_books,"подтверждена совместным запросом")
-                except Exception as exc:
-                    result(reason="ошибка оптимизации/запроса",details={"type":type(exc).__name__,"message":str(exc),"traceback":traceback.format_exc(limit=5)})
-        self.future=self.pool.submit(work)
-
-    def harvest(self,wait=False):
-        if self.future is not None and (wait or self.future.done()):
-            self.future.result()
-            self.future=None;self.multi_finished=True
-        while True:
-            try:
-                gen,idx,r,books,reason,details=self.multi_results.get_nowait()
-            except Empty:
-                break
-            if gen!=self.generation:
-                continue
-            self.multi_status[idx]=reason
-            if details:
-                entry={"group":self.groups[idx]["label"],"reason":reason,**details}
-                self.multi_errors[idx]=entry
-                if reason=="ошибка оптимизации/запроса" and sum(v==reason for v in self.multi_status.values())==1:
-                    print("ОШИБКА АРБИТРАЖА: "+entry.get("type","")+": "+entry.get("message",""),flush=True)
-            if r:
-                self.multi[idx]=(r,books)
-            else:
-                self.multi.pop(idx,None)
-
     def valid(self,r,now):
         if not all(t in self.books and t not in self.ws_resolved and fresh(self.books[t],now) for t in r["tokens"]):
             return False
@@ -2998,127 +2049,25 @@ class Research:
 
 
 
-    def manual_candidate(self,row,kind,index,books,now):
-        """A profitable hypothetical model is a lead, not a reported profit."""
-        markets=self.data["markets"]
-        mids=row["ids"]
-        hints=["  Гипотеза (не сигнал сделки): "+s.strip() for s in row["lines"]
-               if s.startswith(("  Купить","  Продать"))]
-        for mid in mids:
-            m=markets[mid]
-            hints.extend(("  Рынок: "+str(m.get("question"))+" | "+link(m),
-                          "    Источник расчёта: "+str(m.get("resolutionSource") or "не указан"),
-                          "    Правила (оригинал): "+str(m.get("description") or "не предоставлены")))
-            for t,n in zip(token_ids(m),names(m)):
-                w=books.get(t,{})
-                if fresh(w,now):
-                    asks,bids=levels(w["book"],"asks"),levels(w["book"],"bids")
-                    hints.append("    "+str(n)+" | BUY (Ask): "+(price(asks[0][0])+" × "+str(asks[0][1]) if asks else "нет")+
-                                 "; SELL (Bid): "+(price(bids[0][0])+" × "+str(bids[0][1]) if bids else "нет"))
-        return dict(title=row["title"],ids=mids,tokens=row["tokens"],profit=None,capital=None,fees=None,roi=None,
-                    manual_only=True,manual_source=(kind,index),lines=hints,review=row["review"]+
-                    " Проверь, что выбранная комбинация покрывает все допустимые исходы, включая отмену.")
-
     def render(self,title,rows,now,extra=""):
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
                f"Taker. TOP-{REPORT_LIMIT} по объёму 24 ч; Показано: {len(rows)}/{REPORT_LIMIT}. Без фиксированного лимита капитала.",
                "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Одновременное исполнение не гарантировано.",
                f"Котировки старше {MAX_AGE} секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.",extra]
-        def family(r):
-            if r["title"].startswith("Полный набор"):
-                return 0
-            if r["title"].startswith("Мульти-исходы") or ("group_index" in r and not r.get("hypothesis")):
-                return 2
-            return 1
-        for index,section in enumerate(("A. ВНУТРИРЫНОЧНЫЙ АРБИТРАЖ","B. КОМБИНАТОРНЫЙ АРБИТРАЖ","C. МУЛЬТИ-ИСХОДНЫЙ АРБИТРАЖ")):
-            lines.append("\n=== "+section+" ===")
-            selected=[r for r in rows if family(r)==index]
-            if not selected:
-                lines.append("Актуальных вариантов нет.")
-            for i,r in enumerate(selected,1):
-                mids=r["ids"];m=self.data["markets"]
-                vol=self.volume24(r)
-                vol_text=money(vol) if vol is not None else "неизвестен"
-                ends=[end(m[x]) for x in mids]
-                et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
-                if r.get("manual_only"):
-                    lines.append(f"\n{i}. [MANUAL — РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] {r['title']}")
-                    lines.append(f"  Объём за 24 ч {vol_text}; выплата, капитал, комиссии и ROI не установлены.")
-                else:
-                    lines.append(f"\n{i}. [AUTO — АВТОМАТИЧЕСКАЯ ПРОВЕРКА] {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
-                    timing="спортивный рынок: endDate может быть началом матча" if any(is_game(m[x]) for x in mids) else f"endDate {et} DE"
-                    lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; {timing}.")
-                lines.extend(r["lines"])
-                if r["review"]:
-                    lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
-        if not any(not x.get("manual_only") for x in rows):
-            lines.append("\nПоложительных рассчитанных сценариев нет. Ручные группы не являются сигналами гарантированной прибыли.")
+        for i,r in enumerate(rows,1):
+            mids=r["ids"];m=self.data["markets"]
+            vol=self.volume24(r)
+            vol_text=money(vol) if vol is not None else "неизвестен"
+            ends=[end(m[x]) for x in mids]
+            et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
+            lines.append(f"\n{i}. [AUTO — АВТОМАТИЧЕСКАЯ ПРОВЕРКА] {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
+            timing="спортивный рынок: endDate может быть началом матча" if any(is_game(m[x]) for x in mids) else f"endDate {et} DE"
+            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; {timing}.")
+            lines.extend(r["lines"])
+        if not rows:
+            lines.append("\nПоложительных рассчитанных сценариев нет.")
         return "\n".join(lines)+"\n"
 
-
-    def manual_groups(self,now,exclude=(),only=None,restrict_mids=None):
-        """Unmodelled groups are research leads, not executable portfolios."""
-        markets=self.data["markets"]
-        covered={tuple(sorted(x["ids"])) for x in exclude}
-        result=[]
-        for i,g in enumerate(self.groups):
-            if only is not None and i not in only:
-                continue
-            reason=self.multi_status.get(i,"")
-            if g["ids"] and g["states"] and reason not in {
-                "превышен размер модели","превышен лимит торговых уровней","больше 100 токенов","ошибка оптимизации/запроса","решатель не завершил модель","нет исполнимых инструментов/комиссий","минимальный размер ордера не достигнут","округление нарушило обеспечение","проверка Decimal не подтвердила прибыль"}:
-                continue
-            eid=g.get("event")
-            mids=g["ids"] or self.data["event_market_ids"].get(str(eid),[]) or []
-            mids=tuple(dict.fromkeys(mid for mid in mids if mid in markets and active(markets[mid],now)
-                and not any(t in self.ws_resolved for t in token_ids(markets[mid]))))
-            if restrict_mids is not None:
-                mids=tuple(mid for mid in mids if mid in restrict_mids)
-            if not mids:
-                continue
-            hint=[];hypothesis=()
-            if g.get("unknown_pattern"):
-                if not self.cycle_complete and only is None:
-                    continue
-                candidate=unknown_pair(g,mids,markets,self.pairs,self.books,now)
-                if not candidate:
-                    continue
-                cost,a,b=candidate
-                mids=(a[1],b[1]);hypothesis=((a[1],a[3]),(b[1],b[3]))
-                hint=["  Гипотеза для проверки (не сигнал сделки): "+a[3]+" на первом рынке + "+b[3]+" на втором.",
-                      "  Стоимость пары по лучшим Ask "+price(cost)+" "+("(известные комиссии учтены; остальные неизвестны)" if a[6] is None or b[6] is None else "с комиссиями")+".",
-                      "  Вопрос: действительно ли хотя бы один из выбранных исходов выплачивает $1 при любом допустимом сценарии, включая отмену?"]
-                # Keep the same pair and sides during interactive watch.
-            if tuple(sorted(mids)) in covered:
-                continue
-            ev=self.data["events"].get(str(eid),{})
-            slug=ev.get("slug")
-            lines=["  Событие: "+("https://polymarket.com/event/"+str(slug) if slug else link(markets[mids[0]])),
-                   "  Активных рынков в группе: "+str(len(mids))+". Ниже котировки для самостоятельной проверки, не указание покупать/продавать."]
-            lines.extend(hint)
-            # Keep the two hypothesis legs in the stated order.
-            ranked=list(mids) if hint else sorted(mids,key=lambda m:(-(num(markets[m].get("volume24hr")) or ZERO),m))
-            for mid in ranked[:12]:
-                m=markets[mid]
-                lines.append("  Рынок: "+str(m.get("question"))+" | "+link(m))
-                lines.append("    Источник расчёта: "+str(m.get("resolutionSource") or "не указан"))
-                lines.append("    Правила (оригинал): "+str(m.get("description") or "не предоставлены"))
-                for t,n in zip(token_ids(m),names(m)):
-                    w=self.books.get(t,{})
-                    if not fresh(w,now):
-                        lines.append("    "+str(n)+": нет свежего стакана")
-                        continue
-                    a,d=levels(w["book"],"asks"),levels(w["book"],"bids")
-                    ask=price(a[0][0])+" × "+str(a[0][1]) if a else "нет"
-                    bid=price(d[0][0])+" × "+str(d[0][1]) if d else "нет"
-                    lines.append("    "+str(n)+" | BUY (Ask): "+ask+"; SELL (Bid): "+bid)
-            if len(mids)>12:
-                lines.append("  Остальные "+str(len(mids)-12)+" рынков — по ссылке события.")
-            result.append(dict(title="Ручная проверка — "+str(g["label"]),ids=mids,tokens=(),
-                profit=None,capital=None,fees=None,roi=None,manual_only=True,group_index=i,lines=lines,
-                review="; ".join(dict.fromkeys(x for x in (g.get("review"),reason,"Проверь покрытие всех исходов, правила отмены и комиссии.") if x)),
-                hypothesis=hypothesis))
-        return sorted(result,key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
 
     def publish(self,force=False,now=None,diag=None,rows_override=None):
         if not force and time.monotonic()-self.last_publish<(.25 if self.feed else PUBLISH_SECONDS):
@@ -3126,36 +2075,17 @@ class Research:
         now=now or now_utc()
         if self.data:
             if rows_override is None:
-                sources={id(r):(kind,i,b) for kind,entries in (("basic",self.confirmed),("multi",self.multi))
-                         for i,(r,b) in entries.items() if self.confirmed_valid(r,b,now)}
-                base=[r for entries in (self.confirmed,self.multi) for r,b in entries.values() if id(r) in sources]
-                # Deduplicate identical concrete portfolios across model families.
-                unique={}
-                for r in base:
-                    k=tuple(sorted(x for x in r["lines"] if x.startswith(("  Купить","  Продать","  Создать","  Предварительно"))))
-                    old=unique.get(k)
-                    if old is None or (bool(old["review"]) and not r["review"]):
-                        unique[k]=r
-                confirmed=self.top_rows([x for x in unique.values() if not x["review"]])
-                tentative=self.top_rows([x for x in unique.values() if x["review"]])
-                manual=[self.manual_candidate(x,*sources[id(x)],now) for x in tentative
-                        if tuple(sorted(x["ids"])) not in {tuple(sorted(y["ids"])) for y in confirmed}]
-                manual+=self.manual_groups(now,confirmed+manual)
-                manual_unique={}
-                for row in manual:
-                    manual_unique.setdefault(tuple(sorted(row["ids"])),row)
-                manual=sorted(manual_unique.values(),key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
-                arb=(confirmed+manual)[:REPORT_LIMIT]
+                arb=self.top_rows([r for r,b in self.confirmed.values() if self.confirmed_valid(r,b,now) and not r["review"]])
             else:
                 arb,=rows_override
             diag=diag if diag is not None else self.diagnostics(now)
             self.last_rows=(arb,);self.last_diag=diag;self.last_report_at=now.isoformat()
-            texts=(self.render("АРБИТРАЖ",arb,now,
-                               "AUTO — подтверждённая модель выплат; MANUAL — непроверенные предположения без прибыли и ROI. Сначала AUTO, затем MANUAL.\n"+
+            texts=(self.render("ВНУТРИРЫНОЧНЫЙ АРБИТРАЖ",arb,now,
+                               "AUTO — полный набор одного рынка, совместно перепроверенные котировки.\n"+
                                "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),)
             self.last_count=len(arb)
         else:
-            texts=(f"АРБИТРАЖ\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n",)
+            texts=(f"ВНУТРИРЫНОЧНЫЙ АРБИТРАЖ\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n",)
         for name,body in zip(FILES,texts):
             p=self.out/name;tmp=p.with_suffix(".tmp")
             try:
@@ -3182,15 +2112,13 @@ class Research:
             c.close()
         (self.tech/"arbitrage_diagnostics.json").write_text(json.dumps(diag,ensure_ascii=False,indent=2),encoding="utf-8")
         (self.tech/"summary.json").write_text(json.dumps({"date":d["date"],"finished_at":d["finished_at"],
-              "books":len(self.books),"signals":self.last_count,"mode":"Taker arbitrage","arbitrage":diag},ensure_ascii=False),encoding="utf-8")
+              "books":len(self.books),"signals":self.last_count,"mode":"Taker intra-market arbitrage","arbitrage":diag},ensure_ascii=False),encoding="utf-8")
         # Keep the existing workflow history path available for compatibility.
         (self.tech/"history.json").write_text(json.dumps({"date":d["date"],"samples":{}},separators=(",",":")),encoding="utf-8")
 
     def close(self):
-        self.stop.set()
         if self.feed:
             self.feed.close()
-        self.pool.shutdown(wait=False,cancel_futures=True)
         self.verify_pool.shutdown(wait=False,cancel_futures=True)
 
 
@@ -3202,7 +2130,7 @@ def drain_feed(r):
     if received or lost or resolved:
         r.update(received,lost|resolved,stream=True)
     else:
-        r.harvest_verify();r.harvest();r.publish()
+        r.harvest_verify();r.publish()
 
 
 def collect_parallel(r,ordered,batches,on_batch):
@@ -3233,7 +2161,7 @@ def collect_parallel(r,ordered,batches,on_batch):
             cancel.set()
 
 
-def scan_cycle(r,timer,wait_optimizer=True):
+def scan_cycle(r,timer):
     """Same market pass and same report calculations for local and CI."""
     if r.feed:
         r.feed.choose(r)
@@ -3257,22 +2185,16 @@ def scan_cycle(r,timer,wait_optimizer=True):
         drain_feed(r)
         r.harvest_verify(wait=True)
         r.refresh_near()
-        r.harvest();r.start_optimizer()
-        if wait_optimizer:
-            while r.feed and r.future is not None and not r.future.done():
-                drain_feed(r);time.sleep(.02)
-            r.harvest(wait=True)
-            drain_feed(r);r.harvest_verify(wait=True)
+        drain_feed(r);r.harvest_verify(wait=True)
         r.status=f"Цикл #{r.cycle_number} завершён: {len(books)}/{len(ordered)} стаканов"
         if getattr(r,"freeze_reports",False):
             r.status+=" | Зафиксированный снимок: до следующего запуска котировки не обновляются"
         now=now_utc();diag=r.diagnostics(now)
         r.publish(force=True,now=now,diag=diag)
         timer.finish(len(books),len(missing),r.last_count,success=not errors)
-        print(f"  Арбитраж: учтено {diag['assessed']}/{diag['structures']}, цены проверены {diag['checked']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']} | актуально сейчас {diag['currently_valid_basic']+diag['currently_valid_multi']}",flush=True)
+        print(f"  Арбитраж: учтено {diag['assessed']}/{diag['structures']}, цены проверены {diag['checked']} | кандидатов {diag['candidates']} | совместно подтверждено {diag['confirmed']} | исчезло {diag['disappeared']} | актуально сейчас {diag['currently_valid_basic']}",flush=True)
         print("  Причины (уникальные комбинации): "+json.dumps(diag["reasons"],ensure_ascii=False),flush=True)
         print("  Перепроверки: "+json.dumps(diag["verification_events"],ensure_ascii=False),flush=True)
-        print("  Мульти-исходы: "+json.dumps(diag["multi"],ensure_ascii=False),flush=True)
         return books,missing,errors,started
     except BaseException:
         r.cycle_active=False;r.cycle_complete=False
@@ -3300,7 +2222,6 @@ def save_cycle_snapshot(r,output,result,compact=True):
               "final_history":{t:list(r.hist[t]) for t in selected},
               "resolved_tokens":sorted(r.ws_resolved),
               "verified_arbitrage_books":[{"spec":i,"books":b} for i,(_,b) in r.confirmed.items()],
-              "verified_multi_books":[{"group":i,"books":b} for i,(_,b) in r.multi.items()],
               "verification_log":list(r.verification_log),"priority_books":r.priority_books}
     save_snapshot(Path(output),snapshot,compact)
 
@@ -3392,27 +2313,12 @@ class WatchList:
         self.original_diag=dict(r.last_diag or {})
         self.last_meta=0;self.unavailable=set()
         basic={id(row):i for i,(row,_) in r.confirmed.items()}
-        multi={id(row):i for i,(row,_) in r.multi.items()}
-        for cat,rows in enumerate(r.last_rows):
-            for row in rows:
-                if row.get("manual_source"):
-                    kind,index=row["manual_source"]
-                elif row.get("manual_only"):
-                    kind,index="manual",row["group_index"]
-                elif id(row) in basic:
-                    kind,index="basic",basic[id(row)]
-                elif id(row) in multi:
-                    kind,index="multi",multi[id(row)]
-                else:
-                    continue
-                mids=tuple(row["ids"]);tokens=tuple(row["tokens"])
-                if kind=="manual":
-                    tokens=tuple(dict.fromkeys(t for mid in mids for t in token_ids(r.data["markets"][mid])))
-                # For a calculated multi-portfolio, preserve all original
-                # payout states, but do not add new instruments during watch.
-                model_mids=tuple(r.groups[index]["ids"]) if kind=="multi" else mids
-                self.entries.append(dict(cat=cat,kind=kind,index=index,row=row,mids=mids,
-                                         model_mids=model_mids,tokens=tokens))
+        for row in r.last_rows[0]:
+            if id(row) not in basic:
+                continue
+            index=basic[id(row)]
+            mids=tuple(row["ids"]);tokens=tuple(row["tokens"])
+            self.entries.append(dict(index=index,row=row,mids=mids,model_mids=mids,tokens=tokens))
         self.pool=ThreadPoolExecutor(max_workers=12)
         self.initial=len(self.entries)
 
@@ -3432,27 +2338,23 @@ class WatchList:
             self.unavailable,changed=watch_metadata(r,mids,self.pool)
             self.last_meta=time.monotonic()
             for e in list(self.entries):
-                if e["kind"] in ("basic","multi") and changed.intersection(e["model_mids"]):
+                if changed.intersection(e["model_mids"]):
                     self.remove(e)
         now=now_utc()
         for e in list(self.entries):
             live=[mid for mid in e["mids"] if active(markets[mid],now) and
                   not any(t in r.ws_resolved for t in token_ids(markets[mid]))]
-            if not live or (e["kind"]!="manual" and len(live)!=len(e["mids"])):
+            if len(live)!=len(e["mids"]):
                 self.remove(e)
-        # One request per calculated arbitrage basket, so all legs have
-        # matching observation timestamps. Other rows share bounded batches.
-        common=tuple(dict.fromkeys(t for e in self.entries if e["kind"]=="manual" for t in e["tokens"]))
-        common_job=self.pool.submit(watch_books,common) if common else None
-        jobs={id(e):self.pool.submit(watch_books,e["tokens"]) for e in self.entries
-              if e["kind"] in ("basic","multi") and 0<len(e["tokens"])<=100}
+        # Recheck both parts in one request, separately for each tracked market.
+        jobs={id(e):self.pool.submit(watch_books,e["tokens"]) for e in self.entries}
         def outcome(job):
             try:
                 return job.result() if job else {}
             except Exception:
                 return {}
-        books=outcome(common_job);joint={key:outcome(job) for key,job in jobs.items()}
-        current=dict(books)
+        joint={key:outcome(job) for key,job in jobs.items()}
+        current={}
         for b in joint.values():
             current.update(b)
         tracked={t for e in self.entries for t in e["tokens"]}
@@ -3474,47 +2376,29 @@ class WatchList:
                 h.popleft()
         result=[[]]
         for e in list(self.entries):
-            kind=e["kind"];i=e["index"];cat=e["cat"];row=None
+            i=e["index"];row=None
             # Failed metadata is not proof of closure. Hide pending positions
             # until a subsequent successful targeted metadata request.
             if self.unavailable.intersection(e["model_mids"]):
                 continue
-            if kind=="manual":
-                rows=r.manual_groups(now,only={i},restrict_mids=set(e["mids"]))
-                if rows and any(fresh(books.get(t,{}),now) and
-                                (levels(books[t]["book"],"asks") or levels(books[t]["book"],"bids"))
-                                for t in e["tokens"]):
-                    row=rows[0]
-                    # Never add newly discovered members to a watched group.
-                    if not set(row["ids"])<=set(e["mids"]) or row.get("hypothesis")!=e["row"].get("hypothesis"):
-                        row=None
-            elif kind in ("basic","multi"):
-                b=joint.get(id(e),{})
-                if joint_fresh(b,e["tokens"],now,MAX_AGE):
-                    if kind=="basic":
-                        row=basket(r.specs[i],b,markets)
-                    else:
-                        row=solve_group(r.groups[i],r.data,b,r.pairs)
-                    if row and set(row["tokens"])<=set(e["tokens"]):
-                        if row["review"]:
-                            row=r.manual_candidate(row,kind,i,b,now)
-                        else:
-                            row["lines"].append("  Все части обновлены одним совместным запросом; исполнение не гарантировано.")
-                    else:
-                        row=None
+            b=joint.get(id(e),{})
+            if joint_fresh(b,e["tokens"],now,MAX_AGE):
+                row=basket(r.specs[i],b,markets)
+                if row:
+                    row["lines"].append("  Все части обновлены одним совместным запросом; исполнение не гарантировано.")
             if row is None:
                 # A missing/invalid quote or no longer qualifying result is
                 # removed; only Enter may discover it again.
                 self.remove(e)
                 continue
-            e["row"]=row;result[cat].append(row)
+            e["row"]=row;result[0].append(row)
         self.rounds+=1
         self.publish(result)
 
     def publish(self,rows):
         r=self.r;now=now_utc()
         # Re-sort the surviving rows only; no replacement from the full scan.
-        arb=sorted(rows[0],key=lambda x:(bool(x.get("manual_only")),bool(x["review"]),r.volume24(x) is None,-(r.volume24(x) or ZERO),x["title"]))
+        arb=sorted(rows[0],key=lambda x:(r.volume24(x) is None,-(r.volume24(x) or ZERO),x["title"]))
         diag={**self.original_diag,"watch":{"round":self.rounds,"initial":self.initial,
                      "remaining":len(self.entries),"visible":len(arb),
                     "removed":self.removed,"metadata_unavailable":len(self.unavailable)}}
@@ -3602,7 +2486,7 @@ def step_loop(output,ttl,*,once=False,compact=True,live_seconds=0,live_limit=500
                 print("Один общий цикл завершён; выход.",flush=True)
                 return
             arb,=r.last_rows
-            print(f"\nЦикл #{r.cycle_number} завершён. Арбитраж: {len(arb)} (ручных: {sum(bool(x.get('manual_only') or x.get('review')) for x in arb)}).",flush=True)
+            print(f"\nЦикл #{r.cycle_number} завершён. Арбитраж: {len(arb)}.",flush=True)
             print("Наблюдение текущих позиций: котировки обновляются, неподходящие удаляются. Новые позиции — только после Enter.",flush=True)
             await_enter(r)
     except (KeyboardInterrupt,EOFError):
