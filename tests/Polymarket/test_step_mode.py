@@ -15,7 +15,7 @@ class StepModeTests(unittest.TestCase):
                  patch("realtime.collect_markets",return_value=({}, {}, {}, {})) as catalog, \
                  patch("realtime.scan_cycle") as scan,patch("realtime.await_enter") as enter:
                 r=research.return_value;r.data=None
-                r.last_rows=([{"manual_only":True}],[],[]);r.cycle_number=0
+                r.last_rows=([{"manual_only":True}],);r.cycle_number=0
                 def configure(data,**kw):
                     r.data=data
                 r.configure.side_effect=configure

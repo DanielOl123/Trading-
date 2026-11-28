@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from decimal import Decimal as D
 from legacy_scanner import proven_implication
 from analyzer import specs
-from realtime import Research, basket, utc_now, WatchList
+from realtime import Research, basket, WatchList
 
 class AutoManualTests(unittest.TestCase):
     def market(self,i,value,description=None):
@@ -20,12 +20,12 @@ class AutoManualTests(unittest.TestCase):
         self.assertFalse(proven_implication(a,{**b,"resolutionSource":"Other"}))
         self.assertFalse(proven_implication(a,{**b,"description":b["description"]+" An exception applies."}))
         data={"markets":{"1":a,"2":b},"events":{},"event_market_ids":{}}
-        pairs=[s for s in specs(data,utc_now()) if s[0]=="Вложенные события"]
+        pairs=[s for s in specs(data,datetime.now(timezone.utc)) if s[0]=="Вложенные события"]
         self.assertEqual(len(pairs),1)
         self.assertEqual(pairs[0][-1],"")
     def test_unproven_positive_candidate_is_manual_and_watchable(self):
         a,b=self.market("1",100,"Close price higher than the price specified in the title."),self.market("2",110,"Close price higher than the price specified in the title.")
-        now=utc_now()
+        now=datetime.now(timezone.utc)
         data={"date":now.date().isoformat(),"markets":{"1":a,"2":b},"events":{},"event_market_ids":{}}
         with TemporaryDirectory() as d:
             r=Research(Path(d))
@@ -42,7 +42,7 @@ class AutoManualTests(unittest.TestCase):
                 self.assertTrue(manual["manual_only"])
                 self.assertIsNone(manual["profit"])
                 self.assertIsNone(manual["roi"])
-                text=(Path(d)/"01_arbitrage.txt").read_text(encoding="utf-8-sig")
+                text=(Path(d)/"arbitrage.txt").read_text(encoding="utf-8-sig")
                 self.assertIn("[MANUAL",text)
                 self.assertNotIn("УСЛОВНЫЙ АРБИТРАЖ",text)
                 self.assertNotIn("| прибыль",text)

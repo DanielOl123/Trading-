@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from decimal import Decimal as D
 from unittest.mock import patch
-from realtime import basket,late_plan,swing_plan,Research,fresh
+from realtime import basket,Research,fresh
 
 class RealtimeTests(unittest.TestCase):
     def test_basket_fees_and_cap(self):
@@ -27,7 +27,7 @@ class RealtimeTests(unittest.TestCase):
             r=Research(Path(d))
             try:
                 r.publish(force=True)
-                self.assertEqual(len(list(Path(d).glob("*.txt"))),3)
+                self.assertEqual(len(list(Path(d).glob("*.txt"))),1)
             finally:
                 r.close()
 
@@ -44,20 +44,6 @@ class RealtimeTests(unittest.TestCase):
                 self.assertEqual(result[0]["title"],"best variant")
             finally:
                 r.close()
-    def test_no_padding_and_no_extra_volatility_markets(self):
-        with tempfile.TemporaryDirectory() as d:
-            r=Research(Path(d))
-            try:
-                r.data={"markets":{"1":{"volumeNum":100,"volume24hr":10}}}
-                row={"ids":("1",),"tokens":("a",),"profit":D(1),"roi":D(1),"title":"one"}
-                self.assertEqual(len(r.top_rows([row])),1)
-                r.volatility={"a":{5:{"range":2}},"b":{5:{"range":99}}}
-                text=r.volatility_text([row])
-                self.assertIn("2.00",text)
-                self.assertNotIn("99.00",text)
-            finally:
-                r.close()
-
     def test_rolling_volume_unknown_and_basket_minimum(self):
         with tempfile.TemporaryDirectory() as d:
             r=Research(Path(d))
@@ -72,19 +58,3 @@ class RealtimeTests(unittest.TestCase):
                 r.close()
 
 
-    def test_late_entry_earliest_expiry_before_volume_and_limit(self):
-        with tempfile.TemporaryDirectory() as d:
-            r=Research(Path(d))
-            try:
-                now=datetime.now(timezone.utc)
-                r.data={"markets":{str(i):{"endDate":(now+timedelta(minutes=i)).isoformat(),
-                                           "volume24hr":i*100} for i in range(1,13)}}
-                rows=[{"ids":(str(i),),"profit":D(1),"roi":D(1),"title":str(i)}
-                      for i in range(1,13)]
-                self.assertEqual([x["title"] for x in r.top_rows(rows,by_expiry=True)],
-                                 [str(i) for i in range(1,11)])
-                self.assertEqual(r.top_rows(rows)[0]["title"],"12")
-                r.data["markets"]["2"]["endDate"]=r.data["markets"]["1"]["endDate"]
-                self.assertEqual(r.top_rows(rows,by_expiry=True)[0]["title"],"2")
-            finally:
-                r.close()

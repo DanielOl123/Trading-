@@ -1,4 +1,4 @@
-"""Continuously refreshed, read-only Taker and Maker research. No trading actions."""
+"""Read-only arbitrage scanner; no trading actions."""
 import json
 import time
 import threading
@@ -12,9 +12,8 @@ from pathlib import Path
 from collector import ZONE, token_ids, get_books, cache_markets, tradable_tokens, utc_now
 from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
 from optimizer import groups, market_pairs, instruments, solve, solver_health
-from dynamics import database, ingest, series_metrics
-from late_entry import eligible, stability, warnings, market_open, late_window, is_game, game_state
-from probability import evaluate
+from dynamics import database, ingest
+from market_status import market_open, is_game
 from report_layout import FILES, OLD_PUBLIC, technical_dir
 from cycle_timing import CycleTimer, duration, local_time
 from gamma_live import FAST_SECONDS, HEAD_SECONDS, FULL_SECONDS, pack, recent_markets, load_cache, save_cache, merge
@@ -116,98 +115,6 @@ def basket(spec,books,markets,budget=None):
                 sides={t:(side,) for _,t,_ in legs},
                 title=kind+" — "+" / ".join(dict.fromkeys(str(markets[m].get("question")) for m,_,_ in legs)),
                 ids=tuple(dict.fromkeys(m for m,_,_ in legs)),tokens=tuple(t for _,t,_ in legs),review=review)
-
-
-def late_plan(m,t,name,b,history,now):
-    a,d=levels(b,"asks"),levels(b,"bids")
-    window=late_window(m,now,end(m))
-    if not a or not d or window is None:
-        return None
-    ask,bid=a[0][0],d[0][0]
-    minutes,label,status=window
-    if not eligible(bid,ask,minutes):
-        return None
-    minimum=num(b.get("min_order_size"))
-    f=fee(m,ask)
-    if f is None or minimum is None or minimum<=0 or ask+f>=1:
-        return None
-    q=quantity(a[0][1])
-    if q<minimum:
-        return None
-    capital=q*(ask+f);payout_profit=q-capital
-    h=stability(history,now.timestamp(),900)
-    warn=warnings(m,bid,ask,minimum,a[0][1],h,0)
-    evidence=evaluate(m,name,now,end(m))
-    lines=[f"  Купить {q} × {name} по {price(ask)} | {link(m)} — цена/объём, не сигнал исполнения.",
-           f"  Рыночная оценка {(ask+bid)*50:.2f}%; безубыточная вероятность {(ask+f)*100:.3f}%; {label}: {minutes:.1f} мин.",
-           f"  Если выплата 1 USD: прибыль {money(payout_profit)}; если 0: убыток {money(capital)}. Комиссия {money(q*f)}.",
-           f"  Категория: {evidence['category']}; источник: {evidence['source']}",
-           "  Правила (оригинал): "+str(m.get("description") or "не предоставлены")]
-    if status:
-        lines.append("  Статус матча: "+status)
-    lines.extend("  "+x for x in evidence["facts"])
-    if h:
-        lines.append(f"  История цены: {h['n']} замеров; падение от пика {h['drawdown']*100:.2f} п.п.")
-    prob=evidence.get("probability") if evidence.get("validated") else None
-    common=dict(lines=lines,title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),late_minutes=minutes,
-                review="; ".join([evidence["reason"],*warn]),late_category=evidence["category"])
-    if prob is None:
-        return dict(**common,profit=None,capital=None,fees=None,roi=None,manual_only=True)
-    edge=prob-ask-f
-    if edge<=0:
-        return None
-    lines.append(f"  Независимый расчёт: {prob:.2%} по подтверждённому условию; матожидание на акцию {price(edge)}; риск спора/отмены и исполнения сохраняется.")
-    return dict(**common,profit=q*edge,capital=capital,fees=q*f,roi=q*edge/capital*100,
-                probability=prob,expected_edge=edge,late_qty=q,late_ask=ask,evidence_kind=evidence["kind"])
-
-
-# Research filters, not empirically calibrated optimal thresholds.
-MM_MIN_SPREAD=D(".05")
-MM_MIN_VOLUME24=D("10000")
-MM_MIN_DEPTH=D("100")
-MM_MAX_RANGE_PP=5.0
-MM_MIN_REMAINING=3600
-
-def maker_plan(m,t,name,b,history,now):
-    """Quote passive orders inside the current spread; no order submission."""
-    a,d=levels(b,"asks"),levels(b,"bids")
-    tick=num(b.get("tick_size"));minimum=num(b.get("min_order_size"))
-    if not a or not d or tick is None or not ZERO<tick<1 or minimum is None or minimum<=0:
-        return None
-    ask,ad=a[0];bid,bd=d[0]
-    spread=ask-bid
-    if spread<MM_MIN_SPREAD or ask%tick or bid%tick:
-        return None
-    buy,sell=bid+tick,ask-tick
-    if not ZERO<bid<buy<sell<ask<1:
-        return None
-    v=num(m.get("volume24hr"))
-    if v is None or v<MM_MIN_VOLUME24 or min(ad,bd)<max(minimum,MM_MIN_DEPTH):
-        return None
-    expiry=end(m)
-    if is_game(m) or expiry is None or (expiry-now).total_seconds()<MM_MIN_REMAINING:
-        return None
-    recent=[r for r in history if 0<=now.timestamp()-r[0]<=900]
-    h=series_metrics(recent,900)
-    if not h or h["range"]>MM_MAX_RANGE_PP or h["max_gap"]>300 or now.timestamp()-recent[-1][0]>30:
-        return None
-    # Size is a comparison benchmark from visible depth, not a forecast of fills.
-    q=quantity(min(ad,bd))
-    if q<minimum:
-        return None
-    net=sell-buy  # Maker trading fee currently zero; rebates excluded.
-    cap=q*buy;p=q*net
-    lines=[f"  Post-Only BUY {q} × {name} по {price(buy)} | {link(m)}",
-           f"  Post-Only SELL {q} × {name} по {price(sell)}; только при наличии акций.",
-           f"  Рыночный Bid {price(bid)} × {bd}; Ask {price(ask)} × {ad}; спред {price(spread)}; чистый спред заявок {price(net)}.",
-           f"  Maker-комиссия 0; ребейты не учтены. Диапазон mid за 15 мин: {h['range']:.2f} п.п.",
-           "  Объём — ориентир по текущей глубине, не прогноз исполнения. Обе заявки могут не исполниться."]
-    return dict(profit=p,capital=cap,fees=ZERO,roi=p/cap*100,lines=lines,
-                title=f"{m.get('question')} — {name}",ids=(),tokens=(t,),review="Прибыль и ROI только при исполнении обеих заявок одинакового объёма; риск незакрытой позиции.",
-                maker_buy=buy,maker_sell=sell,maker_qty=q,maker_spread=net,market_spread=spread)
-
-# Compatibility for older imports; live paths use maker_plan explicitly.
-swing_plan=maker_plan
 
 
 def solve_group(g,data,books,pairs,diagnostic=None):
@@ -314,16 +221,11 @@ class Research:
     def __init__(self,out):
         self.out=Path(out);self.out.mkdir(parents=True,exist_ok=True)
         self.tech=technical_dir(self.out)
-        for name in OLD_PUBLIC:
-            src=self.out/name
-            if src.is_file():
-                archive=self.tech/"previous_layout";archive.mkdir(exist_ok=True)
-                src.replace(archive/name)
         self.data=None;self.books={};self.hist=defaultdict(deque)
-        self.basic={};self.multi={};self.late={};self.mm={}
+        self.basic={};self.multi={}
         self.reverse=defaultdict(set);self.by_token={}
         self.last_publish=0;self.groups=[];self.pairs={};self.future=None
-        self.volatility={};self.stop=threading.Event()
+        self.stop=threading.Event()
         self.pool=ThreadPoolExecutor(max_workers=1)
         self.verify_pool=ThreadPoolExecutor(max_workers=4)
         self.verifying={};self.confirmed={};self.near={};self.arb_stats=Counter()
@@ -337,7 +239,7 @@ class Research:
         self.edge_cache={};self.feed=None;self.ws_candidates=set();self.ws_resolved=set();self.ws_received=0
         self.ws_history_at={};self.ws_lag=deque(maxlen=2000);self.ws_verified_at={}
         self.status="Первичная загрузка"
-        self.last_count=0;self.last_rows=([],[],[]);self.last_diag=None;self.last_report_at=None
+        self.last_count=0;self.last_rows=([],);self.last_diag=None;self.last_report_at=None
         self._load_history()
 
     def _load_history(self):
@@ -375,12 +277,12 @@ class Research:
         if same and not force:
             return
         retained=dict(self.books) if same_day else {}
-        self.books={};self.basic.clear();self.multi.clear();self.late.clear();self.mm.clear()
+        self.books={};self.basic.clear();self.multi.clear()
         self.confirmed.clear();self.near.clear();self.multi_stats.clear();self.priority_books.clear()
         self.outcomes.clear();self.checked.clear();self.candidates.clear();self.verified.clear();self.gone.clear();self.arb_stats.clear();self.deferred.clear()
         self.cycle_received.clear();self.cycle_active=False;self.cycle_complete=False
         self.multi_status.clear();self.multi_errors.clear();self.multi_finished=False
-        self.reverse.clear();self.by_token.clear();self.volatility.clear();self.edge_cache.clear();self.ws_candidates.clear();self.ws_verified_at.clear()
+        self.reverse.clear();self.by_token.clear();self.edge_cache.clear();self.ws_candidates.clear();self.ws_verified_at.clear()
         if not same_day:
             self.ws_resolved.clear();self.ws_history_at.clear()
         now=now_utc();markets=data["markets"]
@@ -458,7 +360,7 @@ class Research:
                 continue
             if not stream and current.get("source")=="ws" and fresh(current,now_utc()) and t not in self.ws_resolved:
                 continue
-            self.books.pop(t,None);self.late.pop(t,None);self.mm.pop(t,None);self.volatility.pop(t,None)
+            self.books.pop(t,None)
             invalidate(t)
         for t,w in received.items():
             if t in self.ws_resolved or t not in self.by_token:
@@ -497,7 +399,6 @@ class Research:
         self.publish()
         now=now_utc()
         for t,w in received.items():
-            self.late.pop(t,None);self.mm.pop(t,None);self.volatility.pop(t,None)
             if t not in self.by_token or not fresh(w,now):
                 continue
             mid,n=self.by_token[t];m=markets[mid]
@@ -511,12 +412,6 @@ class Research:
                     h.append((ts,float(d[0][0]),float(a[0][0]),float(d[0][1]),float(a[0][1]),float(volume(m))))
                 while h and now.timestamp()-h[0][0]>HISTORY_SECONDS:
                     h.popleft()
-                series=list(h)
-                self.volatility[t]={w:series_metrics(series,w*60) for w in (5,15,60)}
-                for store,fn in ((self.late,late_plan),(self.mm,maker_plan)):
-                    plan=fn(m,t,n,b,series,now)
-                    if plan:
-                        plan["ids"]=(mid,);store[t]=plan
         self.harvest_verify()
         self.harvest()
         self.publish()
@@ -749,53 +644,26 @@ class Research:
             return False
         if not all(active(self.data["markets"][mid],now) for mid in r["ids"]):
             return False
-        if "late_minutes" in r:
-            return all(late_window(self.data["markets"][mid],now,end(self.data["markets"][mid])) is not None for mid in r["ids"])
         return True
 
     def volume24(self,r):
         values=[num(self.data["markets"][m].get("volume24hr")) for m in r["ids"]]
         return min(values) if values and all(v is not None and v>=0 for v in values) else None
 
-    def top_rows(self,rows,by_expiry=False,by_spread=False):
-        # One entry per market (or complete multi-market basket), choosing
-        # the most profitable current variant within that same market set.
-        # Rank by rolling 24-hour volume; unknown volume is ranked last.
-        markets=self.data["markets"]
+    def top_rows(self,rows):
+        # Keep the best variant per market set, ranked by 24-hour volume.
         unique={}
         for r in rows:
             key=tuple(sorted(set(r["ids"])))
             if not key:
                 continue
             old=unique.get(key)
-            score=lambda x: (x.get("maker_spread",ZERO) if by_spread else ZERO,x["profit"],x["roi"],x["title"])
+            score=lambda x: (x["profit"],x["roi"],x["title"])
             if old is None or score(r)>score(old):
                 unique[key]=r
-        def sort_key(r):
-            volume_key=(self.volume24(r) is None,-(self.volume24(r) or ZERO))
-            stable_key=(tuple(sorted(set(r["ids"]))),r["title"])
-            if by_spread:
-                return (-r.get("maker_spread",ZERO),*volume_key,*stable_key)
-            if by_expiry:
-                expiries=[end(markets[m]) for m in r["ids"]]
-                expiry=min(x.timestamp() for x in expiries) if expiries and all(expiries) else float("inf")
-                if "late_minutes" in r:
-                    clock=late_window(markets[r["ids"][0]],now_utc(),end(markets[r["ids"][0]]))
-                    expiry=now_utc().timestamp()+clock[0]*60 if clock else float("inf")
-                return (expiry,*volume_key,*stable_key)
-            return (*volume_key,*stable_key)
-        return sorted(unique.values(),key=sort_key)[:REPORT_LIMIT]
+        return sorted(unique.values(),key=lambda r:(self.volume24(r) is None,-(self.volume24(r) or ZERO),tuple(sorted(set(r["ids"]))),r["title"]))[:REPORT_LIMIT]
 
-    def top_late(self,rows):
-        # AUTO by expected edge per share; MANUAL by nearest end, then volume.
-        def score(r):
-            return (bool(r.get("manual_only")),-r.get("expected_edge",ZERO),r.get("late_minutes",float("inf")),
-                    self.volume24(r) is None,-(self.volume24(r) or ZERO),r["title"])
-        unique={}
-        for r in sorted(rows,key=score):
-            if r["ids"]:
-                unique.setdefault(tuple(r["ids"]),r)
-        return list(unique.values())[:REPORT_LIMIT]
+
 
     def manual_candidate(self,row,kind,index,books,now):
         """A profitable hypothetical model is a lead, not a reported profit."""
@@ -818,62 +686,42 @@ class Research:
                     manual_only=True,manual_source=(kind,index),lines=hints,review=row["review"]+
                     " Проверь, что выбранная комбинация покрывает все допустимые исходы, включая отмену.")
 
-    def render(self,title,rows,now,extra="",by_expiry=False):
-        ranking=("по ближайшему окончанию (для спорта — оставшееся игровое время, не время закрытия торгов), при равенстве — по объёму за 24 часа" if by_expiry else "по торговому объёму за последние 24 часа (для связки — минимальный 24-часовой объём её рынков)")
-        maker=title.startswith("2.")
-        late=title.startswith("3.")
-        if late:
-            ranking="сначала AUTO по матожиданию на акцию, затем MANUAL по ближайшему окончанию"
-        if maker:
-            ranking="по чистому спреду заявок; при равенстве — по объёму 24 ч"
-        capital_note="Без фиксированного лимита капитала; объём — ориентир по глубине."
+    def render(self,title,rows,now,extra=""):
         lines=[title,f"Обновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S} DE | {self.status}",
-               f"{'Maker Post-Only' if maker else 'Taker'}. TOP-{REPORT_LIMIT} {ranking}. Показано: {len(rows)}/{REPORT_LIMIT}. {capital_note}",
-               ("Maker-комиссия 0 по текущим правилам Polymarket; ребейты и внешние расходы исключены. Исполнение не гарантировано." if maker else "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Не гарантированный доход."),
+               f"Taker. TOP-{REPORT_LIMIT} по объёму 24 ч; Показано: {len(rows)}/{REPORT_LIMIT}. Без фиксированного лимита капитала.",
+               "Комиссии оценены по feeSchedule; округление, сеть и изменение цен при исполнении не учтены. Одновременное исполнение не гарантировано.",
                f"Котировки старше {MAX_AGE} секунд исключаются. Метаданные обновляются отдельно; правила и статус нужно проверить.",extra]
-        for i,r in enumerate(rows,1):
-            mids=r["ids"];m=self.data["markets"]
-            vol=self.volume24(r)
-            vol_text=money(vol) if vol is not None else "неизвестен"
-            ends=[end(m[x]) for x in mids]
-            et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
-            if r.get("manual_only"):
-                lines.append(f"\n{i}. [MANUAL — РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] {r['title']}")
-                lines.append(f"  Объём за 24 ч {vol_text}; независимая вероятность и матожидание не установлены." if late else f"  Объём за 24 ч {vol_text}; выплата, капитал, комиссии и ROI не установлены.")
-                lines.extend(r["lines"]);lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
-                continue
-            prefix="[AUTO — АВТОМАТИЧЕСКАЯ ПРОВЕРКА] " if title.startswith(("1.","3.")) else ""
-            lines.append(f"\n{i}. {prefix}{r['title']} | {'матожидание' if late else 'потенциальная прибыль' if maker else 'прибыль'} {money(r['profit'])} | ROI {r['roi']:+.3f}%")
-            timing=f"endDate {et} DE"
-            if any(is_game(m[x]) for x in mids):
-                timing="спортивный рынок: endDate может быть началом матча"
-                if by_expiry:
-                    window=late_window(m[mids[0]],now,end(m[mids[0]]))
-                    timing=f"{window[1]}: {window[0]:.1f} мин" if window else "текущее окончание неизвестно"
-            lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; {timing}.")
-            lines.extend(r["lines"])
-            if r["review"]:
-                lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
-        if title.startswith("1.") and not any(not x.get("manual_only") for x in rows):
+        def family(r):
+            if r["title"].startswith("Полный набор"):
+                return 0
+            if r["title"].startswith("Мульти-исходы") or ("group_index" in r and not r.get("hypothesis")):
+                return 2
+            return 1
+        for index,section in enumerate(("A. ВНУТРИРЫНОЧНЫЙ АРБИТРАЖ","B. КОМБИНАТОРНЫЙ АРБИТРАЖ","C. МУЛЬТИ-ИСХОДНЫЙ АРБИТРАЖ")):
+            lines.append("\n=== "+section+" ===")
+            selected=[r for r in rows if family(r)==index]
+            if not selected:
+                lines.append("Актуальных вариантов нет.")
+            for i,r in enumerate(selected,1):
+                mids=r["ids"];m=self.data["markets"]
+                vol=self.volume24(r)
+                vol_text=money(vol) if vol is not None else "неизвестен"
+                ends=[end(m[x]) for x in mids]
+                et=min(ends).astimezone(ZONE).strftime("%d.%m %H:%M") if ends and all(ends) else "неизвестно"
+                if r.get("manual_only"):
+                    lines.append(f"\n{i}. [MANUAL — РУЧНАЯ ПРОВЕРКА — БЕЗ РАСЧЁТА ПРИБЫЛИ] {r['title']}")
+                    lines.append(f"  Объём за 24 ч {vol_text}; выплата, капитал, комиссии и ROI не установлены.")
+                else:
+                    lines.append(f"\n{i}. [AUTO — АВТОМАТИЧЕСКАЯ ПРОВЕРКА] {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
+                    timing="спортивный рынок: endDate может быть началом матча" if any(is_game(m[x]) for x in mids) else f"endDate {et} DE"
+                    lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}; объём за 24 ч {vol_text}; {timing}.")
+                lines.extend(r["lines"])
+                if r["review"]:
+                    lines.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
+        if not any(not x.get("manual_only") for x in rows):
             lines.append("\nПоложительных рассчитанных сценариев нет. Ручные группы не являются сигналами гарантированной прибыли.")
-        elif not rows:
-            lines.append("\nАктуальных положительных сценариев по заданным критериям нет.")
-        elif len(rows)<REPORT_LIMIT:
-            lines.append(f"\nПодходящих позиций сейчас {len(rows)}; отсутствующие места не заполняются неактуальными сигналами.")
         return "\n".join(lines)+"\n"
 
-    def volatility_text(self,rows):
-        # No additional markets below the top ten. Volatility is provided
-        # only for the already displayed entries.
-        if not rows:
-            return ""
-        lines=["\n=== Волатильность показанных позиций (п.п.; не прогноз прибыли) ==="]
-        for i,r in enumerate(rows,1):
-            t=r["tokens"][0]
-            m=self.volatility.get(t,{})
-            values=" | ".join(f"{w} мин: {m[w]['range']:.2f}" if m.get(w) else f"{w} мин: мало данных" for w in (5,15,60))
-            lines.append(f"  #{i}: {values}")
-        return "\n".join(lines)+"\n"
 
     def manual_groups(self,now,exclude=(),only=None,restrict_mids=None):
         """Unmodelled groups are research leads, not executable portfolios."""
@@ -965,22 +813,16 @@ class Research:
                     manual_unique.setdefault(tuple(sorted(row["ids"])),row)
                 manual=sorted(manual_unique.values(),key=lambda x:(self.volume24(x) is None,-(self.volume24(x) or ZERO),x["title"]))
                 arb=(confirmed+manual)[:REPORT_LIMIT]
-                mm=self.top_rows([r for r in self.mm.values() if self.valid(r,now)],by_spread=True)
-                late=self.top_late([r for r in self.late.values() if self.valid(r,now)])
             else:
-                arb,mm,late=rows_override
+                arb,=rows_override
             diag=diag if diag is not None else self.diagnostics(now)
-            self.last_rows=(arb,mm,late);self.last_diag=diag;self.last_report_at=now.isoformat()
-            texts=(self.render("1. АРБИТРАЖ — внутрирыночный / комбинаторный / мульти-исходы",arb,now,
-                               "Схема: положительная цена → совместный запрос → расчёт глубины, комиссий и минимальной выплаты. Одновременное исполнение не гарантировано. Только два режима: AUTO — подтверждённая модель выплат; MANUAL — непроверенные предположения без опубликованной прибыли и ROI. Сначала AUTO, затем MANUAL; внутри категорий — объём 24 ч. Ручные группы не являются сигналами прибыли.\n"+
-                               "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),
-                   self.render("2. МАРКЕТ-МЕЙКИНГ — Maker Post-Only",mm,now,
-                               "Фильтры: рыночный спред ≥5¢, объём 24 ч ≥10000 USD, обе стороны стакана ≥100 акций, диапазон mid за 15 мин ≤5 п.п., до endDate ≥60 мин, без спортивных рынков. Покупка Bid+тик, продажа Ask−тик; только рекомендации.")+self.volatility_text(mm),
-                   self.render("3. ПОЗДНИЙ ВХОД",late,now,
-                               "Все категории: рыночная оценка 90–98% только фильтр, обычные рынки 0–120 мин до endDate; спорт — распознанная заключительная фаза. AUTO — только независимая проверка и положительное матожидание после комиссии. MANUAL — правила, факты, цена, порог безубыточности и условные выплаты без придуманной вероятности. Экспериментальные модели не допускаются к AUTO.",by_expiry=True))
-            self.last_count=len(arb)+len(mm)+len(late)
+            self.last_rows=(arb,);self.last_diag=diag;self.last_report_at=now.isoformat()
+            texts=(self.render("АРБИТРАЖ",arb,now,
+                               "AUTO — подтверждённая модель выплат; MANUAL — непроверенные предположения без прибыли и ROI. Сначала AUTO, затем MANUAL.\n"+
+                               "Диагностика цикла: "+json.dumps(diag,ensure_ascii=False)),)
+            self.last_count=len(arb)
         else:
-            texts=tuple(f"{n}\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n" for n in FILES)
+            texts=(f"АРБИТРАЖ\n{self.status}\nОбновлено: {now.astimezone(ZONE):%d.%m.%Y %H:%M:%S}\n",)
         for name,body in zip(FILES,texts):
             p=self.out/name;tmp=p.with_suffix(".tmp")
             try:
@@ -1007,7 +849,7 @@ class Research:
             c.close()
         (self.tech/"arbitrage_diagnostics.json").write_text(json.dumps(diag,ensure_ascii=False,indent=2),encoding="utf-8")
         (self.tech/"summary.json").write_text(json.dumps({"date":d["date"],"finished_at":d["finished_at"],
-             "books":len(self.books),"signals":self.last_count,"mode":"Taker arbitrage/late; Maker Post-Only market making","arbitrage":diag},ensure_ascii=False),encoding="utf-8")
+              "books":len(self.books),"signals":self.last_count,"mode":"Taker arbitrage","arbitrage":diag},ensure_ascii=False),encoding="utf-8")
         # Keep the existing workflow history path available for compatibility.
         (self.tech/"history.json").write_text(json.dumps({"date":d["date"],"samples":{}},separators=(",",":")),encoding="utf-8")
 
@@ -1220,18 +1062,16 @@ class WatchList:
         multi={id(row):i for i,(row,_) in r.multi.items()}
         for cat,rows in enumerate(r.last_rows):
             for row in rows:
-                kind,index=("single",None)
-                if cat==0:
-                    if row.get("manual_source"):
-                        kind,index=row["manual_source"]
-                    elif row.get("manual_only"):
-                        kind,index="manual",row["group_index"]
-                    elif id(row) in basic:
-                        kind,index="basic",basic[id(row)]
-                    elif id(row) in multi:
-                        kind,index="multi",multi[id(row)]
-                    else:
-                        continue
+                if row.get("manual_source"):
+                    kind,index=row["manual_source"]
+                elif row.get("manual_only"):
+                    kind,index="manual",row["group_index"]
+                elif id(row) in basic:
+                    kind,index="basic",basic[id(row)]
+                elif id(row) in multi:
+                    kind,index="multi",multi[id(row)]
+                else:
+                    continue
                 mids=tuple(row["ids"]);tokens=tuple(row["tokens"])
                 if kind=="manual":
                     tokens=tuple(dict.fromkeys(t for mid in mids for t in token_ids(r.data["markets"][mid])))
@@ -1261,9 +1101,6 @@ class WatchList:
             for e in list(self.entries):
                 if e["kind"] in ("basic","multi") and changed.intersection(e["model_mids"]):
                     self.remove(e)
-                elif e["kind"]=="single" and changed.intersection(e["mids"]):
-                    # Token or rules may have changed; require a new full scan.
-                    self.remove(e)
         now=now_utc()
         for e in list(self.entries):
             live=[mid for mid in e["mids"] if active(markets[mid],now) and
@@ -1272,7 +1109,7 @@ class WatchList:
                 self.remove(e)
         # One request per calculated arbitrage basket, so all legs have
         # matching observation timestamps. Other rows share bounded batches.
-        common=tuple(dict.fromkeys(t for e in self.entries if e["kind"] in ("single","manual") for t in e["tokens"]))
+        common=tuple(dict.fromkeys(t for e in self.entries if e["kind"]=="manual" for t in e["tokens"]))
         common_job=self.pool.submit(watch_books,common) if common else None
         jobs={id(e):self.pool.submit(watch_books,e["tokens"]) for e in self.entries
               if e["kind"] in ("basic","multi") and 0<len(e["tokens"])<=100}
@@ -1302,9 +1139,7 @@ class WatchList:
                     h.append((stamp_seconds,float(d[0][0]),float(a[0][0]),float(d[0][1]),float(a[0][1]),float(volume(markets[mid]))))
             while h and now.timestamp()-h[0][0]>HISTORY_SECONDS:
                 h.popleft()
-            if a and d:
-                r.volatility[t]={n:series_metrics(list(h),n*60) for n in (5,15,60)}
-        result=[[],[],[]]
+        result=[[]]
         for e in list(self.entries):
             kind=e["kind"];i=e["index"];cat=e["cat"];row=None
             # Failed metadata is not proof of closure. Hide pending positions
@@ -1334,14 +1169,6 @@ class WatchList:
                             row["lines"].append("  Все части обновлены одним совместным запросом; исполнение не гарантировано.")
                     else:
                         row=None
-            else:
-                t=e["tokens"][0];w=books.get(t,{})
-                if fresh(w,now) and t in r.by_token:
-                    mid,name=r.by_token[t]
-                    fn=maker_plan if cat==1 else late_plan
-                    row=fn(markets[mid],t,name,w["book"],list(r.hist[t]),now)
-                    if row:
-                        row["ids"]=(mid,)
             if row is None:
                 # A missing/invalid quote or no longer qualifying result is
                 # removed; only Enter may discover it again.
@@ -1355,12 +1182,11 @@ class WatchList:
         r=self.r;now=now_utc()
         # Re-sort the surviving rows only; no replacement from the full scan.
         arb=sorted(rows[0],key=lambda x:(bool(x.get("manual_only")),bool(x["review"]),r.volume24(x) is None,-(r.volume24(x) or ZERO),x["title"]))
-        mm=r.top_rows(rows[1],by_spread=True);late=r.top_late(rows[2])
         diag={**self.original_diag,"watch":{"round":self.rounds,"initial":self.initial,
-                    "remaining":len(self.entries),"visible":len(arb)+len(mm)+len(late),
+                     "remaining":len(self.entries),"visible":len(arb),
                     "removed":self.removed,"metadata_unavailable":len(self.unavailable)}}
         r.status=f"Цикл #{r.cycle_number}: наблюдение найденных позиций до Enter | удалено {self.removed}"
-        r.publish(force=True,now=now,diag=diag,rows_override=(arb,mm,late))
+        r.publish(force=True,now=now,diag=diag,rows_override=(arb,))
 
 
 def await_enter(r):
@@ -1398,9 +1224,9 @@ def await_enter(r):
 def step_loop(output,ttl,*,once=False,compact=True,live_seconds=0,live_limit=500):
     """Full scan per Enter, with targeted monitoring between scans."""
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    r=Research(output/"reports")
+    r=Research(output)
     r.freeze_reports=once
-    timer=CycleTimer();cache=output/"market-cache.json.gz"
+    timer=CycleTimer();cache=r.tech/"market-cache.json.gz"
     full_at=0;first=True
     try:
         r.publish(force=True)
@@ -1442,10 +1268,8 @@ def step_loop(output,ttl,*,once=False,compact=True,live_seconds=0,live_limit=500
                 save_cycle_snapshot(r,output,result,compact)
                 print("Один общий цикл завершён; выход.",flush=True)
                 return
-            arb,mm,late=r.last_rows
-            print(f"\nЦикл #{r.cycle_number} завершён. Арбитраж: {len(arb)} (ручных: {sum(bool(x.get('manual_only') or x.get('review')) for x in arb)}); маркет-мейкинг: {len(mm)}; поздний вход: {len(late)}.",flush=True)
-            if not all(r.last_rows):
-                print("В пустой категории нет подходящих результатов по текущим критериям. Повторный поиск только по Enter.",flush=True)
+            arb,=r.last_rows
+            print(f"\nЦикл #{r.cycle_number} завершён. Арбитраж: {len(arb)} (ручных: {sum(bool(x.get('manual_only') or x.get('review')) for x in arb)}).",flush=True)
             print("Наблюдение текущих позиций: котировки обновляются, неподходящие удаляются. Новые позиции — только после Enter.",flush=True)
             await_enter(r)
     except (KeyboardInterrupt,EOFError):
@@ -1458,11 +1282,11 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
     if once or not continuous:
         return step_loop(output,ttl,once=once,compact=compact,live_seconds=live_seconds,live_limit=live_limit)
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    r=Research(output/"reports")
+    r=Research(output)
     r.feed=RealtimeFeed()
     metadata=ThreadPoolExecutor(max_workers=3)
     pending={};last={"fast":0,"head":0,"full":0};last_save=0
-    timer=CycleTimer();cache=output/"market-cache.json.gz"
+    timer=CycleTimer();cache=r.tech/"market-cache.json.gz"
     initial=time.monotonic()
     catalog_day=now_utc().astimezone(ZONE).date()
     def load(kind,today):
