@@ -621,8 +621,7 @@ class CycleTimer:
         eta=wall+timedelta(seconds=self.expected)
         print(f"\n[{wall:%H:%M:%S}] Цикл #{self.number} | стаканов: {units:,} | прогноз: ~{duration(self.expected)} | ожидаемое завершение: {eta:%H:%M:%S} DE",flush=True)
         print(f"  Основание: {source}.",flush=True)
-        if self.inline:
-            self.show(f"  #{self.number} {progress_bar(0,self.units)} | осталось ~{duration(self.expected)}")
+        self.show(f"  #{self.number} {progress_bar(0,self.units)} | 0/{self.units:,} | осталось ~{duration(self.expected)}")
 
     def show(self,line):
         if self.inline:
@@ -638,7 +637,7 @@ class CycleTimer:
 
     def progress(self,processed,received):
         now=time.monotonic()
-        if self.started is None or now-self.last_progress<(0.5 if self.inline else 5):
+        if self.started is None or now-self.last_progress<(0.5 if self.inline else 1):
             return
         self.last_progress=now
         elapsed=now-self.started
@@ -659,9 +658,8 @@ class CycleTimer:
         elapsed=time.monotonic()-self.started
         if success and self.units>0:
             self.samples.append((self.units,elapsed))
-        if self.inline:
-            self.show(f"  #{self.number} {progress_bar(received+missing,self.units)} | факт {duration(elapsed)} | "+("готово" if success else "неполный цикл"))
-            self.end_line()
+        self.show(f"  #{self.number} {progress_bar(received,self.units)} | {received:,}/{self.units:,} | факт {duration(elapsed)} | "+("готово" if success else f"неполный цикл, недоступно {missing:,}"))
+        self.end_line()
         error=elapsed-self.expected
         sign="+" if error>=0 else "-"
         label="завершён" if success else "прерван / неполный"
@@ -1581,6 +1579,7 @@ def scan_cycle(r,timer,seconds=SCAN_SECONDS,freeze_membership=False):
         r.publish()
         with r.lock:
             seen=len(r.seen);total=len(r.tokens)
+        timer.progress(seen,seen)
         elapsed=time.monotonic()-clock
         if seen==total and elapsed>=1 or elapsed>=seconds or not total:
             break
