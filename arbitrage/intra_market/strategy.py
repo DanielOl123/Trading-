@@ -16,6 +16,7 @@ from core.cycle_timing import CycleTimer,duration,progress_bar
 from core.gamma_live import pack,load_cache,save_cache,merge,FULL_SECONDS
 from intra_market.validator import edge,net_terms,ws_pair,fresh_ws,TTL_NS,MAX_SKEW_NS
 from intra_market.live import RealtimeFeed,STREAM_DEFAULT,warmup_books
+from intra_market.simulation import Simulation
 
 ZERO=D(0)
 STEP=D("0.01")
@@ -117,9 +118,10 @@ def live_status(diag,total):
     seen=ws.get("initial_snapshots",0)
     return (f"WS {ws.get('connections_active',0)}/{ws.get('connections_configured',0)} | "
             f"{coverage(seen,total)} | RAM {diag.get('books_in_ram',0):,}/{total:,} | "
-            f"тики {diag.get('ws_updates',0):,} | пары {diag.get('checked_markets',0):,}/{total//2:,} | "
+            f"тики {diag.get('ws_updates',0):,} | пары {diag.get('simulation_checked_markets',diag.get('checked_markets',0)):,}/{total//2:,} | "
             f"сигналы {diag.get('currently_valid_basic',0)} | "
-            f"p95 проверки {format_ms(diag.get('pair_calculation_p95_ms'))}")
+            f"p95 проверки {format_ms(diag.get('simulation_p95_ms',diag.get('pair_calculation_p95_ms')))} | "
+            f"вирт. {diag.get('simulation_active',0)} | lifetime p50 {format_ms(diag.get('lifetime_p50_ms'))}")
 
 def startup_warmup(r,timer):
     total=len(r.tokens);start=time.monotonic();last=start
@@ -131,6 +133,7 @@ def startup_warmup(r,timer):
             last=now
     timer.show(f"HTTP-прогрев | {coverage(0,total)}")
     r.warm,r.warm_errors=warmup_books(r.tokens,progress)
+    r.seed_simulation()
     timer.show(f"HTTP-прогрев | {coverage(len(r.warm),total)} | не получено {total-len(r.warm):,} | ошибок {len(r.warm_errors)} | {duration(time.monotonic()-start)}")
     timer.end_line()
     print("Далее — только WebSocket для котировок. HTTP-снимки предварительные.",flush=True)
@@ -152,7 +155,7 @@ class Research:
         self.checked=set();self.candidates=set();self.reasons=Counter()
         self.latencies=deque(maxlen=20000);self.excluded={};self.complete=False
         self.verification_log=deque(maxlen=200);self.report_ns=None
-        self.last_publish=0
+        self.last_publish=0;self.simulation=Simulation()
         self.generation=0
         self.displayed_specs=set();self.warm={};self.warm_errors=[];self.tick_count=0;self.tick_latencies=deque(maxlen=20000);self.stats_at=0;self.latency_stats=(None,None);self.checked_markets=set()
 
@@ -182,24 +185,34 @@ class Research:
                            "subscribed_markets":len(selected),"filtered_markets":len(markets)-len(eligible_ids),
                            "capacity_or_duplicate_excluded":len(eligible_ids)-len(selected),"duplicate_token_markets":duplicates}
             self.tokens=tuple(tokens)
+            self.simulation.reset({mid:tuple(token_ids(m)) for mid,m in selected.items()},time.monotonic_ns())
             self.specs=list(specs({"markets":selected},now))
             for i,s in enumerate(self.specs):
                 for mid,t,n in s[1]:
                     self.reverse[t].add(i);self.by_token[t]=(mid,n)
+
+    def seed_simulation(self):
+        with self.lock:
+            self.simulation.seed(self.warm,time.monotonic_ns())
 
     def on_update(self,received,lost=(),resolved=()):
         # Called by connection workers; no file writes, database or HTTP here.
         with self.lock:
             if self.allowed is not None:
                 self.expire(time.monotonic_ns())
-            dirty=set()
+            dirty=set();dirty_markets=set();observed_ns=time.monotonic_ns()
             self.ws_resolved.update(resolved)
+            self.simulation.invalidate(set(lost)|set(resolved))
             for t in set(lost)|set(resolved):
                 self.books.pop(t,None);dirty.update(self.reverse.get(t,()))
+                if t in self.by_token:dirty_markets.add(self.by_token[t][0])
             for t,w in received.items():
                 if t not in self.by_token or t in self.ws_resolved:
                     continue
                 mid,_=self.by_token[t]
+                self.simulation.update(t,w,observed_ns);dirty_markets.add(mid)
+                if w.get("source")!="ws":
+                    self.books.pop(t,None);dirty.update(self.reverse[t]);continue
                 b=dict(w["book"]);m=self.data["markets"][mid]
                 if b.get("min_order_size") is None:
                     b["min_order_size"]=m.get("orderMinSize")
@@ -208,6 +221,10 @@ class Research:
                 self.books[t]={**w,"book":b}
                 self.seen.add(t);dirty.update(self.reverse[t])
             self.tick_count+=len(received)
+            for mid in dirty_markets:
+                before=time.monotonic_ns()
+                if self.simulation.evaluate(mid,observed_ns,available=active(self.data['markets'][mid],now_utc()) and not set(self.simulation.pairs[mid])&self.ws_resolved):
+                    self.simulation.latencies.append((time.monotonic_ns()-before)/1e6)
             for i in dirty:
                 if self.allowed is not None and i not in self.allowed:
                     continue
@@ -279,9 +296,10 @@ class Research:
                 self.latency_stats=(percentile(self.tick_latencies),percentile(self.latencies))
                 self.stats_at=now_ns
             sources=(self.data or {}).get("sources",{})
-            return {**self.excluded,**{k:v for k,v in sources.items() if k.startswith("gamma_")},"cycle":self.cycle_number,"complete":self.complete,
+            sim=self.simulation.summary(now_ns)
+            return {**self.excluded,**sim,**{k:v for k,v in sources.items() if k.startswith("gamma_")},"cycle":self.cycle_number,"complete":self.complete,
                     "structures":len(self.specs),"assessed":len(self.checked),"checked":len(self.checked),
-                    "checked_markets":len(self.checked_markets),"books_in_ram":len(self.books),
+                    "checked_markets":len(self.checked_markets),"books_in_ram":len(self.simulation.quotes),"strict_ws_books":len(self.books),
                     "initial_tokens_seen":len(self.seen),"subscribed_tokens":len(self.tokens),
                     "missing_initial_tokens":len(set(self.tokens)-self.seen),
                     "candidates":len(self.candidates),"currently_valid_basic":len(self.confirmed),
@@ -304,6 +322,8 @@ class Research:
                live_status(diag,diag.get("subscribed_tokens",0)),
                f"Проверено направлений: {diag.get('checked',0):,}/{diag.get('structures',0):,} | p95 от тика до расчёта положительной позиции: {format_ms(diag.get('receive_to_calculation_p95_ms'))}",
                f"Разрывы WS: {diag.get('websocket',{}).get('disconnects',0)} | восстановлений токенов: {diag.get('websocket',{}).get('repair_tokens',0)}",
+               f"Строго проверено пар: {diag.get('checked_markets',0):,} | виртуальных пар: {diag.get('simulation_checked_markets',0):,}",
+               f"Lifetime: закрытых измеренных {diag.get('lifetime_completed_total',0)} | p50 {format_ms(diag.get('lifetime_p50_ms'))} | p90 {format_ms(diag.get('lifetime_p90_ms'))} | p95 {format_ms(diag.get('lifetime_p95_ms'))}",
                "Подробные технические счётчики: _technical/arbitrage_diagnostics.json",
                "", "=== АКТУАЛЬНЫЕ ВОЗМОЖНОСТИ ==="]
         for i,r in enumerate(rows,1):
@@ -312,6 +332,14 @@ class Research:
             lines.extend(r["lines"])
         if not rows:
             lines.append("\nСвежих положительных сценариев нет.")
+        lines.extend(["","=== ВИРТУАЛЬНЫЕ ВИЛКИ (ДО КОМИССИЙ) ===",
+                      "Последние известные стаканы, не гарантия одновременного исполнения. HTTP/WS provisional — предварительные данные.",
+                      "Lifetime: локальное время между наблюдаемыми переходами; неизвестные начала и разрывы исключены из статистики."])
+        for row in self.simulation.active_rows(time.monotonic_ns(),REPORT_LIMIT):
+            m=(self.data or {}).get("markets",{}).get(row["market_id"],{})
+            lines.append(f"{row['direction']} | {m.get('question',row['market_id'])} | сумма {row['price_sum']} | qty {row['qty']} | gross {row['profit']} USD | {row['quality']} | наблюдается {row['observed_ms']:.3f} мс | возраст старшей котировки {row['max_quote_age_ms']:.3f} мс")
+        if not self.simulation.active_arbs:
+            lines.append("Нет виртуальных вилок.")
         return "\n".join(lines)+"\n"
 
     def publish(self,force=False,freeze_membership=False):
@@ -354,6 +382,12 @@ class Research:
         finally:
             c.close()
         (self.tech/"arbitrage_diagnostics.json").write_text(json.dumps(diag,ensure_ascii=False,indent=2),encoding="utf-8")
+        self.persist_lifetime()
+
+    def persist_lifetime(self):
+        with self.lock:
+            history=self.simulation.history(time.monotonic_ns())
+        (self.tech/"opportunity_lifetime.json").write_text(json.dumps(history,ensure_ascii=False,indent=2),encoding="utf-8")
 
     def close(self):
         if self.feed:
@@ -549,6 +583,8 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
         timer.end_line();print("\nРабота завершена.",flush=True)
     finally:
         pool.shutdown(wait=False,cancel_futures=True);r.close()
+        with r.lock:r.simulation.stop()
+        r.persist_lifetime()
         if not once:
             with r.lock:r.confirmed.clear();r.status="Остановлено"
             r.publish(force=True)
