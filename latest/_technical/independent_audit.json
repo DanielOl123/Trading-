@@ -1,13 +1,13 @@
 {
-  "as_of": "2026-11-28T17:36:39.669708+00:00",
+  "as_of": "2026-11-28T17:39:18.908695+00:00",
   "scope": "independent intra-market full-set top-of-book on final WS observations (200ms TTL, 300ms source age); not proof of simultaneous execution",
   "checks": {
-    "binary_asks_total": 17377,
-    "binary_asks_stale_or_missing": 17376,
-    "binary_bids_total": 17377,
-    "binary_bids_stale_or_missing": 17376,
-    "binary_asks_priced": 1,
-    "binary_bids_priced": 1
+    "binary_asks_total": 17373,
+    "binary_asks_stale_or_missing": 17372,
+    "binary_bids_total": 17373,
+    "binary_bids_stale_or_missing": 17372,
+    "binary_asks_empty_side": 1,
+    "binary_bids_empty_side": 1
   },
   "positive_examples": [],
   "published_rows": {
@@ -18,19 +18,19 @@
   },
   "bot": {
     "catalog_markets": 45596,
-    "eligible_markets": 2671,
-    "subscribed_markets": 2671,
-    "filtered_markets": 42925,
+    "eligible_markets": 2697,
+    "subscribed_markets": 2697,
+    "filtered_markets": 42899,
     "capacity_or_duplicate_excluded": 0,
     "duplicate_token_markets": 0,
     "cycle": 1,
     "complete": false,
-    "structures": 5342,
-    "assessed": 8,
-    "checked": 8,
-    "initial_tokens_seen": 32,
-    "subscribed_tokens": 5342,
-    "missing_initial_tokens": 5310,
+    "structures": 5394,
+    "assessed": 34,
+    "checked": 34,
+    "initial_tokens_seen": 42,
+    "subscribed_tokens": 5394,
+    "missing_initial_tokens": 5352,
     "candidates": 0,
     "currently_valid_basic": 0,
     "ttl_ms": 200,
@@ -38,20 +38,21 @@
     "source_age_ms": 300,
     "receive_to_calculation_p95_ms": null,
     "reasons": {
-      "stale_or_unsynchronized": 7474,
-      "после комиссии нет прибыли": 102,
-      "нет котировки": 14
+      "stale_or_unsynchronized": 16486,
+      "после комиссии нет прибыли": 1632,
+      "нет котировки": 2670
     },
     "websocket": {
-      "connections": 4,
-      "messages": 37442,
-      "book_updates": 5532,
-      "invalidated": 2,
-      "disconnects": 1,
-      "subscribed": 5342,
+      "connections": 5,
+      "messages": 54073,
+      "book_updates": 17304,
+      "invalidated": 4,
+      "disconnects": 2,
+      "subscribed": 5394,
       "connections_configured": 3,
-      "tokens_seen": 32,
+      "tokens_seen": 42,
       "errors": [
+        "ValueError: inconsistent order book; resubscribe",
         "ValueError: inconsistent order book; resubscribe"
       ]
     }
