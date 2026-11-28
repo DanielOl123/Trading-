@@ -39,9 +39,9 @@ def parse_message(raw):
 
 class StreamBooks:
     """A connection-local order book. Deltas contain absolute level sizes."""
-    def __init__(self,tokens,warm=None):
+    def __init__(self,tokens,warm=None,publish_provisional=False):
         self.tokens=set(tokens);self.books={};self.times={};self.snapshots=set()
-        self.resolved=set();self.provisional=set()
+        self.resolved=set();self.provisional=set();self.publish_provisional=publish_provisional
         for t,b in (warm or {}).items():
             if t not in self.tokens:continue
             moment=stamp(b.get("timestamp"))
@@ -115,9 +115,9 @@ class StreamBooks:
         for t in invalid:
             self.books.pop(t,None);self.times.pop(t,None);self.snapshots.discard(t);self.provisional.discard(t)
         now=utc_now();result={}
-        for t in changed-invalid-self.provisional:
+        for t in changed-invalid-(set() if self.publish_provisional else self.provisional):
             b=self.books[t]
-            result[t]={"source":"ws","received_at":now,"received_ns":received_ns,"received_wall_ns":received_wall_ns,
+            result[t]={"source":"ws_provisional" if t in self.provisional else "ws","received_at":now,"received_ns":received_ns,"received_wall_ns":received_wall_ns,
                        "best":{side:str((max if side=="bids" else min)(b[side])) if b[side] else None for side in ("asks","bids")},
                        "book":{**b,"timestamp":self.times[t].isoformat(),"asset_id":t,
                                **{side:[{"price":str(p),"size":str(q)} for p,q in b[side].items()]
@@ -153,7 +153,7 @@ class RealtimeFeed:
         import websocket
         delay=1;seed={t:self.warm[t] for t in tokens if t in self.warm}
         while not self.stop.is_set():
-            ws=None;state=StreamBooks(tokens,seed);seed={}
+            ws=None;state=StreamBooks(tokens,seed,publish_provisional=True);seed={}
             try:
                 ws=websocket.create_connection(URL,timeout=5)
                 ws.settimeout(.5)
@@ -229,7 +229,7 @@ class RealtimeFeed:
                         self.counts["messages"]+=messages
                         self.counts["book_updates"]+=len(updated)
                         self.counts["invalidated"]+=len(lost-resolved)
-                        self.seen.update(updated)
+                        self.seen.update(t for t,w in updated.items() if w['source']=='ws')
                         self.snapshots.update(state.snapshots)
                     pending_repair.update(lost-resolved)
                     pending_repair.difference_update(updated)
