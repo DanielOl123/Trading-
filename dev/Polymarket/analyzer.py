@@ -7,7 +7,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D, InvalidOperation
 from pathlib import Path
-from collector import ZONE, token_ids, get_books
+from collector import ZONE, token_ids
 from market_status import market_open
 
 Z, O = D(0), D(1)
@@ -144,99 +144,5 @@ def specs(data,now):
         yield ("Полный набор (Split)",legs,O,"Sell","")
 
 
-def evaluate(spec,books,markets):
-    kind,legs,payout,direction,review=spec
-    t=calc(legs,books,markets,direction,payout,False)
-    m=calc(legs,books,markets,direction,payout,True)
-    if not ((t and t["roi"]>0) or (m and m["roi"]>0)):
-        return None
-    if t and t["roi"]>0:
-        t["depth"]=full_depth(legs,books,markets,direction,payout,t["minimum"])
-    ts=[stamp(books.get(x,{}).get("received_at")) for _,x,_ in legs]
-    bs=[stamp(books.get(x,{}).get("book",{}).get("timestamp")) for _,x,_ in legs]
-    es=[end(markets[mid]) for mid,_,_ in legs]
-    return dict(kind=kind,legs=legs,direction=direction,payout=payout,review=review,Taker=t,Maker=m,
-                volume=min(volume(markets[mid]) for mid,_,_ in legs),end=min(es) if all(es) else None,
-                received=max(ts) if all(ts) else None,
-                gap=(max(ts)-min(ts)).total_seconds() if all(ts) else None,
-                book_gap=(max(bs)-min(bs)).total_seconds() if all(bs) else None,rechecked=False)
-
-
-def recheck(items,markets):
-    batches=[];batch=[];tokens=set();oversized=[]
-    def flush(job):
-        batch,tokens=job
-        try:
-            books,_,_=get_books(sorted(tokens))
-            out=[]
-            for spec,old in batch:
-                fresh=evaluate(spec,books,markets)
-                if fresh:
-                    fresh["rechecked"]=True;out.append(fresh)
-                else:
-                    old["review"]+=" При повторном запросе связка не подтвердилась.";out.append(old)
-            return out
-        except (OSError,ValueError,ArithmeticError) as exc:
-            for _,old in batch:
-                old["review"]+=" Ошибка повторного получения: "+str(exc)
-            return [old for _,old in batch]
-    for spec,old in items:
-        ids={t for _,t,_ in spec[1]}
-        if len(ids)>100:
-            old["review"]+=" Слишком много токенов для одного запроса."
-            oversized.append(old);continue
-        if len(tokens|ids)>100:
-            batches.append((batch,tokens))
-            batch,tokens=[],set()
-        batch.append((spec,old));tokens.update(ids)
-    if batch:
-        batches.append((batch,tokens))
-    yield from oversized
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        for result in pool.map(flush,batches):
-            yield from result
-
-
-
 def cents(p):
     return f"{p*100:.3f}".rstrip("0").rstrip(".")+"¢"
-
-
-def format_row(r,markets,i):
-    when=r["end"].astimezone(ZONE).strftime("%d.%m %H:%M") if r["end"] else "не указан"
-    action="Купить" if r["direction"]=="Buy" else "Продать"
-    title=" / ".join(dict.fromkeys(str(markets[mid].get("question") or "") for mid,_,_ in r["legs"]))
-    s=[f"{i}. {title}",f"Тип: {r['kind']} | объём от {r['volume']:,.2f} USD | время события по API {when} (DE)",
-       "Стаканы повторно запрошены: "+("да" if r["rechecked"] else "нет")]
-    if r["received"]:
-        s.append("Котировки: "+r["received"].astimezone(ZONE).strftime("%H:%M:%S DE"))
-    if r["review"]:
-        s.append("Статус: требует ручной проверки, не подтверждённая сделка.")
-    for mode in ("Taker","Maker"):
-        v=r[mode]
-        s.append("  "+mode+" — "+("немедленное исполнение" if mode=="Taker" else "пассивные лимитные заявки Post-Only"))
-        if not v:
-            s.append("  Недостаточно данных.");continue
-        for (mid,_,name),p in zip(r["legs"],v["prices"]):
-            s.append(f"  {action} {name} по {cents(p)} | {markets[mid].get('question')} | {link(markets[mid])}")
-        s.append(f"  Доходность {v['roi']:+.3f}%; стоимость {v['capital']:.4f} USD; прибыль {v['profit']:+.4f} USD; комиссия {v['fee']:.4f} USD на комплект.")
-        s.append(f"  Минимум {v['minimum']} контрактов каждой позиции.")
-        if mode=="Maker":
-            s.append("  Исполнение всех заявок не гарантировано, доступный объём неизвестен.")
-        else:
-            s.append(f"  По лучшим ценам: {v['qty']} комплектов.")
-            if v["qty"]<v["minimum"] and not v.get("depth"):
-                s.append("  Недостаточная глубина для минимального ордера.")
-            if v.get("depth"):
-                q,p,c=v["depth"]
-                s.append(f"  По всем прибыльным уровням: {q} комплектов, прибыль {p:.4f} USD, капитал {c:.4f} USD.")
-    if r["direction"]=="Sell":
-        s.append("  Требуется предварительный Split или наличие полного набора; дополнительные расходы не учтены.")
-    if r["review"]:
-        s.append("  РУЧНАЯ ПРОВЕРКА: "+r["review"])
-        for mid in dict.fromkeys(m for m,_,_ in r["legs"]):
-            m=markets[mid]
-            s.append(f"  Правила {m.get('question')}: {m.get('description','')}")
-    return "\n".join(s)
-
-

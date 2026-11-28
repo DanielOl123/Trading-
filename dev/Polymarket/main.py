@@ -10,7 +10,7 @@ from cycle_timing import duration, local_time
 DEFAULT_OUTPUT=Path(__file__).resolve().parent/"polymarket-data"
 
 
-def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_limit=500, cache_seconds=CACHE_SECONDS, compact=False):
+def run_once(output, history=None, snapshot_only=False, live_seconds=0, live_limit=10000, cache_seconds=CACHE_SECONDS, compact=False):
     if snapshot_only:
         export(Path(output).resolve(),cache_seconds=cache_seconds,compact=compact)
     else:
@@ -28,15 +28,15 @@ def main(argv=None):
     mode.add_argument("--continuous",action="store_true",help="Automatic repeated scans without Enter")
     mode.add_argument("--interval",type=float,default=None,help="Automatic repeated scans with this pause in seconds")
     p.add_argument("--snapshot-only",action="store_true")
-    p.add_argument("--live-seconds",type=int,default=0,help="Optional additional trade observation in --once mode")
-    p.add_argument("--live-limit",type=int,default=500)
+    p.add_argument("--live-seconds",type=int,default=0,help="Maximum initial WebSocket scan seconds in --once mode")
+    p.add_argument("--live-limit",type=int,default=10000)
     p.add_argument("--cache-seconds",type=int,default=CACHE_SECONDS)
     p.add_argument("--compact",action="store_true",help="Omit per-market files in --once; continuous mode is compact")
     a=p.parse_args(argv)
     import math
     if a.interval is not None and (not math.isfinite(a.interval) or a.interval<0):
         p.error("--interval must be finite and nonnegative")
-    if not 0<=a.cache_seconds<=600 or not 0<=a.live_seconds<=3600 or not 1<=a.live_limit<=1000:
+    if not 0<=a.cache_seconds<=600 or not 0<=a.live_seconds<=3600 or not 2<=a.live_limit<=10000:
         p.error("invalid cache or live observation limits")
     if a.live_seconds and (a.snapshot_only or not a.once):
         p.error("--live-seconds requires --once and analysis")

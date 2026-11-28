@@ -1,14 +1,15 @@
-"""Optional public Polymarket market stream: observations only, no orders."""
+"""Public CLOB WebSocket pool; order books live only in memory."""
 import json
 import time
-from datetime import datetime, timezone
-from pathlib import Path
-from collector import token_ids
-from analyzer import end,volume,stamp,levels
-from dynamics import database,prune
-
+import threading
+from collections import Counter
+from decimal import Decimal as D
+from analyzer import num,stamp,levels
+from collector import utc_now
 URL="wss://ws-subscriptions-clob.polymarket.com/ws/market"
-
+STREAM_SHARD=2000
+STREAM_CONNECTIONS=5
+STREAM_DEFAULT=STREAM_SHARD*STREAM_CONNECTIONS
 
 def parse_message(raw):
     try:
@@ -17,89 +18,15 @@ def parse_message(raw):
         return []
     return v if isinstance(v,list) else [v] if isinstance(v,dict) else []
 
-
-def collect(data,db_path,seconds=60,limit=500):
-    import websocket
-    now=datetime.now(timezone.utc)
-    eligible=[m for m in data["markets"].values() if m.get("closed") is False and m.get("acceptingOrders") is True and (not end(m) or end(m)>now)]
-    eligible.sort(key=volume,reverse=True)
-    tokens=list(dict.fromkeys(t for m in eligible for t in token_ids(m)))[:limit]
-    volumes={t:float(volume(m)) for m in eligible for t in token_ids(m)}
-    if not tokens:
-        return {"subscribed":0,"trades":0,"quotes":0,"errors":[]}
-    allowed=set(tokens)
-    c=database(db_path);deadline=time.monotonic()+seconds
-    trades=quotes=0;errors=[];ws=None
-    last_quote={}
-    try:
-        while time.monotonic()<deadline:
-            try:
-                ws=websocket.create_connection(URL,timeout=min(5,max(1,deadline-time.monotonic())))
-                ws.send(json.dumps({"assets_ids":tokens,"type":"market","custom_feature_enabled":True}))
-                heartbeat=time.monotonic()
-                while time.monotonic()<deadline:
-                    if time.monotonic()-heartbeat>=9:
-                        ws.send("PING");heartbeat=time.monotonic()
-                    try:
-                        raw=ws.recv()
-                    except websocket.WebSocketTimeoutException:
-                        continue
-                    if not raw:
-                        break
-                    for e in parse_message(raw):
-                        if not isinstance(e,dict):
-                            continue
-                        t=str(e.get("asset_id",""));kind=e.get("event_type")
-                        moment=stamp(e.get("timestamp"))
-                        if not moment or t not in allowed:
-                            continue
-                        ts=moment.timestamp()
-                        if kind=="last_trade_price":
-                            try:
-                                p,q=float(e["price"]),float(e["size"])
-                                side=str(e.get("side",""))
-                                if 0<p<1 and q>0:
-                                    cur=c.execute("INSERT OR IGNORE INTO trades VALUES (?,?,?,?,?)",(t,ts,p,q,side))
-                                    trades+=cur.rowcount
-                            except (KeyError,ValueError,TypeError):
-                                pass
-                        elif kind=="book":
-                            a,b=levels(e,"asks"),levels(e,"bids")
-                            if a and b and b[0][0]<a[0][0] and ts-last_quote.get(t,0)>=1:
-                                c.execute("INSERT OR REPLACE INTO quotes VALUES (?,?,?,?,?,?,?)",(t,ts,float(b[0][0]),float(a[0][0]),float(b[0][1]),float(a[0][1]),volumes.get(t,0)))
-                                quotes+=1;last_quote[t]=ts
-                    c.commit()
-            except (OSError,websocket.WebSocketException,ValueError) as exc:
-                errors.append(str(exc)[:300])
-                time.sleep(min(2,max(0,deadline-time.monotonic())))
-            finally:
-                if ws:
-                    ws.close();ws=None
-        prune(c,time.time())
-    finally:
-        c.close()
-    return {"subscribed":len(tokens),"trades":trades,"quotes":quotes,"errors":errors}
-
-
-# Streaming books are only screening observations. Every positive arbitrage
-# still needs an independent, joint HTTP depth/fee confirmation.
-import os
-import threading
-from collections import Counter
-from decimal import Decimal as D
-from analyzer import num
-from collector import utc_now
-
-STREAM_DEFAULT=4000
-STREAM_SHARD=500
-
 class StreamBooks:
     """A connection-local order book. Deltas contain absolute level sizes."""
     def __init__(self,tokens):
         self.tokens=set(tokens);self.books={};self.times={}
         self.resolved=set()
 
-    def apply(self,e):
+    def apply(self,e,received_ns=None,received_wall_ns=None):
+        received_ns=time.monotonic_ns() if received_ns is None else received_ns
+        received_wall_ns=time.time_ns() if received_wall_ns is None else received_wall_ns
         if not isinstance(e,dict):
             return {},set(),set()
         kind=e.get("event_type")
@@ -156,92 +83,59 @@ class StreamBooks:
                 if tick is None or not 0<tick<1:
                     invalid.add(t)
                 else:
-                    self.books[t]["tick_size"]=str(tick);self.times[t]=moment;changed.add(t)
+                    self.books[t]["tick_size"]=str(tick)  # metadata is not a fresh depth observation
         # Discard inconsistent state rather than inventing depth from best_bid_ask.
         for t in invalid:
             self.books.pop(t,None);self.times.pop(t,None)
         now=utc_now();result={}
         for t in changed-invalid:
             b=self.books[t]
-            result[t]={"source":"ws","requested_at":now,"received_at":now,
+            result[t]={"source":"ws","received_at":now,"received_ns":received_ns,"received_wall_ns":received_wall_ns,
                        "book":{**b,"timestamp":self.times[t].isoformat(),"asset_id":t,
                                **{side:[{"price":str(p),"size":str(q)} for p,q in b[side].items()]
                                   for side in ("asks","bids")}}}
         return result,invalid,set()
 
-
 class RealtimeFeed:
-    """Bounded mailboxes coalesce updates by token, not an unbounded tick queue."""
-    def __init__(self,limit=None):
-        self.limit=limit if limit is not None else max(0,min(20000,int(os.getenv("POLYMARKET_WS_TOKENS",str(STREAM_DEFAULT)))))
-        self.lock=threading.Lock()
-        self.pending={};self.lost=set();self.resolved=set()
-        self.counts=Counter();self.seen=set();self.errors=[]
-        self.workers={};self.next_select=0;self.epoch=0
-        self.stop=threading.Event()
+    """Five parallel connection workers; each pair stays on one connection."""
+    def __init__(self,callback,shard=STREAM_SHARD):
+        if not 2<=shard<=STREAM_SHARD or shard%2:
+            raise ValueError("shard must be even, 2..2000")
+        self.callback=callback;self.shard=shard
+        self.stop=threading.Event();self.lock=threading.Lock()
+        self.workers=[];self.sockets={};self.counts=Counter();self.errors=[];self.seen=set()
+        self.tokens=()
+
+    def start(self,tokens):
+        self.tokens=tuple(tokens)
+        if len(self.tokens)>self.shard*STREAM_CONNECTIONS or len(self.tokens)%2:
+            raise ValueError("pool capacity exceeded or incomplete pair")
+        for i in range(0,len(self.tokens),self.shard):
+            group=self.tokens[i:i+self.shard]
+            t=threading.Thread(target=self._worker,args=(i,group),daemon=True,name=f"clob-ws-{i//self.shard}")
+            self.workers.append(t);t.start()
 
     def stats(self):
         with self.lock:
-            return {**self.counts,"subscribed":sum(len(x[0]) for x in self.workers.values()),
-                    "tokens_seen":len(self.seen),"pending":len(self.pending),
-                    "errors":self.errors[-5:],"limit":self.limit}
+            return {**self.counts,"subscribed":len(self.tokens),"connections_configured":len(self.workers),
+                    "tokens_seen":len(self.seen),"errors":self.errors[-5:]}
 
-    def choose(self,r):
-        if not self.limit or not r.data:
-            return
-        now=time.monotonic()
-        if now<self.next_select and self.workers:
-            return
-        self.next_select=now+60
-        # Keep whole binary markets. Near-arbitrage markets first, then
-        # high-volume active markets. Every other market still receives HTTP.
-        markets=r.data["markets"];priority=[]
-        for i in sorted(r.near,key=lambda i:-r.near[i])[:500]:
-            priority.extend(mid for mid,_,_ in r.specs[i][1])
-        ids=list(dict.fromkeys([*priority,*sorted(markets,key=lambda m:volume(markets[m]),reverse=True)]))
-        wanted=[]
-        for mid in ids:
-            ts=[t for t in token_ids(markets[mid]) if t in r.by_token]
-            if len(ts)!=2 or len(wanted)+len(ts)>self.limit:
-                continue
-            wanted.extend(ts)
-        wanted=list(dict.fromkeys(wanted))
-        if not wanted:
-            return
-        # Preserve connections already carrying wanted tokens to avoid
-        # restarting the entire subscription set on each metadata refresh.
-        target=set(wanted);retained=set()
-        for i,(ts,stop,thread) in list(self.workers.items()):
-            if set(ts)<=target and thread.is_alive():
-                retained.update(ts)
-            else:
-                stop.set();self.workers.pop(i)
-                with self.lock:
-                    self.lost.update(ts);self.pending={t:w for t,w in self.pending.items() if t not in ts}
-        rest=[t for t in wanted if t not in retained]
-        for j in range(0,len(rest),STREAM_SHARD):
-            ts=tuple(rest[j:j+STREAM_SHARD])
-            if not ts:
-                continue
-            self.epoch+=1;idx=self.epoch
-            stop=threading.Event()
-            worker=threading.Thread(target=self._worker,args=(idx,ts,stop),daemon=True,name=f"clob-ws-{idx}")
-            self.workers[idx]=(ts,stop,worker);worker.start()
-
-    def _worker(self,idx,tokens,stop):
+    def _worker(self,idx,tokens):
         import websocket
         delay=1
-        while not self.stop.is_set() and not stop.is_set():
-            ws=None;state=StreamBooks(tokens);connected=False
+        while not self.stop.is_set():
+            ws=None;state=StreamBooks(tokens)
             try:
                 ws=websocket.create_connection(URL,timeout=5)
-                ws.settimeout(1)
-                ws.send(json.dumps({"assets_ids":tokens,"type":"market","custom_feature_enabled":True}))
-                connected=True
+                ws.settimeout(.5)
                 with self.lock:
-                    self.counts["connections"]+=1;self.counts["connected"]+=1
-                heartbeat=time.monotonic();last=heartbeat
-                while not self.stop.is_set() and not stop.is_set():
+                    self.sockets[idx]=ws
+                    self.counts["connections"]+=1
+                if self.stop.is_set():
+                    break
+                ws.send(json.dumps({"assets_ids":tokens,"type":"market","custom_feature_enabled":True}))
+                heartbeat=last=time.monotonic()
+                while not self.stop.is_set():
                     now=time.monotonic()
                     if now-heartbeat>=9:
                         ws.send("PING");heartbeat=now
@@ -249,6 +143,7 @@ class RealtimeFeed:
                         raise TimeoutError("WebSocket heartbeat timeout")
                     try:
                         raw=ws.recv()
+                        mono=time.monotonic_ns();wall=time.time_ns()
                     except websocket.WebSocketTimeoutException:
                         continue
                     if not raw:
@@ -256,59 +151,54 @@ class RealtimeFeed:
                     last=time.monotonic();delay=1
                     if raw=="PONG":
                         continue
+                    # Apply an entire WS frame before evaluating any pair.
+                    updated={};lost=set();resolved=set();messages=0
                     for e in parse_message(raw):
-                        b,lost,resolved=state.apply(e)
-                        with self.lock:
-                            if stop.is_set() or self.stop.is_set():
-                                break
-                            self.counts["messages"]+=1
-                            if isinstance(e,dict):
-                                self.counts[str(e.get("event_type","unknown"))]+=1
-                            self.counts["book_updates"]+=len(b)
-                            self.counts["invalidated"]+=len(lost-resolved)
-                            self.seen.update(b)
-                            for t in lost:
-                                self.pending.pop(t,None);self.lost.add(t)
-                            self.resolved.update(resolved)
-                            for t,w in b.items():
-                                if t in self.pending:
-                                    self.counts["coalesced"]+=1
-                                self.pending[t]=w;self.lost.discard(t)
+                        b,invalid,closed=state.apply(e,mono,wall);messages+=1
+                        for t in invalid:
+                            updated.pop(t,None);lost.add(t)
+                        resolved.update(closed)
+                        for t,w in b.items():
+                            updated[t]=w;lost.discard(t)
+                    if updated or lost or resolved:
+                        self.callback(updated,lost,resolved)
+                    with self.lock:
+                        self.counts["messages"]+=messages
+                        self.counts["book_updates"]+=len(updated)
+                        self.counts["invalidated"]+=len(lost-resolved)
+                        self.seen.update(updated)
+                    if lost-resolved:
+                        # Reconnect to acquire a complete initial snapshot;
+                        # never synthesize missing depth from BBO.
+                        raise ValueError("inconsistent order book; resubscribe")
             except Exception as exc:
-                with self.lock:
-                    self.counts["disconnects"]+=1
-                    self.errors.append(f"{type(exc).__name__}: {exc}"[:240]);self.errors=self.errors[-10:]
+                if not self.stop.is_set():
+                    with self.lock:
+                        self.counts["disconnects"]+=1
+                        self.errors.append(f"{type(exc).__name__}: {exc}"[:240]);self.errors=self.errors[-10:]
             finally:
+                # Invalidate before closing or waiting for reconnect.
+                self.callback({},set(tokens),set())
+                with self.lock:
+                    self.sockets.pop(idx,None)
                 if ws:
                     try:
                         ws.close(timeout=1)
                     except Exception:
                         pass
-                with self.lock:
-                    if connected:
-                        self.counts["connected"]-=1
-                    if not stop.is_set():
-                        self.lost.update(tokens)
-                        for t in tokens:
-                            self.pending.pop(t,None)
-            if stop.wait(delay):
+            if self.stop.wait(delay):
                 break
             delay=min(delay*2,30)
 
-    def drain(self,max_tokens=256):
-        with self.lock:
-            keys=list(self.pending)[:max_tokens]
-            received={t:self.pending.pop(t) for t in keys}
-            lost=self.lost;resolved=self.resolved
-            self.lost=set();self.resolved=set()
-            self.counts["delivered"]+=len(received)
-        return received,lost,resolved
-
-    def close(self,wait=False):
+    def close(self,wait=True):
         self.stop.set()
-        workers=list(self.workers.values())
-        for _,stop,_ in workers:
-            stop.set()
+        with self.lock:
+            sockets=list(self.sockets.values())
+        for ws in sockets:
+            try:
+                ws.abort()
+            except Exception:
+                pass
         if wait:
-            for _,_,worker in workers:
-                worker.join()
+            for t in self.workers:
+                t.join()
