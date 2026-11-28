@@ -39,3 +39,30 @@ class CycleTimingTests(unittest.TestCase):
         lines=[str(c.args[0]) for c in output.call_args_list if c.args]
         self.assertTrue(any(x.startswith("\r") and "50.0%" in x and "осталось ~5.0 с" in x for x in lines))
         self.assertTrue(any(x.startswith("\r") and "100.0%" in x for x in lines))
+
+    def test_incomplete_finish_reports_real_coverage_in_non_tty(self):
+        timer=CycleTimer()
+        timer.inline=False
+        with patch("cycle_timing.time.monotonic",side_effect=[100,102,110]),patch("builtins.print") as output:
+            timer.begin(100)
+            timer.progress(40,40)
+            timer.finish(70,30,0,success=False)
+        lines=[str(c.args[0]) for c in output.call_args_list if c.args]
+        self.assertTrue(any("40.0%" in x and "40/100" in x for x in lines))
+        self.assertTrue(any("70.0%" in x and "70/100" in x for x in lines))
+        self.assertFalse(any("100.0%" in x for x in lines))
+
+    def test_websocket_scan_updates_timer_with_unique_received_tokens(self):
+        from realtime import scan_cycle
+        from threading import RLock
+        from unittest.mock import MagicMock
+        r=MagicMock()
+        r.lock=RLock()
+        r.tokens=("a","b","c","d")
+        r.seen={"a","b"}
+        timer=MagicMock()
+        with patch("realtime.RealtimeFeed"):
+            scan_cycle(r,timer,seconds=0)
+        timer.begin.assert_called_once_with(4)
+        timer.progress.assert_called_once_with(2,2)
+        timer.finish.assert_called_once_with(2,2,r.last_count,success=False)

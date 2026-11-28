@@ -318,6 +318,7 @@ def scan_cycle(r,timer,seconds=SCAN_SECONDS,freeze_membership=False):
         r.publish()
         with r.lock:
             seen=len(r.seen);total=len(r.tokens)
+        timer.progress(seen,seen)
         elapsed=time.monotonic()-clock
         if seen==total and elapsed>=1 or elapsed>=seconds or not total:
             break
