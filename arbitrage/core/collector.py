@@ -1,4 +1,4 @@
-"""Read-only daily Gamma discovery with server-side market filters."""
+"""Read-only Gamma discovery across all market dates with server-side filters."""
 import gzip
 import os
 import threading
@@ -130,46 +130,34 @@ def event_meta(event):
 
 def market_query(today):
     """Documented keyset parameters; volume_num is cumulative, not volume24hr."""
-    start=datetime.combine(today,wall_time.min,ZONE).astimezone(timezone.utc)
-    stop=datetime.combine(today+timedelta(days=1),wall_time.min,ZONE).astimezone(timezone.utc)
     return {
         "closed":"false",
         "liquidity_num_min":str(MIN_LIQUIDITY),
         "volume_num_min":str(MIN_VOLUME24),
         "include_tag":"false",
-        "end_date_min":start.isoformat(),
-        "end_date_max":stop.isoformat(),
         "limit":100,
         "order":"id",
         "ascending":"true",
     }
 
 
-def on_local_day(m,today):
-    related=m.get("events") or []
-    return local_day(m.get("endDate"))==today or (
-        not m.get("endDate") and any(local_day(e.get("endDate"))==today for e in related if isinstance(e,dict))
-    )
-
-
 def collect_markets(today,fast=False):
     """Exhaust the filtered cursor chain; no closed-market or event-catalog sweeps.
 
-    The server filters market end dates. Event metadata comes from each
-    returned market; event-only markets omitted by that filter are not fetched.
+    No start/end-date restriction: include open markets across all horizons,
+    including markets without an end date. Event metadata comes from each
+    returned market.
     The live strategy still checks status, 24-hour volume and outcome tokens.
     fast is retained for compatibility; both modes use the same filtered catalog.
     """
     started=time.perf_counter()
     markets,events,group_members={},{},{}
-    sources={"gamma_pages":0,"gamma_rows":0}
+    sources={"gamma_pages":0,"gamma_rows":0,"gamma_scope":"all_open_dates"}
     for m in pages("markets",market_query(today),stats=sources):
         sources["gamma_rows"]+=1
         if not isinstance(m,dict) or m.get("id") is None:
             continue
         if m.get("closed") is not False or m.get("archived") is True or m.get("acceptingOrders") is False:
-            continue
-        if not on_local_day(m,today):
             continue
         mid=str(m["id"])
         markets[mid]=m
@@ -193,7 +181,7 @@ def cache_markets(today,path,ttl=CACHE_SECONDS):
             with gzip.open(path,"rt",encoding="utf-8") as fh:
                 cached=json.load(fh)
             age=now-cached["collected_at"]
-            if cached.get("schema")==1 and cached.get("date")==today.isoformat() and 0<=age<ttl:
+            if cached.get("schema")==2 and cached.get("date")==today.isoformat() and 0<=age<ttl:
                 return (*cached["data"],True,age)
         except (OSError,ValueError,TypeError,KeyError):
             pass
@@ -201,7 +189,7 @@ def cache_markets(today,path,ttl=CACHE_SECONDS):
     path.parent.mkdir(parents=True,exist_ok=True)
     tmp=path.with_suffix(".tmp")
     with gzip.open(tmp,"wt",encoding="utf-8",compresslevel=3) as fh:
-        json.dump({"schema":1,"date":today.isoformat(),"collected_at":time.time(),"data":data},fh,ensure_ascii=False,separators=(",",":"))
+        json.dump({"schema":2,"date":today.isoformat(),"collected_at":time.time(),"data":data},fh,ensure_ascii=False,separators=(",",":"))
     tmp.replace(path)
     return (*data,False,0)
 
@@ -286,7 +274,7 @@ def save_snapshot(out,full,compact=False):
     manifest.update({"market_count": len(markets), "token_count": tokens_count+len(skipped), "requested_token_count":tokens_count,"skipped_book_count":len(skipped),
                      "book_count": len(books), "missing_book_count": len(missing),
                      "index_files": chunks, "full_snapshot_artifact": "snapshot.json",
-                     "market_date_rule": "market.endDate; event.endDate fallback; Europe/Berlin",
+                     "market_date_rule": "All open market dates; no calendar-day restriction",
                      "snapshot_not_history": True,"compact":compact,"metadata_cache_hit":cache_hit,
                      "metadata_cache_age_seconds":round(cache_age,2),"timings":{**full["timings"],"export_seconds":round(time.perf_counter()-clock,3)}})
     write_json(out / "manifest.json", manifest)

@@ -504,7 +504,7 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
         catalog=load();r.configure(catalog);save_cache(catalog,cache)
         source=catalog.get("sources",{})
         print(f"Gamma: {source.get('gamma_pages',0)} страниц | получено {source.get('gamma_rows',0):,} рынков | {source.get('gamma_elapsed_seconds',0):.3f} с",flush=True)
-        print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов | liquidity > ${MIN_LIQUIDITY:,} | volume24hr > ${MIN_VOLUME24:,}",flush=True)
+        print(f"Gamma: {r.excluded['catalog_markets']} рынков (все даты); WS: {len(r.tokens)} токенов | liquidity > ${MIN_LIQUIDITY:,} | volume24hr > ${MIN_VOLUME24:,}",flush=True)
         # One bounded HTTP warmup before starting streams; provisional depth
         # never enters Research.confirmed until a full WS snapshot arrives.
         startup_warmup(r,timer)
