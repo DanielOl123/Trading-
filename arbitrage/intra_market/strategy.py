@@ -278,7 +278,8 @@ class Research:
                     return round(lat[int(.95*(len(lat)-1))],3) if lat else None
                 self.latency_stats=(percentile(self.tick_latencies),percentile(self.latencies))
                 self.stats_at=now_ns
-            return {**self.excluded,"cycle":self.cycle_number,"complete":self.complete,
+            sources=(self.data or {}).get("sources",{})
+            return {**self.excluded,**{k:v for k,v in sources.items() if k.startswith("gamma_")},"cycle":self.cycle_number,"complete":self.complete,
                     "structures":len(self.specs),"assessed":len(self.checked),"checked":len(self.checked),
                     "checked_markets":len(self.checked_markets),"books_in_ram":len(self.books),
                     "initial_tokens_seen":len(self.seen),"subscribed_tokens":len(self.tokens),
@@ -297,6 +298,7 @@ class Research:
                f"HTTP-прогрев не является подтверждением; только актуальные стаканы WebSocket. Возраст каждой стороны ≤{TTL_MS} мс; разница ≤{MAX_PAIR_SKEW_MS} мс; возраст события биржи ≤{MAX_SOURCE_AGE_MS} мс.",
                "Это моментальный снимок, не гарантия исполнения. Комиссии по feeSchedule; сеть, округление и движение цен не учтены.",
                "",
+               f"Gamma: страниц {diag.get('gamma_pages',0):,} | получено {diag.get('gamma_rows',0):,} | время {diag.get('gamma_elapsed_seconds',0):.3f} с",
                f"Gamma: {diag.get('catalog_markets',0):,} рынков | выбрано {diag.get('subscribed_markets',0):,} | liquidity > ${MIN_LIQUIDITY:,}, volume24hr > ${MIN_VOLUME24:,}",
                f"HTTP-прогрев: {diag.get('http_warmup_books',0):,} стаканов (не сигналы)",
                live_status(diag,diag.get("subscribed_tokens",0)),
@@ -500,6 +502,8 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
     try:
         r.publish(force=True)
         catalog=load();r.configure(catalog);save_cache(catalog,cache)
+        source=catalog.get("sources",{})
+        print(f"Gamma: {source.get('gamma_pages',0)} страниц | получено {source.get('gamma_rows',0):,} рынков | {source.get('gamma_elapsed_seconds',0):.3f} с",flush=True)
         print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов | liquidity > ${MIN_LIQUIDITY:,} | volume24hr > ${MIN_VOLUME24:,}",flush=True)
         # One bounded HTTP warmup before starting streams; provisional depth
         # never enters Research.confirmed until a full WS snapshot arrives.
