@@ -1,5 +1,6 @@
 """Default: continuous event-driven scanner; --step for manual search; --once for CI."""
 import argparse
+import io
 import json
 import sys
 import time
@@ -56,8 +57,12 @@ def main(argv=None):
     return 0
 
 
+def configure_console() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 if __name__=="__main__":
-    for stream in (sys.stdout,sys.stderr):
-        if hasattr(stream,"reconfigure"):
-            stream.reconfigure(encoding="utf-8",errors="replace")
+    configure_console()
     raise SystemExit(main())
