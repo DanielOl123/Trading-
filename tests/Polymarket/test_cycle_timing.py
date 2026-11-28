@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from cycle_timing import CycleTimer,duration,progress_bar
+from core.cycle_timing import CycleTimer,duration,progress_bar
 
 class CycleTimingTests(unittest.TestCase):
     def test_forecast_learns_and_scales(self):
@@ -10,7 +10,7 @@ class CycleTimingTests(unittest.TestCase):
         self.assertEqual(timer.forecast(200)[0],24)
     def test_failed_cycle_not_learned(self):
         timer=CycleTimer()
-        with patch("cycle_timing.time.monotonic",side_effect=[100,110]),patch("builtins.print"):
+        with patch("core.cycle_timing.time.monotonic",side_effect=[100,110]),patch("builtins.print"):
             timer.begin(100)
             timer.finish(50,50,0,success=False)
         self.assertEqual(len(timer.samples),0)
@@ -18,7 +18,7 @@ class CycleTimingTests(unittest.TestCase):
         self.assertEqual(duration(65),"1 мин 5.0 с")
     def test_successful_cycle_is_measured(self):
         timer=CycleTimer()
-        with patch("cycle_timing.time.monotonic",side_effect=[100,114]),patch("builtins.print"):
+        with patch("core.cycle_timing.time.monotonic",side_effect=[100,114]),patch("builtins.print"):
             timer.begin(23668)
             timer.finish(23668,0,3)
         self.assertEqual(timer.samples[-1],(23668,14))
@@ -32,7 +32,7 @@ class CycleTimingTests(unittest.TestCase):
     def test_live_line_and_eta(self):
         timer=CycleTimer()
         timer.inline=True
-        with patch("cycle_timing.time.monotonic",side_effect=[100,105,110]),patch("builtins.print") as output:
+        with patch("core.cycle_timing.time.monotonic",side_effect=[100,105,110]),patch("builtins.print") as output:
             timer.begin(100)
             timer.progress(50,50)
             timer.finish(100,0,1)
@@ -43,7 +43,7 @@ class CycleTimingTests(unittest.TestCase):
     def test_incomplete_finish_reports_real_coverage_in_non_tty(self):
         timer=CycleTimer()
         timer.inline=False
-        with patch("cycle_timing.time.monotonic",side_effect=[100,102,110]),patch("builtins.print") as output:
+        with patch("core.cycle_timing.time.monotonic",side_effect=[100,102,110]),patch("builtins.print") as output:
             timer.begin(100)
             timer.progress(40,40)
             timer.finish(70,30,0,success=False)
@@ -53,7 +53,7 @@ class CycleTimingTests(unittest.TestCase):
         self.assertFalse(any("100.0%" in x for x in lines))
 
     def test_websocket_scan_updates_timer_with_unique_received_tokens(self):
-        from realtime import scan_cycle
+        from arbitrage.intra_market.realtime import scan_cycle
         from threading import RLock
         from unittest.mock import MagicMock
         r=MagicMock()
@@ -61,7 +61,7 @@ class CycleTimingTests(unittest.TestCase):
         r.tokens=("a","b","c","d")
         r.seen={"a","b"}
         timer=MagicMock()
-        with patch("realtime.RealtimeFeed") as feed:
+        with patch("arbitrage.intra_market.realtime.RealtimeFeed") as feed:
             feed.return_value.stats.return_value={}
             scan_cycle(r,timer,seconds=0)
         timer.begin.assert_called_once_with(4)

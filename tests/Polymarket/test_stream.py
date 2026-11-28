@@ -5,9 +5,9 @@ from decimal import Decimal as D
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from live import StreamBooks,RealtimeFeed
-from realtime import Research
-from collector import utc_now
+from arbitrage.intra_market.live import StreamBooks,RealtimeFeed
+from arbitrage.intra_market.realtime import Research
+from core.collector import utc_now
 
 def book(t,p=".45",bid=".40"):
     return {"event_type":"book","asset_id":t,"timestamp":utc_now(),
@@ -61,7 +61,7 @@ class StreamTests(unittest.TestCase):
         self.assertFalse(rows)
     def test_pool_pairs_and_cap(self):
         feed=RealtimeFeed(lambda *args:None,shard=4)
-        with patch("live.threading.Thread") as thread:
+        with patch("arbitrage.intra_market.live.threading.Thread") as thread:
             feed.start(["0","1","2","3","4","5"])
             self.assertEqual([x.kwargs["args"][1] for x in thread.call_args_list],[("0","1","2","3"),("4","5")])
         with self.assertRaises(ValueError):
@@ -100,14 +100,14 @@ class StreamTests(unittest.TestCase):
         self.assertIn("10",state.apply(event)[0])
 
     def test_warmup_batch_once_and_missing_tokens(self):
-        from live import warmup_books
+        from arbitrage.intra_market.live import warmup_books
         from unittest.mock import MagicMock
         def post(url,json,timeout):
             response=MagicMock()
             response.__enter__.return_value=response
             response.json.return_value=[book(x["token_id"]) for x in json if x["token_id"]!="101"]
             return response
-        with patch("live.session") as session:
+        with patch("arbitrage.intra_market.live.session") as session:
             session.return_value.post.side_effect=post
             books,errors=warmup_books([str(i) for i in range(220)])
             self.assertEqual(len(books),219)
