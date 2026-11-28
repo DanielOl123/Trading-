@@ -9,7 +9,6 @@ from decimal import Decimal as D
 from tempfile import TemporaryDirectory
 from realtime import basket
 from analyzer import specs
-from optimizer import groups
 
 
 class ArbitrageQualityTests(unittest.TestCase):
@@ -28,31 +27,25 @@ class ArbitrageQualityTests(unittest.TestCase):
                 self.assertIsNotNone(plan)
                 self.assertEqual(plan["profit"]/D(depth),D(edge))
 
-    def test_partial_negative_risk_no_and_threshold_ladder(self):
+    def test_only_single_market_full_sets_even_for_related_markets(self):
         now=datetime.now(timezone.utc)
         expiry=(now+timedelta(hours=1)).isoformat()
         markets={}
-        for i in range(1,4):
-            markets[str(i)]={"id":str(i),"question":"Candidate "+str(i),"closed":False,"acceptingOrders":i!=3,
-                "endDate":expiry,"clobTokenIds":[str(i*2),str(i*2+1)],"outcomes":["Yes","No"],
+        for i in ("1","2","3"):
+            markets[i]={"id":i,"question":"Will BTC be above $"+i+"?",
+                "description":"Close price higher than the price specified in the title.",
+                "resolutionSource":"Source","endDate":expiry,
+                "closed":False,"acceptingOrders":True,"clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],
                 "negRisk":True,"negRiskMarketID":"g","feesEnabled":False}
         data={"markets":markets,"events":{"e":{"negRisk":True,"negRiskAugmented":False,"negRiskMarketID":"g"}},"event_market_ids":{"e":["1","2","3"]}}
-        found=[s for s in specs(data,now) if s[0].startswith("Negative Risk")]
-        self.assertEqual(len(found),1)
-        self.assertEqual(found[0][2],D(1))
-        self.assertEqual([x[2] for x in found[0][1]],["NO","NO"])
-        books={t:{"book":{"asks":[{"price":".40","size":"50"}],"min_order_size":"5"}} for t in ("3","5")}
-        self.assertGreater(basket(found[0],books,markets)["profit"],0)
-        data={"markets":{},"events":{},"event_market_ids":{}}
-        for i in range(12):
-            data["markets"][str(i)]={"id":str(i),"question":"Will BTC be above $"+str(100+i)+"?",
-               "description":"Close price higher than the price specified in the title.","resolutionSource":"Source",
-               "closed":False,"acceptingOrders":True,"endDate":expiry,
-               "clobTokenIds":[str(i*2),str(i*2+1)],"outcomes":["Yes","No"],"feesEnabled":False}
-        gs=list(groups(data,now))
-        self.assertEqual(len(gs),1)
-        self.assertEqual(len(gs[0]["states"]),13)
-        self.assertTrue(all(all(a>=b for a,b in zip(s,s[1:])) for s in gs[0]["states"]))
+        found=list(specs(data,now))
+        self.assertEqual(len(found),6)
+        for kind,legs,payout,direction,review in found:
+            self.assertEqual(len({mid for mid,_,_ in legs}),1)
+            self.assertEqual(len(legs),2)
+            self.assertEqual(payout,D(1))
+            self.assertIn(direction,("Buy","Sell"))
+            self.assertFalse(review)
 
     def test_packaged_runtime_arbitrage_report(self):
         root=Path(__file__).resolve().parents[2]
@@ -66,8 +59,6 @@ finder=runtime["EmbeddedModules"]()
 sys.meta_path.insert(0,finder)
 from realtime import Research,scan_cycle
 from cycle_timing import CycleTimer
-from optimizer import solver_health
-assert solver_health()["ok"],solver_health()
 now=datetime.now(timezone.utc)
 def market(i,minutes):
     return {"id":i,"question":"Test "+i,"closed":False,"acceptingOrders":True,
@@ -88,14 +79,13 @@ with tempfile.TemporaryDirectory() as d:
     try:
         r.configure(data)
         with patch("realtime.get_books",side_effect=fake):
-            scan_cycle(r,CycleTimer(),wait_optimizer=True)
+            scan_cycle(r,CycleTimer())
         for name in ("arbitrage.txt",):
             body=(Path(d)/name).read_text(encoding="utf-8-sig")
             assert "Показано: 0/10" not in body,name
-            assert all(x in body for x in ("ВНУТРИРЫНОЧНЫЙ","КОМБИНАТОРНЫЙ","МУЛЬТИ-ИСХОДНЫЙ")),name
+            assert "ВНУТРИРЫНОЧНЫЙ" in body and "КОМБИНАТОРНЫЙ" not in body and "МУЛЬТИ-ИСХОДНЫЙ" not in body,name
         diag=r.diagnostics()
         assert diag["assessed"]==diag["structures"] and diag["currently_valid_basic"]>=1,diag
-        assert not diag["multi_errors"],diag
     finally:
         r.close()
 """

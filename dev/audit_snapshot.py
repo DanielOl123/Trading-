@@ -5,7 +5,6 @@ import re
 from collections import Counter
 from decimal import Decimal as D
 from datetime import datetime
-from itertools import combinations
 from pathlib import Path
 
 def read_list(v):
@@ -38,7 +37,7 @@ def audit(data):
     for t in data["final_book_removed"]:books.pop(t,None)
     markets=data["markets"];resolved=set(data.get("resolved_tokens",[]))
     result=Counter();examples=[]
-    pairs={};yn={}
+    pairs={}
     for mid,m in markets.items():
         t=read_list(m.get("clobTokenIds"));n=read_list(m.get("outcomes"))
         if m.get("closed") is not False or m.get("acceptingOrders") is not True or m.get("archived") is True or len(t)!=2 or len(n)!=2:
@@ -48,8 +47,6 @@ def audit(data):
         if expiry and expiry.tzinfo and expiry<=now and not (m.get("gameId") or m.get("sportsMarketType") or m.get("gameStartTime")):continue
         if any(e.get("ended") is True for e in m.get("events") or [] if e.get("gameId")):continue
         t=list(map(str,t));pairs[mid]=t
-        if {str(x).lower() for x in n}=={"yes","no"}:
-            yn[mid]=dict(zip(map(lambda x:str(x).lower(),n),t))
     def check(kind,legs,payout,side):
         result[kind+"_total"]+=1
         values=[];sizes=[]
@@ -73,20 +70,12 @@ def audit(data):
     for mid,t in pairs.items():
         for side in ("asks","bids"):
             check("binary_"+side,[(mid,x) for x in t],D(1),side)
-    for eid,e in data["events"].items():
-        ids=data["event_market_ids"].get(eid) or []
-        gid=e.get("negRiskMarketID")
-        if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids):continue
-        valid=[mid for mid in ids if mid in yn and markets[mid].get("negRisk") is True and markets[mid].get("negRiskMarketID")==gid]
-        if len(valid)<2:continue
-        if len(valid)==len(ids):
-            check("neg_risk_yes",[(m,yn[m]["yes"]) for m in valid],D(1),"asks")
-        for subset in [valid]+(list(combinations(valid,2)) if len(valid)>2 else []):
-            check("neg_risk_no",[(m,yn[m]["no"]) for m in subset],D(len(subset)-1),"asks")
     rows_report={}
     for name,rows in data["final_reports"].items():
         errors=[]
         for row in rows:
+            if len(set(row["ids"]))!=1:
+                errors.append({"title":row["title"],"reason":"not intra-market"})
             if row.get("manual_only"):
                 if name!="arbitrage.txt" or any(row.get(k) is not None for k in ("profit","capital","roi","fees")):
                     errors.append({"title":row["title"],"reason":"manual group incorrectly presented as calculated profit"})
@@ -97,7 +86,7 @@ def audit(data):
             if name!="arbitrage.txt":
                 errors.append({"title":row["title"],"reason":"unexpected report"})
         rows_report[name]={"rows":len(rows),"errors":errors}
-    return {"as_of":data["finished_at"],"scope":"independent binary and standard Negative Risk top-of-book on final fresh observations; not proof of simultaneous execution; no independent LP or exhaustive logical ranking",
+    return {"as_of":data["finished_at"],"scope":"independent intra-market full-set top-of-book on final fresh observations; not proof of simultaneous execution",
             "checks":dict(result),"positive_examples":examples,"published_rows":rows_report,"bot":data["arbitrage"]}
 
 if __name__=="__main__":

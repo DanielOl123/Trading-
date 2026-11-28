@@ -6,10 +6,8 @@ import json
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D, InvalidOperation
-from itertools import combinations
 from pathlib import Path
 from collector import ZONE, token_ids, get_books
-from legacy_scanner import implication_pairs, normalized, proven_implication
 from market_status import market_open
 
 Z, O = D(0), D(1)
@@ -134,7 +132,7 @@ def full_depth(legs,books,markets,direction,payout,minimum):
 
 
 def specs(data,now):
-    markets=data["markets"];yn={}
+    markets=data["markets"]
     for mid,m in markets.items():
         if not market_open(m,now,end(m)):
             continue
@@ -142,51 +140,8 @@ def specs(data,now):
         if len(ts)!=2 or len(ns)!=2 or len(set(ts))!=2:
             continue
         legs=[(mid,t,str(n)) for t,n in zip(ts,ns)]
-        mapping={str(n).casefold():t for t,n in zip(ts,ns)}
-        if set(mapping)=={"yes","no"}:
-            yn[mid]=(mapping["yes"],mapping["no"])
         yield ("Полный набор",legs,O,"Buy","")
         yield ("Полный набор (Split)",legs,O,"Sell","")
-    for eid,e in data["events"].items():
-        ids=data["event_market_ids"].get(eid) or []
-        gid=e.get("negRiskMarketID")
-        if e.get("negRisk") is not True or e.get("negRiskAugmented") is not False or not gid or len(ids)<2 or len(set(ids))!=len(ids):
-            continue
-        valid=[m for m in ids if m in yn and markets[m].get("negRisk") is True and markets[m].get("negRiskMarketID")==gid]
-        if len(valid)<2 or len({t for m in valid for t in yn[m]})!=2*len(valid):
-            continue
-        # YES needs a complete group; a subset of k NO pays at least k-1
-        # if at most one underlying outcome can resolve YES.
-        if len(valid)==len(ids):
-            legs=[(m,yn[m][0],"YES") for m in valid]
-            if len({t for _,t,_ in legs})==len(legs):
-                yield ("Negative Risk: все YES",legs,O,"Buy","")
-        review="" if len(valid)==len(ids) else "Неполная группа; предполагается не более одного победителя, проверь правила."
-        subsets=[valid]
-        if len(valid)>2:
-            subsets.extend(combinations(valid,2))
-        for subset in subsets:
-            legs=[(m,yn[m][1],"NO") for m in subset]
-            if len({t for _,t,_ in legs})==len(legs):
-                yield ("Negative Risk: все NO" if len(subset)==len(ids) else "Negative Risk: NO-набор",legs,D(len(subset)-1),"Buy",review)
-    entries=[(markets[m],p,e) for m,p in yn.items() for e in (markets[m].get("events") or [{}])]
-    seen=set()
-    for a,ap,b,bp in implication_pairs(entries):
-        k=ap[0],bp[1]
-        if k not in seen:
-            seen.add(k)
-            yield ("Вложенные события",[(str(a["id"]),ap[0],"YES"),(str(b["id"]),bp[1],"NO")],O,"Buy","" if proven_implication(a,b) else "Вложенность правил не доказана; проверь совпадение расчёта, времени и отмены.")
-    groups=defaultdict(list)
-    for mid in yn:
-        m=markets[mid]
-        if m.get("description") and m.get("resolutionSource") and end(m):
-            groups[(normalized(m.get("question")),normalized(m["description"]),normalized(m["resolutionSource"]),end(m))].append(mid)
-    for g in groups.values():
-        for a,b in combinations(g,2):
-            for x,y in [(a,b),(b,a)]:
-                if yn[x][0]==yn[y][0] or yn[x][0]==yn[y][1]:
-                    continue
-                yield ("Возможная эквивалентность",[(x,yn[x][0],"YES"),(y,yn[y][1],"NO")],O,"Buy","Совпадение текста не доказывает одинаковый расчёт.")
 
 
 def evaluate(spec,books,markets):
