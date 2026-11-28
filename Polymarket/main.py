@@ -1361,6 +1361,7 @@ MIN_LIQUIDITY=D(10000)
 MIN_VOLUME24=D(10000)
 SCAN_SECONDS=45
 REPORT_SECONDS=.05
+STATS_SECONDS=1
 
 def quantity(x):
     return max(ZERO,x).quantize(STEP,rounding=ROUND_DOWN)
@@ -1446,6 +1447,35 @@ def eligible(m,now):
     vol=num(m.get("volume24hr"))
     return active(m,now) and liq is not None and liq>MIN_LIQUIDITY and vol is not None and vol>MIN_VOLUME24 and len(ts)==2 and len(set(ts))==2 and len(names(m))==2
 
+def coverage(received,total,width=16):
+    return f"{progress_bar(received,total,width)} {received:,}/{total:,}" if total else "— 0/0 (нет токенов)"
+
+def format_ms(value):
+    return "—" if value is None else f"{value:.3f} мс"
+
+def live_status(diag,total):
+    ws=diag.get("websocket",{})
+    seen=ws.get("initial_snapshots",0)
+    return (f"WS {ws.get('connections_active',0)}/{ws.get('connections_configured',0)} | "
+            f"{coverage(seen,total)} | RAM {diag.get('books_in_ram',0):,}/{total:,} | "
+            f"тики {diag.get('ws_updates',0):,} | пары {diag.get('checked_markets',0):,}/{total//2:,} | "
+            f"сигналы {diag.get('currently_valid_basic',0)} | "
+            f"p95 проверки {format_ms(diag.get('pair_calculation_p95_ms'))}")
+
+def startup_warmup(r,timer):
+    total=len(r.tokens);start=time.monotonic();last=start
+    def progress(done,received):
+        nonlocal last
+        now=time.monotonic()
+        if now-last>=.5 or done>=total:
+            timer.show(f"HTTP-прогрев | {coverage(received,total)} | обработано {done:,}/{total:,} | {duration(now-start)}")
+            last=now
+    timer.show(f"HTTP-прогрев | {coverage(0,total)}")
+    r.warm,r.warm_errors=warmup_books(r.tokens,progress)
+    timer.show(f"HTTP-прогрев | {coverage(len(r.warm),total)} | не получено {total-len(r.warm):,} | ошибок {len(r.warm_errors)} | {duration(time.monotonic()-start)}")
+    timer.end_line()
+    print("Далее — только WebSocket для котировок. HTTP-снимки предварительные.",flush=True)
+
 def fresh(wrapper,now_ns):
     return fresh_ws(wrapper,now_ns)
 
@@ -1465,7 +1495,7 @@ class Research:
         self.verification_log=deque(maxlen=200);self.report_ns=None
         self.last_publish=0
         self.generation=0
-        self.displayed_specs=set();self.warm={};self.warm_errors=[];self.tick_count=0;self.tick_latencies=deque(maxlen=20000)
+        self.displayed_specs=set();self.warm={};self.warm_errors=[];self.tick_count=0;self.tick_latencies=deque(maxlen=20000);self.stats_at=0;self.latency_stats=(None,None);self.checked_markets=set()
 
     def configure(self,data,force=False):
         if self.feed:
@@ -1474,7 +1504,7 @@ class Research:
             self.generation+=1
             self.data=data;self.books.clear();self.confirmed.clear()
             self.reverse.clear();self.by_token.clear();self.seen.clear();self.ws_resolved.clear()
-            self.checked.clear();self.candidates.clear();self.reasons.clear();self.latencies.clear()
+            self.checked.clear();self.checked_markets.clear();self.candidates.clear();self.reasons.clear();self.latencies.clear();self.stats_at=0;self.latency_stats=(None,None)
             self.verification_log.clear();self.allowed=None;self.complete=False
             self.cycle_number+=1;self.last_rows=([],)
             now=now_utc();markets=data["markets"]
@@ -1536,7 +1566,7 @@ class Research:
         now=time.monotonic_ns()
         if not ws_pair(self.books,tokens,now):
             self.reasons["stale_or_unsynchronized"]+=1;return
-        self.checked.add(i)
+        self.checked.add(i);self.checked_markets.add(mid)
         value,reason=edge(s,self.books,self.data["markets"])
         if value is None or value<=0:
             self.reasons[reason]+=1;return
@@ -1581,16 +1611,24 @@ class Research:
         with self.lock:
             now_ns=time.monotonic_ns() if now_ns is None else now_ns
             self.expire(now_ns)
-            lat=sorted(self.latencies);tick_lat=sorted(self.tick_latencies)
+            # Sorting latency samples on every 50 ms display refresh needlessly
+            # blocks the WS ingestion lock. Refresh percentiles once per second.
+            if not self.stats_at or now_ns-self.stats_at>=int(STATS_SECONDS*1e9):
+                def percentile(samples):
+                    lat=sorted(samples)
+                    return round(lat[int(.95*(len(lat)-1))],3) if lat else None
+                self.latency_stats=(percentile(self.tick_latencies),percentile(self.latencies))
+                self.stats_at=now_ns
             return {**self.excluded,"cycle":self.cycle_number,"complete":self.complete,
                     "structures":len(self.specs),"assessed":len(self.checked),"checked":len(self.checked),
+                    "checked_markets":len(self.checked_markets),"books_in_ram":len(self.books),
                     "initial_tokens_seen":len(self.seen),"subscribed_tokens":len(self.tokens),
                     "missing_initial_tokens":len(set(self.tokens)-self.seen),
                     "candidates":len(self.candidates),"currently_valid_basic":len(self.confirmed),
                     "http_warmup_books":len(self.warm),"http_warmup_errors":self.warm_errors[:5],"ws_updates":self.tick_count,
-                    "pair_calculation_p95_ms":round(tick_lat[int(.95*(len(tick_lat)-1))],3) if tick_lat else None,
+                    "pair_calculation_p95_ms":self.latency_stats[0],
                     "ttl_ms":200,"pair_skew_ms":200,"source_age_ms":300,
-                    "receive_to_calculation_p95_ms":round(lat[int(.95*(len(lat)-1))],3) if lat else None,
+                    "receive_to_calculation_p95_ms":self.latency_stats[1],
                     "reasons":dict(self.reasons),"websocket":self.feed.stats() if self.feed else {}}
 
     def render(self,rows,diag):
@@ -1599,7 +1637,14 @@ class Research:
                f"Taker. TOP-{REPORT_LIMIT} по объёму 24 ч; Показано: {len(rows)}/{REPORT_LIMIT}. Без фиксированного лимита капитала.",
                "HTTP-прогрев не является подтверждением; только актуальные стаканы WebSocket. Возраст каждой стороны и разница между ними ≤200 мс; возраст события биржи ≤300 мс.",
                "Это моментальный снимок, не гарантия исполнения. Комиссии по feeSchedule; сеть, округление и движение цен не учтены.",
-               "Диагностика: "+json.dumps(diag,ensure_ascii=False)]
+               "",
+               f"Gamma: {diag.get('catalog_markets',0):,} рынков | выбрано {diag.get('subscribed_markets',0):,} | liquidity и volume24hr > $10,000",
+               f"HTTP-прогрев: {diag.get('http_warmup_books',0):,} стаканов (не сигналы)",
+               live_status(diag,diag.get("subscribed_tokens",0)),
+               f"Проверено направлений: {diag.get('checked',0):,}/{diag.get('structures',0):,} | p95 от тика до расчёта положительной позиции: {format_ms(diag.get('receive_to_calculation_p95_ms'))}",
+               f"Разрывы WS: {diag.get('websocket',{}).get('disconnects',0)} | восстановлений токенов: {diag.get('websocket',{}).get('repair_tokens',0)}",
+               "Подробные технические счётчики: _technical/arbitrage_diagnostics.json",
+               "", "=== АКТУАЛЬНЫЕ ВОЗМОЖНОСТИ ==="]
         for i,r in enumerate(rows,1):
             lines.append(f"\n{i}. [AUTO — WS] {r['title']} | прибыль {money(r['profit'])} | ROI {r['roi']:+.3f}%")
             lines.append(f"  Капитал {money(r['capital'])}; комиссия {money(r['fees'])}.")
@@ -1799,10 +1844,7 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
         print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов | liquidity > $10,000 | volume24hr > $10,000",flush=True)
         # One bounded HTTP warmup before starting streams; provisional depth
         # never enters Research.confirmed until a full WS snapshot arrives.
-        timer.begin(len(r.tokens))
-        r.warm,r.warm_errors=warmup_books(r.tokens,timer.progress)
-        timer.finish(len(r.warm),len(r.tokens)-len(r.warm),0,success=len(r.warm)==len(r.tokens))
-        print(f"HTTP warmup: {len(r.warm)}/{len(r.tokens)} стаканов; ошибок {len(r.warm_errors)}. Далее только WS.",flush=True)
+        startup_warmup(r,timer)
         if once or step:
             while True:
                 result=scan_cycle(r,timer,seconds=live_seconds or SCAN_SECONDS,freeze_membership=step and not once)
@@ -1823,11 +1865,7 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
             now=time.monotonic()
             if now-last_log>=1:
                 d=r.diagnostics();ws=d["websocket"]
-                line=(f"WS [{ws.get('connections_active',0)}/{ws.get('connections_configured',0)}] | "
-                      f"{progress_bar(ws.get('initial_snapshots',0),len(r.tokens),16)} | снимки {ws.get('initial_snapshots',0):,}/{len(r.tokens):,} | "
-                      f"тиков {d['ws_updates']:,} | проверено {d['checked']:,}/{d['structures']:,} | "
-                      f"сигналов сейчас {d['currently_valid_basic']} | p95 {d['pair_calculation_p95_ms']} мс")
-                timer.show(line);last_log=now
+                timer.show(live_status(d,len(r.tokens)));last_log=now
             if future is None and now-last_catalog>=period:
                 future=pool.submit(load);last_catalog=now
             if future is not None and future.done():
