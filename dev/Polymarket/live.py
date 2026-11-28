@@ -5,14 +5,35 @@ import threading
 from collections import Counter
 from decimal import Decimal as D
 from analyzer import num,stamp,levels
-from collector import utc_now
+from collector import utc_now,session
+from concurrent.futures import ThreadPoolExecutor,as_completed
 URL="wss://ws-subscriptions-clob.polymarket.com/ws/market"
-STREAM_SHARD=2000
-STREAM_CONNECTIONS=5
+STREAM_SHARD=800
+STREAM_CONNECTIONS=10
 STREAM_DEFAULT=STREAM_SHARD*STREAM_CONNECTIONS
 SUBSCRIBE_BATCH=100
 SUBSCRIBE_INTERVAL=.10
-REPAIR_INTERVAL=3
+REPAIR_INTERVAL=5
+WARMUP_BATCH=100
+BOOKS_URL="https://clob.polymarket.com/books"
+
+def warmup_books(tokens,progress=None):
+    """One startup pass; never refresh a live quote with HTTP."""
+    tokens=tuple(dict.fromkeys(tokens));books={};errors=[];done=0
+    def fetch(batch):
+        with session().post(BOOKS_URL,json=[{"token_id":t} for t in batch],timeout=(3,8)) as response:
+            response.raise_for_status();rows=response.json()
+        if not isinstance(rows,list):
+            raise ValueError("unexpected /books response")
+        return {str(b.get("asset_id")):b for b in rows if isinstance(b,dict) and str(b.get("asset_id")) in batch and isinstance(b.get("asks"),list) and isinstance(b.get("bids"),list) and stamp(b.get("timestamp"))}
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs={pool.submit(fetch,tokens[i:i+WARMUP_BATCH]):tokens[i:i+WARMUP_BATCH] for i in range(0,len(tokens),WARMUP_BATCH)}
+        for job in as_completed(jobs):
+            try:books.update(job.result())
+            except Exception as exc:errors.append(str(exc)[:240])
+            done+=len(jobs[job])
+            if progress:progress(done,len(books))
+    return books,errors
 
 def parse_message(raw):
     try:
@@ -23,9 +44,15 @@ def parse_message(raw):
 
 class StreamBooks:
     """A connection-local order book. Deltas contain absolute level sizes."""
-    def __init__(self,tokens):
+    def __init__(self,tokens,warm=None):
         self.tokens=set(tokens);self.books={};self.times={};self.snapshots=set()
-        self.resolved=set()
+        self.resolved=set();self.provisional=set()
+        for t,b in (warm or {}).items():
+            if t not in self.tokens:continue
+            moment=stamp(b.get("timestamp"))
+            if moment and isinstance(b.get("asks"),list) and isinstance(b.get("bids"),list):
+                self.books[t]={**b,**{side:dict(levels(b,side)) for side in ("asks","bids")}}
+                self.times[t]=moment;self.provisional.add(t)
 
     def apply(self,e,received_ns=None,received_wall_ns=None):
         received_ns=time.monotonic_ns() if received_ns is None else received_ns
@@ -52,7 +79,7 @@ class StreamBooks:
             if valid(t) and isinstance(e.get("asks"),list) and isinstance(e.get("bids"),list):
                 b={k:v for k,v in e.items() if k not in ("asks","bids")}
                 b.update({side:{p:q for p,q in levels(e,side)} for side in ("asks","bids")})
-                self.books[t]=b;self.times[t]=moment;changed.add(t);self.snapshots.add(t)
+                self.books[t]=b;self.times[t]=moment;changed.add(t);self.snapshots.add(t);self.provisional.discard(t)
         elif kind=="price_change":
             expected={}
             for c in e.get("price_changes") or []:
@@ -91,25 +118,26 @@ class StreamBooks:
                     self.books[t]["tick_size"]=str(tick)  # metadata is not a fresh depth observation
         # Discard inconsistent state rather than inventing depth from best_bid_ask.
         for t in invalid:
-            self.books.pop(t,None);self.times.pop(t,None)
+            self.books.pop(t,None);self.times.pop(t,None);self.snapshots.discard(t);self.provisional.discard(t)
         now=utc_now();result={}
-        for t in changed-invalid:
+        for t in changed-invalid-self.provisional:
             b=self.books[t]
             result[t]={"source":"ws","received_at":now,"received_ns":received_ns,"received_wall_ns":received_wall_ns,
+                       "best":{side:str((max if side=="bids" else min)(b[side])) if b[side] else None for side in ("asks","bids")},
                        "book":{**b,"timestamp":self.times[t].isoformat(),"asset_id":t,
                                **{side:[{"price":str(p),"size":str(q)} for p,q in b[side].items()]
                                   for side in ("asks","bids")}}}
         return result,invalid,set()
 
 class RealtimeFeed:
-    """Five parallel connection workers; each pair stays on one connection."""
-    def __init__(self,callback,shard=STREAM_SHARD):
+    """Up to ten connection workers; each outcome pair stays together."""
+    def __init__(self,callback,shard=STREAM_SHARD,warm=None):
         if not 2<=shard<=STREAM_SHARD or shard%2:
-            raise ValueError("shard must be even, 2..2000")
+            raise ValueError("shard must be even, 2..800")
         self.callback=callback;self.shard=shard
         self.stop=threading.Event();self.lock=threading.Lock()
         self.workers=[];self.sockets={};self.counts=Counter();self.errors=[];self.seen=set();self.snapshots=set();self.sent=set()
-        self.tokens=()
+        self.tokens=();self.warm=warm or {}
 
     def start(self,tokens):
         self.tokens=tuple(tokens)
@@ -128,9 +156,9 @@ class RealtimeFeed:
 
     def _worker(self,idx,tokens):
         import websocket
-        delay=1
+        delay=1;seed={t:self.warm[t] for t in tokens if t in self.warm}
         while not self.stop.is_set():
-            ws=None;state=StreamBooks(tokens)
+            ws=None;state=StreamBooks(tokens,seed);seed={}
             try:
                 ws=websocket.create_connection(URL,timeout=5)
                 ws.settimeout(.5)
@@ -161,7 +189,7 @@ class RealtimeFeed:
                         next_subscribe=now+SUBSCRIBE_INTERVAL
                     if not chunks and now>=next_repair:
                         # Only resubscribe affected/missing tokens. Healthy books stay live.
-                        needs=(subscribed-set(state.books)-state.resolved)|pending_repair
+                        needs=(subscribed-state.snapshots-state.resolved)|pending_repair
                         eligible=sorted(t for t in needs if repair_attempts.get(t,0)<2)
                         for i in range(0,len(eligible),SUBSCRIBE_BATCH):
                             group=eligible[i:i+SUBSCRIBE_BATCH]

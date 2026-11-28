@@ -1,18 +1,12 @@
-# Polymarket — внутрирыночный арбитраж (WebSocket)
+# Polymarket — event-driven intra-market arbitrage
 
-Пользовательская папка Polymarket/ или ветка user: main.py, requirements.txt, output/.
 ```bash
 python -m pip install -r requirements.txt
 python main.py
 ```
-Только чтение данных, без автоматических ордеров. Gamma API используется для каталога и метаданных. Стаканы CLOB — исключительно WebSocket: до 5 параллельных соединений по 2000 токенов, обе стороны рынка в одном соединении. При превышении лимита выбираются наиболее ликвидные рынки; исключения отображаются в диагностике. Фильтр: ликвидность строго > $10 000 (не объём торгов). Сохранён прежний охват по локальной дате Europe/Berlin.
 
-Котировки в RAM; локальный возраст каждой стороны и разница времени получения ≤200 мс, возраст события биржи ≤300 мс (синхронизируйте системные часы). Нет HTTP-перепроверки стаканов. Подписки отправляются пакетами по 100 токенов. При несогласованности одного стакана только этот токен переподписывается; при потере соединения его данные немедленно исключаются. Требуется новый полный стакан. Комиссии и глубина рассчитываются по прежним формулам. Технические файлы пишутся вне пути обработки тика. Отчёт output/arbitrage.txt — моментальный снимок, не гарантия исполнимости; короткоживущие сигналы могут исчезнуть до чтения файла.
+Read-only scanner; no orders. Gamma metadata filter: liquidity > $10,000 AND volume24hr > $10,000, same local-day coverage as before. Up to 10 parallel WS connections, 800 tokens per connection, pairs stay together. One HTTP POST /books startup warmup (100 tokens per batch, 4 workers). Seed depth is provisional until a complete WS book arrives; never counted as a fresh signal. All subsequent order book updates via WS. TTL 200 ms, receipt skew 200 ms, source age 300 ms. Local clock must be synchronized.
 
-Один цикл (ожидание начальных стаканов до 45 с), затем наблюдение только найденных позиций. Enter — новый поиск. Ctrl+C — выход. --once — конечный снимок; --continuous — повторные циклы; --live-seconds — максимальное время сканирования для --once; --live-limit — лимит токенов для --once (до 10000).
+Default: continuous tick-driven evaluation, no Enter or periodic order-book sweep. Catalog refresh every 180 s (or --interval); only changed subscription membership triggers reconnect. --step retains manual Enter gating; --once makes a finite CI snapshot. --live-limit max 8000 for finite runs. Terminal separately shows warmup coverage, WS initial snapshots, ticks and pair processing p95. output/arbitrage.txt contains live snapshot, not execution guarantee.
 
-```bash
-python dev/build_polymarket.py
-python dev/build_polymarket.py --check
-PYTHONPATH=dev/Polymarket python -m unittest discover -s tests/Polymarket -p 'test_*.py'
-```
+Run tests: PYTHONPATH=dev/Polymarket python -m unittest discover -s tests/Polymarket -p 'test_*.py'

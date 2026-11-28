@@ -64,7 +64,7 @@ now=datetime.now(timezone.utc)
 def market(i,minutes):
     return {"id":i,"question":"Test "+i,"closed":False,"acceptingOrders":True,
             "endDate":(now+timedelta(minutes=minutes)).isoformat(),
-            "clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"10000","liquidityNum":20000,"orderMinSize":5}
+            "clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"10001","liquidityNum":20000,"orderMinSize":5}
 data={"date":now.date().isoformat(),"markets":{"1":market("1",40),"2":market("2",5),"3":market("3",120)},
       "events":{},"event_market_ids":{}}
 prices={"10":(".40",".35"),"11":(".40",".35"),"20":(".98",".97"),"21":(".03",".02"),"30":(".50",".40"),"31":(".55",".50")}

@@ -40,7 +40,7 @@ class StreamTests(unittest.TestCase):
     def test_ws_candidate_and_disconnect(self):
         now=datetime.now(timezone.utc)
         m={"id":"1","question":"Test","closed":False,"acceptingOrders":True,"endDate":(now+timedelta(hours=1)).isoformat(),
-           "clobTokenIds":["10","11"],"outcomes":["Yes","No"],"feesEnabled":False,"orderMinSize":5,"liquidityNum":10001}
+           "clobTokenIds":["10","11"],"outcomes":["Yes","No"],"feesEnabled":False,"orderMinSize":5,"liquidityNum":10001,"volume24hr":10001}
         with TemporaryDirectory() as d:
             r=Research(Path(d))
             try:
@@ -86,3 +86,14 @@ class StreamTests(unittest.TestCase):
         self.assertNotIn("10",state.books)
         state.apply(book("10"))
         self.assertEqual(set(state.books),{"10","11"})
+
+    def test_warmup_delta_is_provisional_until_ws_snapshot(self):
+        state=StreamBooks(["10"],{"10":book("10")})
+        self.assertIn("10",state.books)
+        self.assertIn("10",state.provisional)
+        event={"event_type":"price_change","timestamp":utc_now(),"price_changes":[
+            {"asset_id":"10","side":"SELL","price":".45","size":"50","best_ask":".45","best_bid":".40"}]}
+        self.assertFalse(state.apply(event)[0])
+        self.assertIn("10",state.apply(book("10"))[0])
+        self.assertNotIn("10",state.provisional)
+        self.assertIn("10",state.apply(event)[0])

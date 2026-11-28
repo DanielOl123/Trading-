@@ -1,4 +1,4 @@
-"""WebSocket-only intra-market scanner. No orders; disk I/O off the tick path."""
+"""Event-driven intra-market scanner. HTTP only for catalog and startup seed."""
 import json
 import time
 import threading
@@ -15,13 +15,14 @@ from report_layout import FILES,technical_dir
 from cycle_timing import CycleTimer,duration
 from gamma_live import pack,load_cache,save_cache,merge,FULL_SECONDS
 from arb_sync import edge,net_terms,ws_pair,fresh_ws,TTL_NS,MAX_SKEW_NS
-from live import RealtimeFeed,STREAM_DEFAULT
+from live import RealtimeFeed,STREAM_DEFAULT,warmup_books
 
 ZERO=D(0)
 STEP=D("0.01")
 REPORT_LIMIT=10
 METADATA_TTL=180
 MIN_LIQUIDITY=D(10000)
+MIN_VOLUME24=D(10000)
 SCAN_SECONDS=45
 REPORT_SECONDS=.05
 
@@ -106,7 +107,8 @@ def liquidity(m):
 def eligible(m,now):
     liq=liquidity(m)
     ts=token_ids(m)
-    return active(m,now) and liq is not None and liq>MIN_LIQUIDITY and len(ts)==2 and len(set(ts))==2 and len(names(m))==2
+    vol=num(m.get("volume24hr"))
+    return active(m,now) and liq is not None and liq>MIN_LIQUIDITY and vol is not None and vol>MIN_VOLUME24 and len(ts)==2 and len(set(ts))==2 and len(names(m))==2
 
 def fresh(wrapper,now_ns):
     return fresh_ws(wrapper,now_ns)
@@ -127,7 +129,7 @@ class Research:
         self.verification_log=deque(maxlen=200);self.report_ns=None
         self.last_publish=0
         self.generation=0
-        self.displayed_specs=set()
+        self.displayed_specs=set();self.warm={};self.warm_errors=[];self.tick_count=0;self.tick_latencies=deque(maxlen=20000)
 
     def configure(self,data,force=False):
         if self.feed:
@@ -180,10 +182,13 @@ class Research:
                     b["tick_size"]=m.get("orderPriceMinTickSize")
                 self.books[t]={**w,"book":b}
                 self.seen.add(t);dirty.update(self.reverse[t])
+            self.tick_count+=len(received)
             for i in dirty:
                 if self.allowed is not None and i not in self.allowed:
                     continue
+                before=time.monotonic_ns()
                 self.assess(i)
+                self.tick_latencies.append((time.monotonic_ns()-before)/1e6)
                 if self.allowed is not None and i not in self.confirmed:
                     self.allowed.discard(i)
 
@@ -239,12 +244,14 @@ class Research:
         with self.lock:
             now_ns=time.monotonic_ns() if now_ns is None else now_ns
             self.expire(now_ns)
-            lat=sorted(self.latencies)
+            lat=sorted(self.latencies);tick_lat=sorted(self.tick_latencies)
             return {**self.excluded,"cycle":self.cycle_number,"complete":self.complete,
                     "structures":len(self.specs),"assessed":len(self.checked),"checked":len(self.checked),
                     "initial_tokens_seen":len(self.seen),"subscribed_tokens":len(self.tokens),
                     "missing_initial_tokens":len(set(self.tokens)-self.seen),
                     "candidates":len(self.candidates),"currently_valid_basic":len(self.confirmed),
+                    "http_warmup_books":len(self.warm),"http_warmup_errors":self.warm_errors[:5],"ws_updates":self.tick_count,
+                    "pair_calculation_p95_ms":round(tick_lat[int(.95*(len(tick_lat)-1))],3) if tick_lat else None,
                     "ttl_ms":200,"pair_skew_ms":200,"source_age_ms":300,
                     "receive_to_calculation_p95_ms":round(lat[int(.95*(len(lat)-1))],3) if lat else None,
                     "reasons":dict(self.reasons),"websocket":self.feed.stats() if self.feed else {}}
@@ -253,7 +260,7 @@ class Research:
         lines=["ВНУТРИРЫНОЧНЫЙ АРБИТРАЖ — WebSocket",
                f"Обновлено: {now_utc().astimezone(ZONE):%d.%m.%Y %H:%M:%S.%f} DE | {self.status}",
                f"Taker. TOP-{REPORT_LIMIT} по объёму 24 ч; Показано: {len(rows)}/{REPORT_LIMIT}. Без фиксированного лимита капитала.",
-               "Только стаканы WebSocket; возраст каждой стороны и разница между ними ≤200 мс; возраст события биржи ≤300 мс.",
+               "HTTP-прогрев не является подтверждением; только актуальные стаканы WebSocket. Возраст каждой стороны и разница между ними ≤200 мс; возраст события биржи ≤300 мс.",
                "Это моментальный снимок, не гарантия исполнения. Комиссии по feeSchedule; сеть, округление и движение цен не учтены.",
                "Диагностика: "+json.dumps(diag,ensure_ascii=False)]
         for i,r in enumerate(rows,1):
@@ -311,7 +318,7 @@ class Research:
 
 def scan_cycle(r,timer,seconds=SCAN_SECONDS,freeze_membership=False):
     r.status="Получение начальных стаканов WebSocket"
-    r.feed=RealtimeFeed(r.on_update)
+    r.feed=RealtimeFeed(r.on_update,warm=r.warm)
     r.feed.start(r.tokens)
     started=utc_now();clock=time.monotonic();timer.begin(len(r.tokens))
     while True:
@@ -416,42 +423,91 @@ def await_enter(r):
     finally:
         pool.shutdown(wait=False,cancel_futures=True)
 
-def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_seconds=0,live_limit=STREAM_DEFAULT,continuous=False):
+def select_signature(data,limit):
+    # Compare eligible market/token assignments independent of volume ranking.
+    markets=data["markets"];now=now_utc();used=set();chosen={}
+    for mid in sorted((i for i,m in markets.items() if eligible(m,now)),key=lambda i:(-liquidity(markets[i]),i)):
+        ts=token_ids(markets[mid])
+        if used.intersection(ts) or len(used)+2>limit:continue
+        used.update(ts)
+        chosen[mid]=tuple(ts)
+    return chosen
+
+def refresh_catalog(r,catalog,new):
+    new=merge(catalog,new)
+    current={mid:tuple(token_ids(catalog["markets"][mid])) for mid in {v[0] for v in r.by_token.values()}}
+    if select_signature(new,r.limit)!=current:
+        # A membership change is not a periodic scan. Restart only for changed
+        # subscriptions; no additional HTTP book polling.
+        r.warm={}
+        r.configure(new)
+        r.feed=RealtimeFeed(r.on_update);r.feed.start(r.tokens)
+    else:
+        with r.lock:
+            r.data=new
+            # Recalculate active quotes with current fees/rules on the next tick.
+            r.confirmed.clear()
+    return new
+
+def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_seconds=0,live_limit=STREAM_DEFAULT,continuous=True,step=False):
     r=Research(output,limit=live_limit)
-    timer=CycleTimer();cache=r.tech/"market-cache.json.gz";full_at=0
-    catalog=None
+    timer=CycleTimer();cache=r.tech/"market-cache.json.gz"
+    pool=ThreadPoolExecutor(max_workers=1);future=None
+    def load():
+        today=now_utc().astimezone(ZONE).date()
+        return pack(today,collect_markets(today),"full")
     try:
         r.publish(force=True)
+        catalog=load();r.configure(catalog);save_cache(catalog,cache)
+        print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов | liquidity > $10,000 | volume24hr > $10,000",flush=True)
+        # One bounded HTTP warmup before starting streams; provisional depth
+        # never enters Research.confirmed until a full WS snapshot arrives.
+        timer.begin(len(r.tokens))
+        r.warm,r.warm_errors=warmup_books(r.tokens,timer.progress)
+        timer.finish(len(r.warm),len(r.tokens)-len(r.warm),0,success=len(r.warm)==len(r.tokens))
+        print(f"HTTP warmup: {len(r.warm)}/{len(r.tokens)} стаканов; ошибок {len(r.warm_errors)}. Далее только WS.",flush=True)
+        if once or step:
+            while True:
+                result=scan_cycle(r,timer,seconds=live_seconds or SCAN_SECONDS,freeze_membership=step and not once)
+                if once:
+                    save_cycle_snapshot(r,output,result,compact);r.persist();return
+                await_enter(r)
+                r.persist();catalog=load();r.warm={};r.configure(catalog)
+        r.feed=RealtimeFeed(r.on_update,warm=r.warm);r.feed.start(r.tokens)
+        r.status="Непрерывное наблюдение WebSocket"
+        print("WS: непрерывный событийный поиск; Ctrl+C — выход.",flush=True)
+        last_log=0;last_catalog=time.monotonic();last_persist=last_catalog
+        period=max(30,interval or ttl or 180)
         while True:
-            if r.feed:
-                r.feed.close();r.feed=None
-            today=now_utc().astimezone(ZONE).date()
-            full=catalog is None or catalog["date"]!=today.isoformat() or not ttl or time.monotonic()-full_at>=FULL_SECONDS
-            raw=collect_markets(today,fast=not full)
-            catalog=merge(catalog,pack(today,raw,"full" if full else "fast"))
-            if full:full_at=time.monotonic()
-            save_cache(catalog,cache)
-            r.configure(catalog)
-            print(f"Gamma: {r.excluded['catalog_markets']} рынков; WS: {len(r.tokens)} токенов, liquidity > $10,000",flush=True)
-            result=scan_cycle(r,timer,seconds=live_seconds or SCAN_SECONDS,freeze_membership=not once and not continuous)
-            if once:
-                save_cycle_snapshot(r,output,result,compact)
-                r.persist()
-                return
-            if continuous:
-                r.persist()
-                until=time.monotonic()+interval
-                while time.monotonic()<until:
-                    r.publish();time.sleep(.01)
-            else:
+            r.publish()
+            now=time.monotonic()
+            if now-last_log>=1:
+                d=r.diagnostics();ws=d["websocket"]
+                line=(f"WS [{ws.get('connections_active',0)}/{ws.get('connections_configured',0)}] | "
+                      f"снимки {ws.get('initial_snapshots',0):,}/{len(r.tokens):,} | "
+                      f"тиков {d['ws_updates']:,} | проверено {d['checked']:,}/{d['structures']:,} | "
+                      f"сигналов сейчас {d['currently_valid_basic']} | p95 {d['pair_calculation_p95_ms']} мс")
+                timer.show(line);last_log=now
+            if future is None and now-last_catalog>=period:
+                future=pool.submit(load);last_catalog=now
+            if future is not None and future.done():
                 try:
-                    await_enter(r)
-                finally:
-                    r.persist()
+                    catalog=refresh_catalog(r,catalog,future.result())
+                    save_cache(catalog,cache)
+                except Exception as exc:
+                    timer.end_line();print(f"Gamma: ошибка обновления: {exc}",flush=True)
+                    # No unbounded reliance on stale market metadata.
+                    r.close()
+                    with r.lock:r.confirmed.clear()
+                    raise RuntimeError("Metadata refresh failed; restart scanner") from exc
+                finally:future=None
+            if now-last_persist>=60:
+                r.persist();last_persist=now
+            time.sleep(.01)
     except (KeyboardInterrupt,EOFError):
-        print("\nРабота завершена.",flush=True)
+        timer.end_line();print("\nРабота завершена.",flush=True)
     finally:
-        r.close()
+        pool.shutdown(wait=False,cancel_futures=True);r.close()
         if not once:
             with r.lock:r.confirmed.clear();r.status="Остановлено"
             r.publish(force=True)

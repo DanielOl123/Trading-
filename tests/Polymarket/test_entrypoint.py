@@ -5,7 +5,7 @@ from unittest.mock import patch
 import main
 
 class EntryPointTests(unittest.TestCase):
-    def test_default_is_stepwise(self):
+    def test_default_is_event_driven(self):
         with tempfile.TemporaryDirectory() as d:
             with patch("realtime.loop") as loop:
                 self.assertEqual(main.main(["--output",d]),0)
@@ -29,10 +29,15 @@ class EntryPointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with patch("realtime.loop") as loop:
                 self.assertEqual(main.main(["--once","--compact","--output",d]),0)
-                loop.assert_called_once_with(Path(d).resolve(),0,180,once=True,compact=True,live_seconds=0,live_limit=10000)
+                loop.assert_called_once_with(Path(d).resolve(),0,180,once=True,compact=True,live_seconds=0,live_limit=8000)
 
 
     def test_continuous_opt_in(self):
         with patch("realtime.loop") as loop:
             self.assertEqual(main.main(["--continuous"]),0)
             self.assertTrue(loop.call_args.kwargs["continuous"])
+
+    def test_step_opt_in(self):
+        with patch("realtime.loop") as loop:
+            self.assertEqual(main.main(["--step"]),0)
+            self.assertTrue(loop.call_args.kwargs["step"])

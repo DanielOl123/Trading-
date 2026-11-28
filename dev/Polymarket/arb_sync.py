@@ -20,8 +20,12 @@ def edge(spec,books,markets,cache=None):
         key=(mid,t,side)
         cached=cache.get(key) if cache is not None else None
         if cached is None:
-            lv=levels(books.get(t,{}).get("book",{}),side)
-            p=lv[0][0] if lv else None
+            w=books.get(t,{})
+            if side in w.get("best",{}):
+                p=num(w["best"][side])
+            else:
+                lv=levels(w.get("book",{}),side)
+                p=lv[0][0] if lv else None
             f=fee(markets[mid],p) if p is not None else None
             cached=(p,f)
             if cache is not None:

@@ -8,7 +8,7 @@ from live import StreamBooks
 def market(i,liq):
     return {"id":i,"question":"Market "+i,"endDate":(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
             "closed":False,"acceptingOrders":True,"clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],
-            "feesEnabled":False,"orderMinSize":5,"liquidityNum":liq}
+            "feesEnabled":False,"orderMinSize":5,"liquidityNum":liq,"volume24hr":20000}
 def book(t,p):
     return {"event_type":"book","asset_id":t,"timestamp":datetime.now(timezone.utc).isoformat(),
             "asks":[{"price":p,"size":"100"}],"bids":[{"price":".10","size":"100"}]}
@@ -62,3 +62,13 @@ class WatchTests(unittest.TestCase):
             update(r,s,"1",".40",".40")
             self.assertFalse(r.confirmed)
             self.assertFalse(r.allowed)
+
+    def test_volume_is_strict_and_missing_excluded(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d))
+            markets={i:market(i,20000) for i in ("1","2","3")}
+            markets["1"]["volume24hr"]=10000
+            markets["2"]["volume24hr"]=10001
+            markets["3"].pop("volume24hr")
+            r.configure({"markets":markets})
+            self.assertEqual(r.tokens,("20","21"))
