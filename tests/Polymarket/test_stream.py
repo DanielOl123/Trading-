@@ -96,4 +96,21 @@ class StreamTests(unittest.TestCase):
         self.assertFalse(state.apply(event)[0])
         self.assertIn("10",state.apply(book("10"))[0])
         self.assertNotIn("10",state.provisional)
+        event["timestamp"]=utc_now()
         self.assertIn("10",state.apply(event)[0])
+
+    def test_warmup_batch_once_and_missing_tokens(self):
+        from live import warmup_books
+        from unittest.mock import MagicMock
+        def post(url,json,timeout):
+            response=MagicMock()
+            response.__enter__.return_value=response
+            response.json.return_value=[book(x["token_id"]) for x in json if x["token_id"]!="101"]
+            return response
+        with patch("live.session") as session:
+            session.return_value.post.side_effect=post
+            books,errors=warmup_books([str(i) for i in range(220)])
+            self.assertEqual(len(books),219)
+            self.assertNotIn("101",books)
+            self.assertFalse(errors)
+            self.assertEqual(session.return_value.post.call_count,3)

@@ -12,7 +12,7 @@ from analyzer import specs, names, end, levels, fee, num, volume, link, stamp
 from dynamics import database, ingest
 from market_status import market_open,is_game
 from report_layout import FILES,technical_dir
-from cycle_timing import CycleTimer,duration
+from cycle_timing import CycleTimer,duration,progress_bar
 from gamma_live import pack,load_cache,save_cache,merge,FULL_SECONDS
 from arb_sync import edge,net_terms,ws_pair,fresh_ws,TTL_NS,MAX_SKEW_NS
 from live import RealtimeFeed,STREAM_DEFAULT,warmup_books
@@ -212,6 +212,7 @@ class Research:
             self.reasons["depth_or_expired_during_calculation"]+=1;return
         self.confirmed[i]=(row,books)
         self.latencies.append((finished-max(w["received_ns"] for w in books.values()))/1e6)
+        self.reasons['positive_fresh_calculation']+=1
         self.verification_log.append({"spec":i,"received_ns":[w["received_ns"] for w in books.values()],
                                       "checked_ns":finished,"profit":str(row["profit"])})
 
@@ -471,8 +472,11 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
                 result=scan_cycle(r,timer,seconds=live_seconds or SCAN_SECONDS,freeze_membership=step and not once)
                 if once:
                     save_cycle_snapshot(r,output,result,compact);r.persist();return
-                await_enter(r)
-                r.persist();catalog=load();r.warm={};r.configure(catalog)
+                try:
+                    await_enter(r)
+                finally:
+                    r.persist()
+                catalog=load();r.warm={};r.configure(catalog)
         r.feed=RealtimeFeed(r.on_update,warm=r.warm);r.feed.start(r.tokens)
         r.status="Непрерывное наблюдение WebSocket"
         print("WS: непрерывный событийный поиск; Ctrl+C — выход.",flush=True)
@@ -484,7 +488,7 @@ def loop(output,interval=0,ttl=METADATA_TTL,*,once=False,compact=True,live_secon
             if now-last_log>=1:
                 d=r.diagnostics();ws=d["websocket"]
                 line=(f"WS [{ws.get('connections_active',0)}/{ws.get('connections_configured',0)}] | "
-                      f"снимки {ws.get('initial_snapshots',0):,}/{len(r.tokens):,} | "
+                      f"{progress_bar(ws.get('initial_snapshots',0),len(r.tokens),16)} | снимки {ws.get('initial_snapshots',0):,}/{len(r.tokens):,} | "
                       f"тиков {d['ws_updates']:,} | проверено {d['checked']:,}/{d['structures']:,} | "
                       f"сигналов сейчас {d['currently_valid_basic']} | p95 {d['pair_calculation_p95_ms']} мс")
                 timer.show(line);last_log=now

@@ -66,7 +66,7 @@ class StreamBooks:
             gone=self.tokens&set(map(str,e.get("assets_ids") or []))
             self.resolved.update(gone)
             for t in gone:
-                self.books.pop(t,None);self.times.pop(t,None)
+                self.books.pop(t,None);self.times.pop(t,None);self.snapshots.discard(t);self.provisional.discard(t)
             return {},gone,gone
         moment=stamp(e.get("timestamp"))
         if not moment:
