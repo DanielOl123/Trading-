@@ -5,8 +5,8 @@ from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D
 from pathlib import Path
-from collector import token_ids, ZONE
-from analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
+from core.collector import token_ids, ZONE
+from arbitrage.intra_market.analyzer import names, end, levels, passive, fee, num, volume, link, cents, stamp
 
 MAX_ROWS=150000
 MAX_AGE=24*3600

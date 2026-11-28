@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime,timezone,timedelta
 from decimal import Decimal as D
 from unittest.mock import patch
-from realtime import basket,Research,fresh
+from arbitrage.intra_market.realtime import basket,Research,fresh
 
 class RealtimeTests(unittest.TestCase):
     def test_basket_fees_and_cap(self):

@@ -2,7 +2,7 @@ import time
 import unittest
 from decimal import Decimal as D
 from datetime import datetime,timezone
-from arb_sync import net_terms,ws_pair,TTL_NS,fresh_ws
+from arbitrage.intra_market.arb_sync import net_terms,ws_pair,TTL_NS,fresh_ws
 
 def wrapper(mono,wall,price=".45"):
     return {"source":"ws","received_ns":mono,"received_wall_ns":wall,

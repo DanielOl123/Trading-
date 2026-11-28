@@ -1,5 +1,5 @@
 import unittest
-from paper import observe
+from arbitrage.intra_market.paper import observe
 
 class PaperTests(unittest.TestCase):
     def test_taker_must_be_synchronized(self):

@@ -4,8 +4,8 @@ import time
 import threading
 from collections import Counter
 from decimal import Decimal as D
-from analyzer import num,stamp,levels
-from collector import utc_now,session
+from arbitrage.intra_market.analyzer import num,stamp,levels
+from core.collector import utc_now,session
 from concurrent.futures import ThreadPoolExecutor,as_completed
 URL="wss://ws-subscriptions-clob.polymarket.com/ws/market"
 STREAM_SHARD=800

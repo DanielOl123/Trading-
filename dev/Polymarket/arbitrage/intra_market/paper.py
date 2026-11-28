@@ -5,8 +5,8 @@ from bisect import bisect_right
 from collections import defaultdict
 from datetime import datetime, timezone
 from decimal import Decimal as D
-from dynamics import database
-from analyzer import cents, link, stamp
+from arbitrage.intra_market.dynamics import database
+from arbitrage.intra_market.analyzer import cents, link, stamp
 
 LIMIT=10000
 WINDOW=900

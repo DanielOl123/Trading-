@@ -19,7 +19,7 @@ from pathlib import Path
 class EmbeddedModules(importlib.abc.MetaPathFinder, importlib.abc.Loader):
     def find_spec(self, fullname, path=None, target=None):
         if fullname in SOURCES:
-            return importlib.util.spec_from_loader(fullname, self)
+            return importlib.util.spec_from_loader(fullname, self, is_package=any(name.startswith(fullname + ".") for name in SOURCES))
         return None
 
     def create_module(self, spec):
@@ -68,8 +68,14 @@ def source_literal(source):
 
 def build():
     modules = []
-    for path in sorted(SOURCE.glob("*.py")):
-        name = "_polymarket_entrypoint" if path.stem == "main" else path.stem
+    for path in sorted(SOURCE.rglob("*.py")):
+        parts = path.relative_to(SOURCE).with_suffix("").parts
+        if parts == ("main",):
+            name = "_polymarket_entrypoint"
+        elif parts[-1] == "__init__":
+            name = ".".join(parts[:-1])
+        else:
+            name = ".".join(parts)
         modules.append(f"    {name!r}: {source_literal(path.read_text(encoding='utf-8'))},")
     return HEADER + "\n".join(modules) + FOOTER
 

@@ -1,8 +1,8 @@
 import unittest
 from datetime import date
 from unittest.mock import patch
-from gamma_live import pack, merge, recent_markets
-from collector import collect_markets
+from core.gamma_live import pack, merge, recent_markets
+from core.collector import collect_markets
 
 class GammaLiveTests(unittest.TestCase):
     def test_fast_removal_and_fallback(self):
@@ -20,11 +20,11 @@ class GammaLiveTests(unittest.TestCase):
         new=pack(day,({"1":{"acceptingOrders":True}},{},{},{}),"fast")
         self.assertNotIn("_fast_absent",merge(old,new)["markets"]["1"])
     def test_recent_probe_is_bounded(self):
-        with patch("gamma_live.pages",return_value=iter({"id":str(i),"endDate":"2026-11-27"} for i in range(10))):
+        with patch("core.gamma_live.pages",return_value=iter({"id":str(i),"endDate":"2026-11-27"} for i in range(10))):
             result=recent_markets(date(2026,11,27),limit=3)
         self.assertEqual(len(result[0]),3)
     def test_fast_uses_six_independent_windows(self):
-        with patch("collector.pages",return_value=[]) as p:
+        with patch("core.collector.pages",return_value=[]) as p:
             collect_markets(date(2026,11,27),fast=True)
         self.assertEqual(p.call_count,12)
         self.assertTrue(all(x.args[1]["closed"]=="false" for x in p.call_args_list))

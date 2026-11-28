@@ -10,3 +10,19 @@ Read-only scanner; no orders. Gamma metadata filter: liquidity > $10,000 AND vol
 Default: continuous tick-driven evaluation, no Enter or periodic order-book sweep. Catalog refresh every 180 s (or --interval); only changed subscription membership triggers reconnect. --step retains manual Enter gating; --once makes a finite CI snapshot. --live-limit max 8000 for finite runs. Terminal separately shows warmup coverage, WS initial snapshots, ticks and pair processing p95. output/arbitrage.txt contains live snapshot, not execution guarantee.
 
 Run tests: PYTHONPATH=dev/Polymarket python -m unittest discover -s tests/Polymarket -p 'test_*.py'
+
+## Development layout
+
+```text
+dev/Polymarket/
+  main.py
+  core/
+  arbitrage/
+    intra_market/       # implemented
+    combinatorial/      # empty placeholder
+    multi_outcome/      # empty placeholder
+  market_maker/         # empty placeholder
+  late_entry/           # empty placeholder
+```
+
+The empty strategy directories contain only a .gitkeep marker. Shared utilities remain in core. Run `python dev/build_polymarket.py` after source changes; the user distribution remains a single self-contained main.py with requirements.txt and output/. All tests stay in tests/Polymarket.

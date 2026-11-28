@@ -7,8 +7,8 @@ from pathlib import Path
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal as D
 from tempfile import TemporaryDirectory
-from realtime import basket
-from analyzer import specs
+from arbitrage.intra_market.realtime import basket
+from arbitrage.intra_market.analyzer import specs
 
 
 class ArbitrageQualityTests(unittest.TestCase):
@@ -57,9 +57,9 @@ from unittest.mock import patch
 runtime=runpy.run_path(sys.argv[1])
 finder=runtime["EmbeddedModules"]()
 sys.meta_path.insert(0,finder)
-from realtime import Research
-from live import StreamBooks
-from cycle_timing import CycleTimer
+from arbitrage.intra_market.realtime import Research
+from arbitrage.intra_market.live import StreamBooks
+from core.cycle_timing import CycleTimer
 now=datetime.now(timezone.utc)
 def market(i,minutes):
     return {"id":i,"question":"Test "+i,"closed":False,"acceptingOrders":True,

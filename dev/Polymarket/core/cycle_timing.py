@@ -4,7 +4,7 @@ import sys
 from collections import deque
 from datetime import datetime, timedelta
 from statistics import median
-from collector import ZONE
+from core.collector import ZONE
 
 
 def duration(seconds):

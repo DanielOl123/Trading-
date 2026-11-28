@@ -1,6 +1,6 @@
 """Atomic request grouping and diagnostics for research only."""
 from decimal import Decimal as D
-from analyzer import levels, fee, num, stamp
+from arbitrage.intra_market.analyzer import levels, fee, num, stamp
 
 ZERO=D(0)
 
