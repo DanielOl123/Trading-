@@ -106,3 +106,5 @@ BUY: минимальная выплата минус цена всех част
 The existing read-only day scanner and output layout remain unchanged. The new relation graph joins overlapping physical and inferred settlement models; local models remain available if a larger joint model exceeds the scenario limit. All inferred/joined relations are labelled MANUAL, not guaranteed profit.
 
 Optional semantic comparison of public resolution rules: set `POLYMARKET_SEMANTIC=1` and `OPENAI_API_KEY` in your environment (never commit a key). `POLYMARKET_RELATION_MODEL` selects the API model; `POLYMARKET_RELATION_BUDGET` limits new pair comparisons per structure refresh (default 100, 0 unlimited). Requests can incur API costs. Without opt-in, no external model requests are made. Relation verdicts are cached for the running process, not persisted. No trades are placed. Architecture inspired by the public README of https://github.com/JasperDeasey/polymarket_arbitrage; independently implemented, no upstream source copied.
+
+Arbitrage output is no longer restricted to TOP-10; Market Making and Late Entry retain their own output limits. Solver and CLOB safety/resource bounds still apply.
