@@ -53,7 +53,9 @@ def audit(data):
         for mid,t in legs:
             w=books.get(t,{})
             received=ts(w.get("received_at"))
-            if not received or not 0<=(now-received).total_seconds()<=30:
+            mono=data.get("snapshot_monotonic_ns")
+            receipt=w.get("received_ns")
+            if w.get("source")!="ws" or type(mono) is not int or type(receipt) is not int or not 0<=mono-receipt<=200_000_000:
                 result[kind+"_stale_or_missing"]+=1;return
             quote=best(w,side)
             if not quote:
@@ -62,6 +64,13 @@ def audit(data):
             if f is None:
                 result[kind+"_unknown_fee"]+=1;return
             values.append(p+f if side=="asks" else p-f);sizes.append(q)
+        source_times=[ts(books[t].get("book",{}).get("timestamp")) for _,t in legs]
+        if not all(source_times) or (max(source_times)-min(source_times)).total_seconds()>.2:
+            result[kind+"_stale_or_missing"]+=1;return
+        for (_,t),source in zip(legs,source_times):
+            w=books[t];wall=w.get("received_wall_ns")
+            if type(wall) is not int or not -100_000_000<=wall-int(source.timestamp()*1e9)+mono-w["received_ns"]<=300_000_000:
+                result[kind+"_stale_or_missing"]+=1;return
         result[kind+"_priced"]+=1
         profit=payout-sum(values) if side=="asks" else sum(values)-payout
         if profit>0:
@@ -86,7 +95,7 @@ def audit(data):
             if name!="arbitrage.txt":
                 errors.append({"title":row["title"],"reason":"unexpected report"})
         rows_report[name]={"rows":len(rows),"errors":errors}
-    return {"as_of":data["finished_at"],"scope":"independent intra-market full-set top-of-book on final fresh observations; not proof of simultaneous execution",
+    return {"as_of":data["finished_at"],"scope":"independent intra-market full-set top-of-book on final WS observations (200ms TTL, 300ms source age); not proof of simultaneous execution",
             "checks":dict(result),"positive_examples":examples,"published_rows":rows_report,"bot":data["arbitrage"]}
 
 if __name__=="__main__":

@@ -1,43 +1,64 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 from datetime import datetime,timezone,timedelta
-from realtime import Research,WatchList,basket,utc_now
+from realtime import Research
+from live import StreamBooks
 
-def books(p,q):
-    stamp=utc_now()
-    return {t:{"requested_at":stamp,"received_at":stamp,"book":{"asks":[{"price":v,"size":"100"}],
-              "bids":[{"price":".10","size":"100"}],"min_order_size":"5"}} for t,v in (("10",p),("11",q))}
-
+def market(i,liq):
+    return {"id":i,"question":"Market "+i,"endDate":(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat(),
+            "closed":False,"acceptingOrders":True,"clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],
+            "feesEnabled":False,"orderMinSize":5,"liquidityNum":liq}
+def book(t,p):
+    return {"event_type":"book","asset_id":t,"timestamp":datetime.now(timezone.utc).isoformat(),
+            "asks":[{"price":p,"size":"100"}],"bids":[{"price":".10","size":"100"}]}
+def update(r,state,i,p,q):
+    b={}
+    for t,v in ((i+"0",p),(i+"1",q)):
+        b.update(state.apply(book(t,v))[0])
+    r.on_update(b)
 class WatchTests(unittest.TestCase):
-    def test_selected_arbitrage_updates_then_disappears_without_replacement(self):
-        now=datetime.now(timezone.utc)
-        markets={"1":{"id":"1","question":"Market 1","endDate":(now+timedelta(minutes=30)).isoformat(),
-                   "closed":False,"acceptingOrders":True,"clobTokenIds":["10","11"],"outcomes":["Yes","No"],
-                   "feesEnabled":False,"volume24hr":"100"}}
-        data={"date":now.date().isoformat(),"markets":markets,"events":{},"event_market_ids":{}}
+    def test_filter_strict_and_capacity(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d),limit=2)
+            r.configure({"markets":{i:market(i,v) for i,v in (("1",10000),("2",10001),("3",20000),("4",None))}})
+            self.assertEqual(r.tokens,("30","31"))
+            self.assertEqual(r.excluded["filtered_markets"],2)
+            self.assertEqual(r.excluded["capacity_or_duplicate_excluded"],1)
+    def test_removed_position_does_not_reappear_until_enter(self):
         with tempfile.TemporaryDirectory() as d:
             r=Research(Path(d))
-            try:
-                r.configure(data)
-                b=books(".40",".40")
-                i=next(i for i,s in enumerate(r.specs) if s[3]=="Buy")
-                row=basket(r.specs[i],b,markets)
-                r.books.update(b);r.confirmed[i]=(row,b)
-                r.last_rows=([row],);r.last_diag={}
-                w=WatchList(r)
-                try:
-                    with patch("realtime.watch_metadata",return_value=(set(),set())), patch("realtime.watch_books",side_effect=[books(".42",".40"),books(".70",".40")]) as fetch:
-                        w.refresh()
-                        self.assertEqual(len(r.last_rows[0]),1)
-                        self.assertIn("42¢"," ".join(r.last_rows[0][0]["lines"]))
-                        w.refresh()
-                        self.assertFalse(r.last_rows[0])
-                        self.assertEqual(w.removed,1)
-                        w.refresh()
-                        self.assertEqual(fetch.call_count,2)
-                finally:
-                    w.close()
-            finally:
-                r.close()
+            r.configure({"markets":{i:market(i,20000) for i in ("1","2")}})
+            s=StreamBooks(r.tokens)
+            update(r,s,"1",".40",".40")
+            self.assertEqual(len(r.confirmed),1)
+            r.allowed=set(r.confirmed)
+            update(r,s,"2",".40",".40")
+            self.assertEqual(len(r.confirmed),1)
+            update(r,s,"1",".70",".40")
+            self.assertFalse(r.confirmed)
+            update(r,s,"1",".40",".40")
+            self.assertFalse(r.confirmed)
+    def test_stale_pair_never_calculates_profit(self):
+        import time
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d));r.configure({"markets":{"1":market("1",20000)}})
+            s=StreamBooks(r.tokens)
+            w=s.apply(book("10",".40"))[0];w["10"]["received_ns"]-=201_000_000
+            w.update(s.apply(book("11",".40"))[0])
+            with patch("realtime.basket") as calc:
+                r.on_update(w)
+                calc.assert_not_called()
+            self.assertFalse(r.confirmed)
+    def test_expired_watch_cannot_revive_before_next_report(self):
+        with tempfile.TemporaryDirectory() as d:
+            r=Research(Path(d));r.configure({"markets":{"1":market("1",20000)}})
+            s=StreamBooks(r.tokens);update(r,s,"1",".40",".40")
+            r.allowed=set(r.confirmed)
+            for _,b in r.confirmed.values():
+                for x in b.values():
+                    x["received_ns"]-=201_000_000
+            update(r,s,"1",".40",".40")
+            self.assertFalse(r.confirmed)
+            self.assertFalse(r.allowed)

@@ -1,4 +1,4 @@
-"""Replay old observed prices and exercise all three strategies in the packaged runtime."""
+"""Replay old observed prices and exercise the WS-only scanner in the packaged runtime."""
 import os
 import subprocess
 import sys
@@ -57,29 +57,28 @@ from unittest.mock import patch
 runtime=runpy.run_path(sys.argv[1])
 finder=runtime["EmbeddedModules"]()
 sys.meta_path.insert(0,finder)
-from realtime import Research,scan_cycle
+from realtime import Research
+from live import StreamBooks
 from cycle_timing import CycleTimer
 now=datetime.now(timezone.utc)
 def market(i,minutes):
     return {"id":i,"question":"Test "+i,"closed":False,"acceptingOrders":True,
             "endDate":(now+timedelta(minutes=minutes)).isoformat(),
-            "clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"10000"}
+            "clobTokenIds":[i+"0",i+"1"],"outcomes":["Yes","No"],"feesEnabled":False,"volume24hr":"10000","liquidityNum":20000,"orderMinSize":5}
 data={"date":now.date().isoformat(),"markets":{"1":market("1",40),"2":market("2",5),"3":market("3",120)},
       "events":{},"event_market_ids":{}}
 prices={"10":(".40",".35"),"11":(".40",".35"),"20":(".98",".97"),"21":(".03",".02"),"30":(".50",".40"),"31":(".55",".50")}
-def fake(tokens,workers=12,on_batch=None,batches=None):
-    stamp=datetime.now(timezone.utc).isoformat()
-    result={t:{"requested_at":stamp,"received_at":stamp,"book":{"min_order_size":"5","tick_size":".01","asks":[{"price":prices[t][0],"size":"100"}],"bids":[{"price":prices[t][1],"size":"100"}]}} for t in tokens}
-    if on_batch:
-        for batch in batches or [tokens]:
-            on_batch({t:result[t] for t in batch},[])
-    return result,[],[]
+def fake(t):
+    return {"event_type":"book","asset_id":t,"timestamp":datetime.now(timezone.utc).isoformat(),
+            "asks":[{"price":prices[t][0],"size":"100"}],"bids":[{"price":prices[t][1],"size":"100"}]}
 with tempfile.TemporaryDirectory() as d:
     r=Research(Path(d))
     try:
         r.configure(data)
-        with patch("realtime.get_books",side_effect=fake):
-            scan_cycle(r,CycleTimer())
+        s=StreamBooks(r.tokens)
+        for t in r.tokens:
+            r.on_update(s.apply(fake(t))[0])
+        r.publish(force=True)
         for name in ("arbitrage.txt",):
             body=(Path(d)/name).read_text(encoding="utf-8-sig")
             assert "Показано: 0/10" not in body,name

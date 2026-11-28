@@ -1,37 +1,8 @@
 """Atomic request grouping and diagnostics for research only."""
-from collections import Counter
 from decimal import Decimal as D
 from analyzer import levels, fee, num, stamp
-from collector import token_ids
 
 ZERO=D(0)
-
-def pack_batches(markets,priority=(),limit=100,related=()):
-    """Keep binary markets intact; co-locate complete related sets when possible."""
-    seen=set();batches=[];batch=[];assigned=set()
-    def add(mids):
-        nonlocal batch
-        ids=list(dict.fromkeys(t for mid in mids for t in token_ids(markets[mid]) if t not in seen))
-        if not ids:
-            return
-        if len(ids)>limit:
-            raise ValueError("market group exceeds batch limit")
-        if len(batch)+len(ids)>limit:
-            batches.append(batch);batch=[]
-        batch.extend(ids);seen.update(ids);assigned.update(mids)
-    for mids in related:
-        mids=list(dict.fromkeys(mids))
-        if not mids or any(m not in markets or m in assigned for m in mids):
-            continue
-        if len({t for m in mids for t in token_ids(markets[m])})<=limit:
-            add(mids)
-    for mid in dict.fromkeys([*priority,*markets]):
-        if mid in markets and mid not in assigned:
-            add([mid])
-    if batch:
-        batches.append(batch)
-    return batches
-
 
 def net_terms(direction,payout,total,commission):
     """Capital and guaranteed minimum net margin per equal-sized basket."""
@@ -65,25 +36,37 @@ def edge(spec,books,markets,cache=None):
     return value,"после комиссии нет прибыли" if value<=0 else "положительная цена"
 
 
-def same_request(books,tokens):
-    values=[books.get(t,{}).get("requested_at") for t in tokens]
-    return bool(values) and all(values) and len(set(values))==1
+# Local receipt time is monotonic, never refreshed by a read or a heartbeat.
+TTL_NS=200_000_000
+MAX_SKEW_NS=200_000_000
+MAX_SOURCE_LAG_NS=300_000_000
 
+def fresh_ws(w,now_ns):
+    t=w.get("received_ns")
+    return w.get("source")=="ws" and type(t) is int and 0<=now_ns-t<=TTL_NS
 
-def joint_fresh(books,tokens,now,max_age=30):
-    """One HTTP request, every leg present, no expired/future receipt times."""
+def ws_pair(books,tokens,now_ns):
     tokens=tuple(tokens)
-    if not same_request(books,tokens):
+    if len(tokens)!=2 or len(set(tokens))!=2:
         return False
-    for t in tokens:
-        received=stamp(books[t].get("received_at"))
-        if received is None or not 0<=(now-received).total_seconds()<=max_age:
+    rows=[books.get(t,{}) for t in tokens]
+    if not all(fresh_ws(w,now_ns) for w in rows):
+        return False
+    received=[w["received_ns"] for w in rows]
+    if max(received)-min(received)>MAX_SKEW_NS:
+        return False
+    # Reject queued/replayed old exchange events as well as local stale ticks.
+    # This additional guard requires a synchronized system wall clock.
+    times=[stamp(w.get("book",{}).get("timestamp")) for w in rows]
+    if not all(times):
+        return False
+    if (max(times)-min(times)).total_seconds()>.2:
+        return False
+    for w,t in zip(rows,times):
+        wall=w.get("received_wall_ns")
+        if type(wall) is not int:
+            return False
+        lag=wall-int(t.timestamp()*1_000_000_000)+(now_ns-w["received_ns"])
+        if not -100_000_000<=lag<=MAX_SOURCE_LAG_NS:
             return False
     return True
-
-
-def receipt_gap(books,tokens):
-    values=[stamp(books.get(t,{}).get("received_at")) for t in tokens]
-    if not values or not all(values):
-        return None
-    return (max(values)-min(values)).total_seconds()

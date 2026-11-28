@@ -14,14 +14,12 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 GAMMA = "https://gamma-api.polymarket.com"
-CLOB = "https://clob.polymarket.com/books"
-BOOK_WORKERS = 12
 GAMMA_WORKERS = 6
 CACHE_SECONDS = 180
 _LOCAL = threading.local()
 _LOCK = threading.Lock()
-_REQUESTS = {k:deque() for k in ("markets","events","books")}
-_RATE = {"markets":24,"events":35,"books":20}  # below documented limits; shared per process
+_REQUESTS = {k:deque() for k in ("markets","events")}
+_RATE = {"markets":24,"events":35}  # below documented limits; shared per process
 
 try:
     ZONE = ZoneInfo("Europe/Berlin")
@@ -61,7 +59,7 @@ def session():
 
 def fetch(url,payload=None):
     import requests
-    kind="books" if url==CLOB else "events" if "/events/" in url else "markets"
+    kind="events" if "/events/" in url else "markets"
     for attempt in range(5):
         throttle(kind)
         try:
@@ -224,71 +222,6 @@ def tradable_tokens(markets):
 
 
 
-def get_books(tokens,workers=BOOK_WORKERS,on_batch=None,batches=None):
-    tokens=list(dict.fromkeys(tokens))
-    def batch(ids):
-        started=utc_now()
-        try:
-            rows=fetch(CLOB,[{"token_id":t} for t in ids])
-        except HTTPError as exc:
-            if exc.code in (400,404,422):
-                if len(ids)>1:
-                    n=len(ids)//2
-                    left,lm,le=batch(ids[:n]);right,rm,re=batch(ids[n:])
-                    return {**left,**right},lm+rm,le+re
-                return {},ids,[{"token_id":ids[0],"http_status":exc.code}]
-            raise
-        if not isinstance(rows,list):
-            raise ValueError("Unexpected CLOB response")
-        received=utc_now();wanted=set(ids);books={}
-        for book in rows:
-            token=str(book.get("asset_id"))
-            if token in wanted:
-                books[token]={"requested_at":started,"received_at":received,"book":book}
-        return books,[t for t in ids if t not in books],[]
-    chunks=[tokens[i:i+100] for i in range(0,len(tokens),100)] if batches is None else [list(dict.fromkeys(b)) for b in batches if b]
-    if any(len(b)>100 for b in chunks):
-        raise ValueError('CLOB batch exceeds 100 tokens')
-    if set(tokens)!={t for b in chunks for t in b}:
-        raise ValueError('CLOB batch coverage mismatch')
-    books,missing,errors={},[],[]
-    if not chunks:
-        return books,missing,errors
-    def consume(b,m,e):
-        books.update(b);missing.extend(m);errors.extend(e)
-        if on_batch:
-            on_batch(b,m)
-    if len(chunks)==1 and on_batch is None:
-        consume(*batch(chunks[0]))
-    else:
-        with ThreadPoolExecutor(max_workers=min(workers,len(chunks))) as pool:
-            # Keep bounded in-flight responses: a slow local callback must
-            # not leave hundreds of already fetched books ageing in a queue.
-            remaining=iter(chunks)
-            pending={}
-            def submit_next():
-                chunk=next(remaining,None)
-                if chunk is not None:
-                    pending[pool.submit(batch,chunk)]=chunk
-            for _ in range(min(workers,len(chunks))):
-                submit_next()
-            while pending:
-                done,_=wait(pending,timeout=1,return_when=FIRST_COMPLETED)
-                if not done and on_batch:
-                    on_batch({},[])
-                for future in done:
-                    ids=pending.pop(future)
-                    try:
-                        result=future.result()
-                    except (OSError,ValueError) as exc:
-                        result=({},ids,[{"token_id":t,"error":str(exc)[:200]} for t in ids])
-                    submit_next()
-                    # Never mislabel an analysis callback exception as HTTP failure.
-                    consume(*result)
-    return books,sorted(set(missing)),errors
-
-
-
 def quote(book, side):
     rows = []
     for row in book.get(side, []):
@@ -311,28 +244,9 @@ def write_json(path, data):
 
 
 def export(out,cache_seconds=CACHE_SECONDS,compact=False):
-    started=utc_now()
-    clock=time.perf_counter()
-    today=datetime.now(ZONE).date()
-    markets,events,memberships,sources,cache_hit,cache_age=cache_markets(today,out/"market-cache.json.gz",cache_seconds)
-    metadata_seconds=time.perf_counter()-clock
-    tokens,skipped=tradable_tokens(markets)
-    print(f"{today}: {len(markets)} markets, {len(tokens)} requested tokens, {len(skipped)} intentionally skipped; metadata cache={cache_hit}",flush=True)
-    clock=time.perf_counter()
-    books,missing,errors=get_books(tokens)
-    books_seconds=time.perf_counter()-clock
-    if datetime.now(ZONE).date() != today:
-        raise RuntimeError("Local date changed during collection; retry.")
-    full = {"schema": 1, "date": today.isoformat(), "timezone": str(ZONE),
-            "started_at": started, "finished_at": utc_now(), "sources": sources,
-            "markets": markets, "events": events, "event_market_ids": memberships,
-            "books": books, "missing_books": missing, "book_errors": errors,
-            "skipped_books": skipped, "requested_token_count": len(tokens),
-            "metadata_cache_hit":cache_hit,"metadata_cache_age_seconds":round(cache_age,2),
-            "timings":{"metadata_seconds":round(metadata_seconds,3),"books_seconds":round(books_seconds,3)}}
-    save_snapshot(out,full,compact)
-    return full
-
+    # Snapshot-only is also WebSocket-only; it uses the same finite cycle.
+    from realtime import loop
+    return loop(out,ttl=cache_seconds,once=True,compact=compact)
 
 def save_snapshot(out,full,compact=False):
     markets=full["markets"];events=full["events"];memberships=full["event_market_ids"]

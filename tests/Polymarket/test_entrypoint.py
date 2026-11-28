@@ -29,7 +29,7 @@ class EntryPointTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with patch("realtime.loop") as loop:
                 self.assertEqual(main.main(["--once","--compact","--output",d]),0)
-                loop.assert_called_once_with(Path(d).resolve(),0,180,once=True,compact=True,live_seconds=0,live_limit=500)
+                loop.assert_called_once_with(Path(d).resolve(),0,180,once=True,compact=True,live_seconds=0,live_limit=10000)
 
 
     def test_continuous_opt_in(self):

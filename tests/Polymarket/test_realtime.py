@@ -21,7 +21,7 @@ class RealtimeTests(unittest.TestCase):
         self.assertIsNone(basket(spec,books,markets))
     def test_expired_quote(self):
         now=datetime.now(timezone.utc)
-        self.assertFalse(fresh({"received_at":(now-timedelta(seconds=31)).isoformat()},now))
+        self.assertFalse(fresh({"source":"ws","received_ns":0},300_000_000))
     def test_empty_and_stop_report(self):
         with tempfile.TemporaryDirectory() as d:
             r=Research(Path(d))
