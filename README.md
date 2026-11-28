@@ -99,3 +99,10 @@ BUY: минимальная выплата минус цена всех част
 ## Независимая оценка Late Entry
 
 `dev/Polymarket/probability.py` — реестр адаптеров. Сейчас реализован строгий адаптер Binance BTC/ETH USDT для правила noon ET close (полное совпадение текста, источника и даты): окончательно закрытая расчётная свеча позволяет проверить условие AUTO, пока рынок ещё открыт. Для будущей свечи экспериментальная частота на неперекрывающихся исторических доходностях с хронологическим train/holdout и нижней границей Wilson выводится только в MANUAL при достаточной выборке; модель не объявлена калиброванной. Другие категории классифицируются для ручной проверки, у спорта отображаются текущий счёт/период/таймер Gamma. Реестр открыт для будущих проверенных моделей, но они пока не подключены. Сбой источника, иной текст правил или неопределённый исход не даёт AUTO. Публичный Binance API без ключей, таймаут 3 с, кэш по активу и минуте. Никаких внешних произвольных URL из текста рынка не запрашивается. Исторический тест прогноза на реальных рынках и проверка фактического исполнения ещё необходимы.
+
+
+### Experimental graph-based arbitrage discovery
+
+The existing read-only day scanner and output layout remain unchanged. The new relation graph joins overlapping physical and inferred settlement models; local models remain available if a larger joint model exceeds the scenario limit. All inferred/joined relations are labelled MANUAL, not guaranteed profit.
+
+Optional semantic comparison of public resolution rules: set `POLYMARKET_SEMANTIC=1` and `OPENAI_API_KEY` in your environment (never commit a key). `POLYMARKET_RELATION_MODEL` selects the API model; `POLYMARKET_RELATION_BUDGET` limits new pair comparisons per structure refresh (default 100, 0 unlimited). Requests can incur API costs. Without opt-in, no external model requests are made. Relation verdicts are cached for the running process, not persisted. No trades are placed. Architecture inspired by the public README of https://github.com/JasperDeasey/polymarket_arbitrage; independently implemented, no upstream source copied.

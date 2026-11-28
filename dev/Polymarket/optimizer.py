@@ -30,7 +30,7 @@ def market_pairs(data, now):
     return pairs
 
 
-def groups(data, now):
+def _local_groups(data, now):
     """State vectors encode YES payouts; NO pays the complement."""
     pairs=market_pairs(data,now)
     markets=data["markets"]
@@ -121,6 +121,15 @@ def groups(data, now):
         states=[s for s in product((0,1),repeat=len(ids)) if all(s[b]<=s[a] for a,b in rel)]
         if states:
             yield dict(label="Связанные логические рынки",ids=ids,states=states,review="Логические отношения требуют ручной проверки правил, отмен и источников.",event=None)
+
+
+def groups(data, now):
+    from semantic_graph import semantic_groups, joined_groups
+    local = list(_local_groups(data, now))
+    inferred = list(semantic_groups(data, market_pairs(data, now)))
+    yield from local
+    yield from inferred
+    yield from joined_groups(local + inferred)
 
 
 def instruments(group, data, books, mode, budget, pairs=None):
