@@ -61,7 +61,8 @@ class CycleTimingTests(unittest.TestCase):
         r.tokens=("a","b","c","d")
         r.seen={"a","b"}
         timer=MagicMock()
-        with patch("realtime.RealtimeFeed"):
+        with patch("realtime.RealtimeFeed") as feed:
+            feed.return_value.stats.return_value={}
             scan_cycle(r,timer,seconds=0)
         timer.begin.assert_called_once_with(4)
         timer.progress.assert_called_once_with(2,2)
